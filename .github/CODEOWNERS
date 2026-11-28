@@ -1,0 +1,27 @@
+# Pixel Mine CODEOWNERS
+#
+# Maintainer review routing for darkness184/pixel-mine (@darkness184).
+# Governance authority (@darkness184) is distinct from third-party legal IP ownership; see .github/OWNER.md.
+
+*                                          @darkness184
+
+# Governance, licensing, security, and release policies
+/.github/                                  @darkness184
+/LICENSE                                   @darkness184
+/LICENSES/                                 @darkness184
+/THIRD_PARTY_NOTICES.md                    @darkness184
+/ASSET_LICENSES.md                         @darkness184
+/SECURITY.md                               @darkness184
+/CONTRIBUTING.md                           @darkness184
+/CODE_OF_CONDUCT.md                        @darkness184
+
+# Runtime mods, layout, theme, and deterministic packager
+/layouts/                                  @darkness184
+/themes/                                   @darkness184
+/mods/                                     @darkness184
+/scripts/                                  @darkness184
+/tests/                                    @darkness184
+
+# Character creation skill, artwork, and documentation
+/.agents/skills/                           @darkness184
+/docs/                                     @darkness184

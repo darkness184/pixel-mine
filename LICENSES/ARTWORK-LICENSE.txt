@@ -1,0 +1,50 @@
+Pixel Mine Artwork License (Separate Free-Use Permission for Official Visual Assets)
+
+Copyright (c) 2026 darkness184. All rights reserved, except as expressly granted below.
+
+IMPORTANT NOTICE — SEPARATE FROM OPEN-SOURCE SOFTWARE LICENSE
+This permission governs official Pixel Mine character artwork, island artwork, and other
+visual assets explicitly listed under "Pixel Mine Artwork License" in ASSET_LICENSES.md
+("Official Artwork"). Original Pixel Mine software code and original procedural artwork
+are licensed separately under the MIT License (see LICENSE and LICENSES/MIT.txt), and
+mods/pixel-mine-spaces/ is licensed under Apache License 2.0 (see LICENSES/Apache-2.0.txt).
+
+Official Artwork governed by this license is NOT open-source artwork (for example, it is
+NOT licensed under MIT, CC0, or CC BY 4.0) because standalone commercial redistribution
+remains reserved.
+
+1. Permissions Granted (Free Use With Pixel Mine)
+Subject to the conditions below, darkness184 grants you a worldwide, royalty-free,
+non-exclusive, perpetual permission to:
+  a. Install and use the Official Artwork with Pixel Mine in Herdr Desktop for personal,
+     educational, or commercial workplace use (including on company-owned developer machines).
+  b. Modify, customize, recolor, or adapt the Official Artwork for use inside Pixel Mine
+     and create custom derivative character configurations for Pixel Mine.
+  c. Redistribute the Official Artwork as part of Pixel Mine (including forks, mirrors,
+     Herdr Gallery installations, and customized Pixel Mine distributions).
+  d. Share customized Pixel Mine packs and submit community contributions and pull requests
+     to Pixel Mine.
+  e. Capture, publish, and share screenshots, GIFs, tutorials, reviews, and promotional
+     demonstrations showing Pixel Mine running with the Official Artwork.
+
+2. Reserved Rights (Restrictions)
+  a. Standalone commercial redistribution is reserved: You may NOT extract, sell, license,
+     or commercially redistribute the Official Artwork standalone (such as in paid asset
+     packs, stock art bundles, NFTs/merchandise, or unrelated commercial games/products
+     outside Pixel Mine) without prior written permission from darkness184.
+  b. Do not remove or obscure this license notice, ASSET_LICENSES.md, or attribution
+     notices when redistributing Pixel Mine.
+
+3. Community Contributions & Third-Party Rights
+  a. Contributors who create new original characters retain ownership of their own artwork
+     and must declare their chosen compatible license/permission in ASSET_LICENSES.md.
+  b. Nothing in this license grants rights in third-party trademarks or overrides applicable
+     third-party rights or underlying generation-provider terms.
+  c. Where an asset includes AI-assisted elements, copyright protection may vary by
+     jurisdiction; this license grants all rights held by darkness184 to the extent
+     permitted by applicable law.
+
+4. Disclaimer
+THE OFFICIAL ARTWORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, AND NONINFRINGEMENT.

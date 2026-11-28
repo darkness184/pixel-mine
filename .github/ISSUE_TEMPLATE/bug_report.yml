@@ -1,0 +1,37 @@
+name: Bug Report
+description: Report a reproducible defect in Pixel Mine (layout, Cards, Sakura Island World, or Pomodoro).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do **not** report security vulnerabilities here — see [SECURITY.md](../../SECURITY.md).
+        Keep screenshots and logs sanitized (no credentials, live quota payloads, or personal filesystem paths).
+  - type: input
+    id: version
+    attributes:
+      label: Pixel Mine Release / Commit & Herdr Desktop Version
+      placeholder: "e.g., Pixel Mine v0.1.0 / Herdr Desktop 0.1.18 (Windows 11)"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Provide minimal steps using synthetic terminals or spaces.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed Behavior
+      description: Include any sanitized Herdr host errors or sidebar-only screenshots.
+    validations:
+      required: true

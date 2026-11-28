@@ -1,0 +1,1586 @@
+import { View, div } from 'gpui-kit';
+import { v_flex, h_flex } from 'gpui-base';
+import { readFile } from 'fs/promises';
+import { agents, spaces, panes, terminals, machines, run, theme, props, openOverlay, closeOverlay, layout, keys, appHome, checking, exec, readTextFile, shared, setShared } from 'herdr';
+import { crewFor, focusTarget } from './crew.js';
+import { cart, focusDial, minerPortrait, sakuraBackdrop, stageFootOffset, worldScene, worldStageScene } from './scene.js';
+import { EnvironmentController } from './environment.js';
+import { EnvironmentVisit } from './environment-visit.js';
+import { environmentObject } from './environment-view.js';
+import { WORLD_VIEW_KEY, worldMode, worldRows, worldSlots } from './world.js';
+import { WalkController, worldLaneBounds } from './world-movement.js';
+import { WorldMotion2D } from './world-motion-2d.js';
+import { WorldSocialController } from './world-social.js';
+import { WorldActivityController } from './world-activities.js';
+import { computeActivityCueLayout, computeCooperativeCueLayout, computeSocialExpressionLayout } from './world-expressions.js';
+import { ISLAND_OCCLUDERS, isStageDepthEnabled, loadOcclusionAssets } from './world-depth.js';
+import { CARD_PADDING, cardLayout } from './card-theme.js';
+import { cardStatus, characterNameEditor, createNameInput, premiumCard, premiumCardGrid, statusColor } from './card-view.js';
+import { resolveCharacterName, submitCharacterName } from './character-names.js';
+import { recoverIslandAssets, windowsWorldDigestCommand } from './world-asset-digests.js';
+import { ISLAND_BACKGROUND_ASSETS, loadBackgroundAssets } from './world-background.js';
+import { MapPointerController, WORLD_STAGE_ZOOM_KEY, ZOOM_LEVELS, resolveSavedStageZoom } from './world-camera.js';
+import { STAGE_SPRITE_SIZE, WORLD_STAGE_CAMERA_KEY, WorldStageController, isExperimentalStageEnabled, isStageDebugEnabled, resolveExplicitStageCameraMode } from './world-stage.js';
+import {
+  WORLD_SHELF_COMPACT_KEY,
+  computeHeaderLayout,
+  computeStageDimensions,
+  isCompactShelfEnabled,
+} from './world-ui-layout.js';
+import { loadInstalledWalkAssets } from './world-walk.js';
+import { CharacterClickPress, CharacterClickVFX } from './character-click-vfx.js';
+import { SKILL_VFX_KEY, SkillVFXController } from './skill-vfx.js';
+import { chibiSprite } from './chibi-sprites.js';
+import { agentAnimationStatus, AnimController } from './chibi-anim.js';
+import { PACK_FRAME_MS } from './character-pack.js';
+import { ROSTER, assignCharacters, pickChibi, pruneStalePicks, setPick } from './chibi-roster.js';
+import { readClock, transition, displayTime, remainingFraction } from './timer.js';
+import { QuotaCache, readAgyQuota, readCodexQuota, readSelectedModel, supportsAgyQuota } from './quota.js';
+import { ENABLE_ANTIGRAVITY_QUOTA } from './provider-scope.js';
+import { AmbientController, AMBIENT_KEY, ambientOverlay, isSakuraTheme } from './ambient.js';
+import { InteractionController, INTERACTION_KEY } from './interaction.js';
+
+const storageKey = 'pixel-mine.clock.v1';
+const animationStorageKey = 'pixel-mine.animation.v1';
+const ambientPreferenceKey = AMBIENT_KEY;
+const interactionPreferenceKey = INTERACTION_KEY;
+const actions = { ready: 'Start', running: 'Pause', paused: 'Resume' };
+const crewRefreshMs = 500;
+const ambientRefreshMs = 95;
+const maxLiveWorldTickMs = 250;
+
+function parseBooleanPreference(value) {
+  if (typeof value === 'boolean') return value;
+  if (value === '0' || value === 'false') return false;
+  if (value === '1' || value === 'true') return true;
+  return undefined;
+}
+
+export function readEffectPreference(key, fallback = true, { migrate = false } = {}) {
+  let stored;
+  try { stored = parseBooleanPreference(shared(key)); } catch {}
+  if (stored !== undefined) return stored;
+  let legacy;
+  try {
+    if (typeof localStorage !== 'undefined') legacy = parseBooleanPreference(localStorage.getItem(key));
+  } catch {}
+  if (legacy !== undefined) {
+    if (migrate && !checking()) writeEffectPreference(key, legacy);
+    return legacy;
+  }
+  return fallback;
+}
+
+function writeEffectPreference(key, enabled) {
+  const next = !!enabled;
+  if (parseBooleanPreference(shared(key)) !== next) setShared(key, next);
+}
+
+export { statusColor };
+
+function liveCrew(agentList = agents(), space = spaces().find(space => space.active), paneList = panes()) {
+  return crewFor(agentList, space?.id, paneList, space?.tabs);
+}
+
+const animationKey = worker => JSON.stringify([worker.pane, worker.address]);
+function find(node, id) {
+  if (node?.id === id) return node;
+  for (const c of node?.children ?? []) { const f = find(c, id); if (f) return f; }
+  return null;
+}
+const sidebarWidth = () => find(layout(), 'sidebar')?.size?.px ?? Infinity;
+
+function button(label, callback, t, primary) {
+  return div().id('timer-' + label).cursor_pointer()
+    .bg(primary ? t.accent : t.raised).text_color(primary ? t.chrome : t.foreground)
+    .border_1().border_color(primary ? t.accent : t.border)
+    .px(12).py(4).rounded(5).text_size(12).font_semibold().on_click(callback).child(label);
+}
+
+export default class Mine extends View {
+  init(_props, cx) {
+    const options = props();
+    const part = options?.part ?? 'mine';
+    this.part = part;
+    this.showFocusBar = part === 'mine' && options?.showFocusBar === true;
+    if (part === 'character-name') {
+      const worker = options.worker;
+      const character = pickChibi(worker.space, worker.address);
+      this.nameInput = createNameInput(resolveCharacterName(worker, character, shared));
+      this.nameEditorFocus = Object.fromEntries(['save', 'cancel', 'reset'].map(id => [id, cx.focus_handle()]));
+      this.nameInput.on('submit', (_event, cx) => this.finishCharacterName('save', cx));
+    }
+    if (part === 'world-settings') {
+      this.shelfSettingsFocus = cx.focus_handle();
+      this.desktopSettingsFocus = cx.focus_handle();
+    }
+    if (part !== 'mine' && part !== 'status' && part !== 'brand' && part !== 'footer') return;
+    if (part === 'mine' || part === 'footer') {
+      this.clock = readClock(sessionStorage.getItem(storageKey));
+      this.update('tick', Date.now());
+      if (part === 'footer' || this.showFocusBar) this.clockTimer = cx.timer.every(500, cx => {
+        const clock = this.clock;
+        if (clock.state !== 'running') return;
+        const now = Date.now();
+        const next = transition(clock, 'tick', now);
+        const time = displayTime(next, now);
+        if (time === this.lastTime && next === clock) return;
+        this.update('tick', now);
+        cx.notify();
+      });
+    }
+    if (part === 'brand') {
+      this.brandFocus = {
+        theme: cx.focus_handle(),
+        effects: cx.focus_handle(),
+        settings: cx.focus_handle(),
+      };
+    }
+    if (part === 'mine') {
+      this._closed = false;
+      this.mineOptions = options;
+      this.viewMode = 'cards';
+      try { this.viewMode = worldMode(localStorage.getItem(WORLD_VIEW_KEY)); } catch {}
+      this.worldPositions = new Map();
+      this.worldMovement = new WalkController({ wander: true, repeat: true });
+      this.worldMotion2D = new WorldMotion2D();
+      this.worldStage = new WorldStageController();
+      this.skillVFX = new SkillVFXController();
+      this.characterClicks = new CharacterClickVFX();
+      this.characterClickPress = new CharacterClickPress();
+      this.environment = new EnvironmentController();
+      this.environmentVisit = new EnvironmentVisit(this.worldMovement, this.environment);
+      this.objectFocus = new Map(this.environment.definitions.map(({ id }) => [id, cx.focus_handle()]));
+      this.camFocus = new Map([
+        'map', 'zoom', 'fit', 'crosshair', 'explore', 'locate', 'reset',
+        'pan-left', 'pan-right', 'pan-up', 'pan-down', 'region-west', 'region-courtyard', 'region-east',
+        ...ZOOM_LEVELS.map((_zoom, index) => 'zoom-' + index),
+      ].map(id => [id, cx.focus_handle()]));
+      this.mapPointer = new MapPointerController();
+      this.cameraMenuOpen = false;
+      this._measuredStageBox = null;
+      this.walkAssets = new Map();
+      this.occlusionAssets = new Set();
+      this.backgroundAssets = new Set();
+      let saved;
+      try { saved = JSON.parse(sessionStorage.getItem(animationStorageKey)); } catch {}
+      this.animation = new AnimController({
+        reducedMotion: options?.reducedMotion === true,
+        frameDurations: { ...PACK_FRAME_MS, ...options?.frameDurations },
+        snapshot: saved?.snapshot,
+      });
+      this.animationTime = Date.now();
+      if (saved) this.animation.tick(this.animationTime - saved.at);
+      const ambientEnabled = readEffectPreference(ambientPreferenceKey, true, { migrate: true });
+      const reducedMotion = options?.reducedMotion === true;
+      const sakura = isSakuraTheme(theme());
+      this.ambient = new AmbientController({
+        enabled: ambientEnabled, reducedMotion, isSakura: sakura,
+        seed: (Date.now() & 0xffff) ^ 0x9e37,
+      });
+      this.ambientTime = Date.now();
+      this.syncAmbientVisibility(this.windowIsActive(), Date.now());
+      const interactionEnabled = readEffectPreference(interactionPreferenceKey, true, { migrate: true });
+      readEffectPreference(SKILL_VFX_KEY, true, { migrate: true });
+      this.interactions = new InteractionController({
+        enabled: interactionEnabled, reducedMotion, now: Date.now(),
+        seed: (Date.now() & 0xffff) ^ 0x716,
+      });
+      this.worldSocial = new WorldSocialController({
+        enabled: interactionEnabled, reducedMotion, now: Date.now(),
+      });
+      this.worldActivities = new WorldActivityController({
+        enabled: interactionEnabled, reducedMotion, now: Date.now(),
+      });
+      // Expose host for Effects popup to read/toggle without duplicating controllers
+      try { globalThis.__pixelMineHost = this; } catch {}
+      this.cardFocus = new Map();
+      this._cx = cx;
+    }
+    if (part === 'mine' && !checking()) {
+      if (this.viewMode === 'world') this.prepareWalkAssets(cx);
+      this.quotaCache = new QuotaCache({
+        read: key => sessionStorage.getItem(key),
+        write: (key, value) => sessionStorage.setItem(key, value),
+      });
+      this.quotaProviders = new Set();
+      this.modelTargets = [];
+      this.screenModels = new Map();
+      this.refreshCrew(cx);
+      this.crewTimer = cx.timer.every(crewRefreshMs, cx => this.refreshCrew(cx));
+      this.quotaTimer = cx.timer.every(15000, cx => {
+        this.refreshQuota(cx);
+        this.refreshSelectedModels(cx);
+      });
+    }
+  }
+
+  syncAmbientAppearance(t, active, now) {
+    const visibilityChanged = this.syncAmbientVisibility(active, now, t);
+    const themeChanged = this.ambient?.setSakura(isSakuraTheme(t));
+    if (themeChanged) this.ambientTime = now;
+    if (!this.isExperimentalStage(t)) {
+      this.suspendIslandStage('theme-fallback', now);
+    }
+    return visibilityChanged || themeChanged;
+  }
+
+  syncAmbientVisibility(active, now, t = undefined) {
+    // Only legacy World shows the animated backdrop.
+    const legacyWorld = this.viewMode === 'world' && !(this.worldMotion2D && this.isExperimentalStage(t));
+    const changed = this.ambient?.setVisible(!!active && legacyWorld);
+    if (changed) this.ambientTime = now;
+    return changed;
+  }
+
+  ambientDelay(now) {
+    return this.ambient?.shouldRun() ? Math.max(0, this.ambientTime + ambientRefreshMs - now) : null;
+  }
+
+  tickAmbient(now) {
+    const dt = now - this.ambientTime;
+    this.ambientTime = now;
+    return this.ambient.tick(dt);
+  }
+
+  isSkillVfxEnabled() {
+    return readEffectPreference(SKILL_VFX_KEY, true);
+  }
+
+  isExperimentalStage(t = undefined) {
+    let resolvedTheme = t;
+    if (resolvedTheme === undefined) {
+      try { resolvedTheme = theme(); } catch { resolvedTheme = null; }
+    }
+    return isExperimentalStageEnabled({
+      options: this.mineOptions,
+      readShared: shared,
+      readLocal: key => (typeof localStorage !== 'undefined' ? localStorage.getItem(key) : undefined),
+      sakuraTheme: isSakuraTheme(resolvedTheme),
+    });
+  }
+
+  // Unconditionally verify and clean up Island controllers (does not depend solely on visible flag)
+  // so theme fallback or view hiding never leaves active/pending activities, routes, reservations, or corridor locks.
+  suspendIslandStage(reason = 'hidden', now = Date.now()) {
+    this.characterClicks?.clear();
+    this.characterClickPress?.cancel();
+    const hasActivityState = !!(
+      this.worldActivities && (
+        this.worldActivities.visible ||
+        this.worldActivities.active ||
+        this.worldActivities.coopActive ||
+        this.worldActivities.coopPending
+      )
+    );
+    const hasSocialState = !!(
+      this.worldSocial && (
+        this.worldSocial.visible ||
+        this.worldSocial.active ||
+        this.worldSocial.pendingOpportunity
+      )
+    );
+    const hasMotionState = !!(
+      this.worldMotion2D && (
+        this.worldMotion2D.visible ||
+        this.worldMotion2D.activeMoverCount() > 0 ||
+        this.worldMotion2D.reservations?.size > 0 ||
+        this.worldMotion2D.socialSlotReserve > 0 ||
+        this.worldMotion2D.corridors?.snapshot?.(this.worldMotion2D.actors)?.some(c => c.holder || c.waiters?.length)
+      )
+    );
+    const hasStageState = !!this.worldStage?.cam?.visible;
+    if (!hasActivityState && !hasSocialState && !hasMotionState && !hasStageState) return false;
+    this.worldActivities?.cancelAll(reason, now, this.worldMotion2D, { interrupted: false, social: this.worldSocial });
+    if (this.worldActivities) this.worldActivities.visible = false;
+    this.worldSocial?.cancelActive(reason, now, this.worldMotion2D, { interrupted: false });
+    if (this.worldSocial) this.worldSocial.visible = false;
+    this.worldMotion2D?.suspend(now);
+    this.worldStage?.setVisible?.(false);
+    this.mapPointer?.cancel?.();
+    this._stageCameraInitialized = false;
+    this.worldMotionTime = undefined;
+    return true;
+  }
+
+  effectPreferences() {
+    if (this._closed) return null;
+    return {
+      ambient: this.ambient ? !!this.ambient.enabled : readEffectPreference(ambientPreferenceKey, true),
+      interactions: this.interactions ? !!this.interactions.enabled : readEffectPreference(interactionPreferenceKey, true),
+      skillVfx: this.isSkillVfxEnabled(),
+    };
+  }
+
+  setAmbientEnabled(enabled, cx) {
+    if (this._closed || !this.ambient) return false;
+    const next = !!enabled;
+    const changed = this.ambient.setEnabled(next);
+    writeEffectPreference(ambientPreferenceKey, next);
+    if (changed) {
+      this.ambientTime = Date.now();
+      (cx ?? this._cx)?.notify?.();
+    }
+    return true;
+  }
+
+  setInteractionsEnabled(enabled, cx) {
+    if (this._closed || !this.interactions) return false;
+    const next = !!enabled;
+    const now = Date.now();
+    const changed = this.interactions.setEnabled(next, now);
+    this.worldSocial?.setEnabled(next, now, this.worldMotion2D);
+    this.worldActivities?.setEnabled(next, now, this.worldMotion2D, this.worldSocial);
+    if (!next) {
+      this.environmentVisit?.suspend(now);
+      this.characterClicks?.clear();
+    }
+    writeEffectPreference(interactionPreferenceKey, next);
+    if (changed) (cx ?? this._cx)?.notify?.();
+    return true;
+  }
+
+  setSkillVfxEnabled(enabled, cx) {
+    if (this._closed || !this.skillVFX) return false;
+    const next = !!enabled;
+    const prev = this.isSkillVfxEnabled();
+    if (!next) this.skillVFX.clear();
+    writeEffectPreference(SKILL_VFX_KEY, next);
+    if (prev !== next) (cx ?? this._cx)?.notify?.();
+    return true;
+  }
+
+  async close() {
+    this._closed = true;
+    this.nameInput?.release();
+    for (const handle of Object.values(this.nameEditorFocus ?? {})) handle.release();
+    this.syncCardFocus([], null);
+    this.animationTimer?.cancel();
+    this.environmentVisit?.close();
+    this.worldMovement?.close();
+    this.worldActivities?.close(this.worldMotion2D, this.worldSocial);
+    this.worldSocial?.close(this.worldMotion2D);
+    this.worldMotion2D?.close();
+    this.worldStage?.close();
+    this.mapPointer?.cancel?.();
+    this.skillVFX?.close();
+    this.characterClicks?.close();
+    this.characterClickPress?.cancel();
+    this.environment?.close();
+    for (const handle of this.objectFocus?.values() ?? []) handle.release();
+    for (const handle of this.camFocus?.values() ?? []) handle.release();
+    this.shelfSettingsFocus?.release();
+    this.desktopSettingsFocus?.release();
+    if (this.brandFocus) {
+      for (const handle of Object.values(this.brandFocus)) handle.release();
+    }
+    this.walkAssets = null;
+    this.occlusionAssets = null;
+    this.backgroundAssets = null;
+    this.crewTimer?.cancel();
+    this.quotaTimer?.cancel();
+    this.clockTimer?.cancel();
+    if (this.part === 'mine') {
+      try { if (globalThis.__pixelMineHost === this) globalThis.__pixelMineHost = null; } catch {}
+      this._cx = null;
+    }
+    if (this.animation && !checking()) {
+      const at = Date.now();
+      try { sessionStorage.setItem(animationStorageKey, JSON.stringify({ at, snapshot: this.animation.snapshot() })); } catch {}
+      this.animation.reset();
+    }
+    if (this.ambient) this.ambient.reset();
+    if (this.interactions) this.interactions.reset();
+  }
+
+  scheduleAnimation(cx) {
+    // The crew refresh already advances the default idle cadence.
+    const now = Date.now();
+    const windowActive = this.windowIsActive();
+    this.syncAmbientVisibility(windowActive, now);
+    if (!windowActive && this.interactions?.isActive()) this.interactions.onSpaceSwitch(now);
+    const experimentalWorld = this.viewMode === 'world' && !!this.worldMotion2D && this.isExperimentalStage();
+    if (!experimentalWorld || !windowActive || this.animation.reducedMotion) this.characterClicks?.clear();
+    const clickDelay = this.characterClicks?.nextFrameDelay(now);
+    const socialDelay = this.viewMode === 'world' && windowActive
+      ? (experimentalWorld
+          ? (this.interactions?.active?.kind === 'celebration'
+              ? this.interactions.nextWorldFrameDelay(now, this.animation.durations.happy) : null)
+          : this.interactions?.nextWorldFrameDelay(now, this.animation.durations.happy))
+      : null;
+    let motionDelay = this.movementDelay(now);
+    let environmentDelay = this.environment?.nextFrameDelay(now);
+    let visitDelay = this.environmentVisit?.nextFrameDelay(now);
+    if ((motionDelay !== null || this.skillVFX?.nextFrameDelay() != null || environmentDelay != null ||
+         visitDelay != null || this.environmentVisit?.active) &&
+        !this.worldIsVisible()) {
+      this.pauseWorldMovement();
+      this.skillVFX?.clear();
+      this.environment?.cancelBlossom();
+      this.environmentVisit?.suspend(now);
+      motionDelay = null;
+      environmentDelay = null;
+      visitDelay = null;
+    }
+    const animationDelay = windowActive
+      ? this.animation.nextFrameDelay({ includeIdle: this.animation.durations.idle !== crewRefreshMs }) : null;
+    const delay = Math.min(motionDelay ?? Infinity, animationDelay ?? Infinity,
+      this.skillVFX?.nextFrameDelay() ?? Infinity, environmentDelay ?? Infinity, visitDelay ?? Infinity,
+      socialDelay ?? Infinity, clickDelay ?? Infinity, this.ambientDelay(now) ?? Infinity);
+    if (!Number.isFinite(delay)) {
+      this.animationTimer?.cancel();
+      this.animationTimer = null;
+      return;
+    }
+    const wait = Math.max(1, Math.ceil(delay));
+    const due = now + wait;
+    if (this.animationTimer && this.animationDue <= due) return;
+    this.animationTimer?.cancel();
+    this.animationDue = due;
+    this.animationTimer = cx.timer.after(wait, cx => {
+      this.animationTimer = null;
+      const now = Date.now();
+      const active = this.windowIsActive();
+      const visibilityChanged = this.syncAmbientVisibility(active, now);
+      const ambientChanged = this.ambientDelay(now) === 0 && this.tickAmbient(now);
+      const environmentChanged = this.environment?.tick(now);
+      const visitDue = active && this.environmentVisit?.nextFrameDelay(now) === 0;
+      const motionDue = active && this.movementDelay(now) === 0;
+      const animationChanged = this.advanceAnimation();
+      const clickChanged = active && this.characterClicks?.tick(now);
+      if (visibilityChanged || active && (animationChanged || ambientChanged || environmentChanged || motionDue ||
+          this.skillVFX?.nextFrameDelay() != null || visitDue || clickChanged ||
+          (socialDelay != null && wait >= socialDelay))) cx.notify();
+      // The World render advances the motion cursor and resolves due visits before re-arming.
+      if (!visitDue && !motionDue) this.scheduleAnimation(cx);
+    });
+  }
+
+  movementDelay(now) {
+    let delay;
+    if (this.worldMotion2D && this.isExperimentalStage()) {
+      const mDelay = this.worldMotion2D.nextFrameDelay(now);
+      const cDelay = this.worldStage?.cameraNextFrameDelay?.() ?? null;
+      const sDelay = this.worldSocial?.nextFrameDelay?.(now) ?? null;
+      const aDelay = this.worldActivities?.nextFrameDelay?.(now) ?? null;
+      delay = [mDelay, cDelay, sDelay, aDelay].reduce(
+        (acc, v) => (v === null ? acc : (acc === null ? v : Math.min(acc, v))),
+        null,
+      );
+    } else {
+      delay = this.worldMovement.nextFrameDelay();
+    }
+    return delay === null || this.worldMotionTime === undefined
+      ? delay : Math.max(0, this.worldMotionTime + delay - now);
+  }
+
+  advanceAnimation() {
+    const now = Date.now();
+    const elapsed = now - this.animationTime;
+    this.animationTime = now;
+    return this.animation.tick(elapsed);
+  }
+
+  worldIsVisible() {
+    return this.viewMode === 'world' && this.windowIsActive();
+  }
+
+  windowIsActive() {
+    try {
+      if (typeof window.is_window_active === 'function') return window.is_window_active();
+      return window.active !== false;
+    } catch { return true; }
+  }
+
+  pauseWorldMovement() {
+    this.worldMovement.setVisible(false);
+    this.suspendIslandStage('hidden', Date.now());
+    this.mapPointer?.cancel?.();
+    this.worldMotionTime = undefined;
+  }
+
+  syncCardFocus(crew, cx) {
+    if (!this.cardFocus) return;
+    const keys = new Set(crew.map(animationKey));
+    for (const [key, handles] of this.cardFocus) {
+      if (keys.has(key)) continue;
+      handles.editFocus.release();
+      handles.pickFocus.release();
+      this.cardFocus.delete(key);
+    }
+    for (const key of keys) {
+      if (!this.cardFocus.has(key)) this.cardFocus.set(key, {
+        editFocus: cx.focus_handle(), pickFocus: cx.focus_handle(),
+      });
+    }
+  }
+
+  readInstalledWorldDigests() {
+    const home = appHome();
+    if (!/^[a-z]:[\\/]/i.test(home)) return null;
+    this.installedWorldDigests ??= exec('powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-Command', windowsWorldDigestCommand()],
+      { cwd: home, timeout: 8000 }).then(result =>
+      result?.code === 0 ? JSON.parse(result.stdout) : null).catch(() => null);
+    return this.installedWorldDigests;
+  }
+
+  prepareWalkAssets(cx) {
+    if (this.walkAssetsRequested || this.animation.reducedMotion || checking()) return;
+    this.walkAssetsRequested = true;
+    cx.spawn(async cx => {
+      const home = appHome();
+      const verifyWindows = async () => {
+        const digests = await this.readInstalledWorldDigests();
+        return Object.fromEntries(ROSTER.map(({ id }) =>
+          [id, digests?.['mods/pixel-mine/sprites/chibi/' + id + '/walk.png']]));
+      };
+      const assets = await loadInstalledWalkAssets(path => readFile(home + '/' + path), verifyWindows);
+      if (!this.walkAssets) return;
+      this.walkAssets = assets;
+      if (this.viewMode === 'world') cx.notify();
+    });
+  }
+
+  prepareOcclusionAssets(cx) {
+    if (this.occlusionAssetsRequested || checking()) return;
+    this.occlusionAssetsRequested = true;
+    cx.spawn(async cx => {
+      const verified = await recoverIslandAssets(loadOcclusionAssets, ISLAND_OCCLUDERS,
+        path => readFile(appHome() + '/' + path), () => this.readInstalledWorldDigests());
+      if (!this.occlusionAssets) return;
+      this.occlusionAssets = verified;
+      if (this.viewMode === 'world') cx.notify();
+    });
+  }
+
+  prepareBackgroundAssets(cx) {
+    if (this.backgroundAssetsRequested || checking()) return;
+    this.backgroundAssetsRequested = true;
+    cx.spawn(async cx => {
+      const verified = await recoverIslandAssets(loadBackgroundAssets, ISLAND_BACKGROUND_ASSETS,
+        path => readFile(appHome() + '/' + path), () => this.readInstalledWorldDigests());
+      if (!this.backgroundAssets) return;
+      this.backgroundAssets = verified;
+      if (this.viewMode === 'world') cx.notify();
+    });
+  }
+
+  syncAnimations(agentList, crew) {
+    // The terminal snapshot retains explicit outcomes even when the agent list folds them into UI status.
+    const outcomes = new Map();
+    const reportedModels = new Map();
+    for (const terminal of terminals()) {
+      const labels = terminal.labels;
+      if (labels) {
+        const model = labels['codex.model'] || (ENABLE_ANTIGRAVITY_QUOTA ? labels['agy.model'] : null);
+        if (typeof model === 'string' && /^[\w][\w .()+/-]{1,63}$/.test(model) &&
+            !/^(?:codex|agy|antigravity)$/i.test(model)) reportedModels.set(terminal.address, model);
+      }
+      if (terminal.status === 'error' || terminal.status === 'done') outcomes.set(terminal.address, terminal.status);
+    }
+    const live = new Set();
+    const vfxVisible = this.worldIsVisible() && !checking();
+    const vfxEnabled = vfxVisible && !this.animation.reducedMotion && this.isSkillVfxEnabled();
+    const worldWorkers = new Map(vfxEnabled
+      ? crew.map(worker => [animationKey(worker), pickChibi(worker.space, worker.address).id]) : []);
+    const effectScope = { space: crew[0]?.space, workers: worldWorkers, animation: this.animation,
+      visible: vfxVisible, enabled: vfxEnabled, reducedMotion: this.animation.reducedMotion };
+    this.skillVFX.sync(effectScope);
+    let changed = false;
+    for (const worker of agentList) {
+      if (!worker.pane || !worker.address) continue;
+      const key = animationKey(worker);
+      live.add(key);
+      const id = worldWorkers.get(key);
+      if (this.animation.applyStatus(key, agentAnimationStatus(worker.status, outcomes.get(worker.address)),
+        id && (state => this.skillVFX.trigger(key, id, state)))) changed = true;
+    }
+    for (const worker of crew) {
+      const key = animationKey(worker);
+      if (live.has(key)) continue;
+      live.add(key);
+      if (this.animation.applyStatus(key, worker.status)) changed = true;
+    }
+    this.animation.retain(live);
+    this.animation.setVisible(new Set(crew.map(animationKey)));
+    if (this.animation.applyPomodoro(this.clock, Date.now())) changed = true;
+    this.skillVFX.sync(effectScope);
+    return { outcomes, changed, reportedModels };
+  }
+
+  refreshInteractions(crew, agentList, outcomes, spaceChanged) {
+    const now = Date.now();
+    if (spaceChanged) this.interactions.onSpaceSwitch(now);
+    const reducedChanged = this.interactions.setReducedMotion(props()?.reducedMotion === true);
+    const statuses = new Map(agentList.filter(agent => agent.pane && agent.address).map(agent =>
+      [animationKey(agent), agentAnimationStatus(agent.status, outcomes.get(agent.address))]));
+    const completions = this.interactions.observeCompletions(statuses);
+    const allKeys = new Set(crew.map(animationKey));
+    const idleKeys = new Set([...allKeys].filter(key => this.animation.isIdle(key)));
+    const visible = this.windowIsActive();
+    const pomodoroActive = this.clock.state === 'running';
+    let changed = spaceChanged || reducedChanged;
+    if (visible && !pomodoroActive && !spaceChanged) {
+      for (const address of completions) {
+        if (allKeys.has(address) && this.interactions.onAgentDone({ address, idleKeys, allKeys, now })) changed = true;
+      }
+    }
+    const roster = new Map(crew.map(worker => [animationKey(worker), pickChibi(worker.space, worker.address).id]));
+    if (this.viewMode === 'world' && this.isExperimentalStage()) {
+      // In experimental Sakura Island mode, WorldSocialController owns physical 2D meetups;
+      // keep legacy InteractionController limited to real completion celebrations only.
+      if (this.interactions.active && this.interactions.active.kind !== 'celebration') {
+        this.interactions.clearActive();
+        changed = true;
+      }
+      if (this.interactions.active?.kind === 'celebration' && now >= this.interactions.active.until) {
+        this.interactions.clearActive();
+        changed = true;
+      }
+      return changed;
+    }
+    return this.interactions.tick({ idleKeys, allKeys, statuses, roster, now, visible, pomodoroActive }) || changed;
+  }
+
+  refreshCrew(cx) {
+    const space = spaces().find(space => space.active);
+    const activeSpaceId = space?.id;
+    const agentList = agents();
+    const crew = liveCrew(agentList, space);
+    const prevSpaceId = this._lastActiveSpaceId;
+    const spaceChanged = prevSpaceId != null && prevSpaceId !== activeSpaceId;
+    if (spaceChanged) {
+      this.characterClicks?.clear();
+      this.characterClickPress?.cancel();
+    }
+    this._lastActiveSpaceId = activeSpaceId;
+    assignCharacters(crew);
+    this.syncCardFocus(crew, cx);
+    this.observeQuotaProviders(space?.machine ? [] : crew, cx);
+    this.observeModelTargets(space?.machine ? [] : crew, cx);
+    const advanced = this.advanceAnimation();
+    const { outcomes, changed } = this.syncAnimations(agentList, crew);
+    const windowActive = this.windowIsActive();
+    const appearanceChanged = this.syncAmbientAppearance(theme(), windowActive, Date.now());
+    const interactionsChanged = this.refreshInteractions(crew, agentList, outcomes, spaceChanged);
+    if (appearanceChanged || changed || interactionsChanged || windowActive && advanced) cx.notify();
+    this.scheduleAnimation(cx);
+
+    const now = Date.now();
+    if (now < (this.nextPickCleanup ?? 0)) return;
+    this.nextPickCleanup = now + 5000;
+    cx.spawn(async () => {
+      // The host exposes individual shared values, so read its snapshot only to enumerate keys.
+      const snapshot = await readTextFile(`${appHome()}/shared.json`).catch(() => null);
+      if (!snapshot) return;
+      let pickKeys;
+      try { pickKeys = Object.keys(JSON.parse(snapshot)); } catch { return; }
+      const connected = machines();
+      if (!connected.length || connected.some(machine => machine.layout !== 'ready')) return;
+      pruneStalePicks(pickKeys, spaces(), agents(), panes());
+    });
+  }
+
+  observeQuotaProviders(crew, cx) {
+    if (!this.quotaCache) return;
+    const providers = new Set(crew.map(worker => worker.quotaProvider).filter(Boolean));
+    if (providers.size === this.quotaProviders.size &&
+        [...providers].every(provider => this.quotaProviders.has(provider))) return;
+    this.quotaProviders = providers;
+    this.refreshQuota(cx);
+  }
+
+  observeModelTargets(crew, cx) {
+    if (!this.screenModels) return;
+    const targets = crew.filter(worker => worker.quotaProvider && /^t[0-9a-z]+$/i.test(worker.address));
+    const signature = JSON.stringify(targets.map(worker => [worker.space, worker.pane, worker.address, worker.quotaProvider]));
+    if (signature === this.modelScope) return;
+    this.modelScope = signature;
+    this.modelTargets = targets;
+    this.screenModels.clear();
+    this.refreshSelectedModels(cx);
+  }
+
+  refreshSelectedModels(cx) {
+    if (this._closed || this.viewMode === 'world' || !this.modelTargets?.length || this.modelReadPending) return;
+    const scope = this.modelScope;
+    this.modelReadPending = true;
+    cx.spawn(async cx => {
+      const entries = await Promise.all(this.modelTargets.map(async worker => {
+        let model;
+        try {
+          const read = await exec('hc', ['read', '--lines', '0', worker.address], { timeout: 3000 });
+          if (read?.code === 0) model = readSelectedModel(worker.quotaProvider, read.stdout);
+        } catch {}
+        return [animationKey(worker), model];
+      }));
+      this.modelReadPending = false;
+      if (this._closed) return;
+      if (scope !== this.modelScope) {
+        this.refreshSelectedModels(cx);
+        return;
+      }
+      const models = new Map(entries.filter(([, model]) => model));
+      const changed = models.size !== this.screenModels.size ||
+        [...models].some(([key, model]) => this.screenModels.get(key) !== model);
+      this.screenModels = models;
+      if (changed && this.viewMode !== 'world') cx.notify();
+    });
+  }
+
+  publishQuota(cx, now) {
+    const visible = Object.fromEntries([...this.quotaProviders].map(provider =>
+      [provider, this.quotaCache.get(provider, now)]));
+    const signature = JSON.stringify(visible);
+    if (this.quotaSignature === signature) return;
+    this.quotaSignature = signature;
+    this.visibleQuota = visible;
+    if (this.viewMode !== 'world') cx.notify();
+  }
+
+  refreshQuota(cx) {
+    if (!this.quotaCache || this._closed) return;
+    const now = Date.now();
+    this.publishQuota(cx, now);
+    for (const provider of this.quotaProviders) {
+      if (!this.quotaCache.begin(provider, now)) continue;
+      cx.spawn(async cx => {
+        let groups = [];
+        try {
+          if (provider === 'agy') {
+            if (ENABLE_ANTIGRAVITY_QUOTA) {
+              if (!this.agyQuotaSupported) {
+                const version = await exec('agy', ['--version'], { timeout: 3000 });
+                if (version?.code === 0) this.agyQuotaSupported = supportsAgyQuota(version.stdout);
+              }
+              if (this.agyQuotaSupported) {
+                const result = await exec('agy', ['--print', '/usage', '--print-timeout', '8s',
+                  '--output-format', 'stream-json', '--settings', '{"disableSlashCommands":false}'],
+                  { timeout: 15000 });
+                if (result?.code === 0) groups = readAgyQuota(result.stdout);
+              }
+            }
+          } else {
+            const path = `${appHome()}/mods/pixel-mine/codex-quota.py`;
+            const opts = { timeout: 15000 };
+            const result = await exec('python', [path], opts).catch(() => null)
+              ?? await exec('python3', [path], opts).catch(() => null);
+            if (result?.code === 0) groups = readCodexQuota(JSON.parse(result.stdout));
+          }
+        } catch {}
+        if (this._closed) return;
+        const completed = Date.now();
+        this.quotaCache.finish(provider, groups, completed);
+        this.publishQuota(cx, completed);
+      });
+    }
+  }
+
+  update(action, now) {
+    const clock = this.clock;
+    const next = transition(clock, action, now);
+    if (next === clock) return;
+    this.clock = next;
+    try { sessionStorage.setItem(storageKey, JSON.stringify(next)); } catch {}
+  }
+
+  // ---- parts ----
+  brandView() {
+    const t = theme();
+    const width = sidebarWidth();
+    const hl = computeHeaderLayout(width);
+    const openThemeSettings = () => run('app.settings', { section: 'look' });
+    const openEffects = () => { run('mod.open', { name: 'pixel-mine-effects' }); };
+    const openSettings = () => {
+      const mine = globalThis.__pixelMineHost;
+      if (mine?.viewMode === 'world' && mine.isExperimentalStage(t)) {
+        openOverlay({ mod: 'pixel-mine', kind: 'dialog', width: 290, height: 144, props: { part: 'world-settings' } });
+      } else {
+        run('app.settings');
+      }
+    };
+    const bindKey = fn => (event, cx) => {
+      if (event.keystroke !== 'enter' && event.keystroke !== 'space') return;
+      cx.stop_propagation();
+      fn();
+    };
+    const focusable = (el, handle, fn) => (handle
+      ? el.track_focus(handle).tab_stop(true).focus(s => s.border_color(t.accent)).on_key_down(bindKey(fn))
+      : el);
+
+    const stopDrag = (_e, cx) => cx.stop_propagation();
+    const logo = div().size(hl.logoSize).flex_none().rounded(6).bg(t.selected).border_1()
+      .border_color(t.accent).flex().items_center().justify_center()
+      .text_color(t.done).text_size(hl.logoSize >= 32 ? 17 : 14).child('⛏');
+    if (hl.mode === 'rail') {
+      return h_flex().size_full().items_center().justify_center().gap(4).bg(t.chrome)
+        .child(focusable(logo.cursor_pointer().tooltip('Change theme').accessibility_label('Change theme')
+          .on_mouse_down('left', stopDrag).on_click(openThemeSettings), this.brandFocus?.theme, openThemeSettings))
+        .child(focusable(div().id('mine-effects-collapsed').size(26).flex_none().flex().items_center().justify_center()
+          .rounded(5).bg(t.surface).border_1().border_color(t.border).text_color(t.foreground).text_size(11)
+          .hover(s => s.bg(t.hover)).cursor_pointer().tooltip('Visual effects').accessibility_label('Visual effects')
+          .on_mouse_down('left', stopDrag).on_click(openEffects).child('✦'), this.brandFocus?.effects, openEffects));
+    }
+    return h_flex().size_full().bg(t.chrome).px(hl.padX).gap(hl.gap).items_center().overflow_hidden()
+      .child(logo)
+      .child(v_flex().flex_1().min_w(0).gap(1).justify_center()
+        .child(div().min_w(0).whitespace_nowrap().truncate().font_semibold().text_size(hl.titleSize)
+          .text_color(t.foreground).tooltip('Pixel Mine').child('Pixel Mine'))
+        .when(hl.showSubtitle, el => el.child(div().min_w(0).whitespace_nowrap().truncate()
+          .text_size(11).text_color(t.dim).child('wibu shafts · pomodoro'))))
+      .child(focusable(div().id('mine-theme').h(hl.btnH).px(hl.btnPadX).flex_none().flex().items_center().rounded(5)
+        .bg(t.surface).border_1().border_color(t.border).text_color(t.foreground).text_size(hl.btnTextSize)
+        .hover(s => s.bg(t.hover)).cursor_pointer().tooltip('Change theme').accessibility_label('Change theme')
+        .on_mouse_down('left', stopDrag).on_click(openThemeSettings).child(hl.themeLabel), this.brandFocus?.theme, openThemeSettings))
+      .child(focusable(div().id('mine-effects').h(hl.btnH).px(hl.btnPadX).flex_none().flex().items_center().rounded(5)
+        .bg(t.surface).border_1().border_color(t.border).text_color(t.foreground).text_size(hl.btnTextSize)
+        .hover(s => s.bg(t.hover)).cursor_pointer().tooltip('Visual effects').accessibility_label('Visual effects')
+        .on_mouse_down('left', stopDrag).on_click(openEffects).child(hl.effectsLabel), this.brandFocus?.effects, openEffects))
+      .child(focusable(div().id('mine-settings').size(hl.settingsSize).flex_none().flex().items_center().justify_center()
+        .rounded(5).bg(t.surface).border_1().border_color(t.border).text_color(t.done)
+        .hover(s => s.bg(t.hover)).cursor_pointer().tooltip('Settings').accessibility_label('Settings')
+        .on_mouse_down('left', stopDrag).on_click(openSettings).child('⚙'), this.brandFocus?.settings, openSettings));
+  }
+
+  footerView() {
+    const t = theme();
+    const collapsed = sidebarWidth() < 265;
+    const now = Date.now();
+    this.update('tick', now);
+    const clock = this.clock;
+    const time = displayTime(clock, now);
+    this.lastTime = time;
+    const onControl = label => (_event, cx) => {
+      if (this.clock === clock) this.update(label.toLowerCase(), Date.now());
+      cx.notify();
+    };
+    const action = actions[clock.state];
+    if (collapsed) {
+      return v_flex().size_full().bg(t.chrome).gap(4).items_center().justify_center()
+        .child(div().text_size(11).font_bold().text_color(t.foreground).tooltip(clock.phase).child(time))
+        .child(div().size(25).flex().items_center().justify_center().rounded(4).bg(t.accent)
+          .text_color(t.chrome).tooltip(action).cursor_pointer()
+          .on_click(onControl(action)).child(clock.state === 'running' ? 'Ⅱ' : '▶'))
+        .when(clock.state !== 'ready', el => el.child(div().cursor_pointer().tooltip('Reset')
+          .text_color(t.foreground).on_click(onControl('Reset')).child('↺')))
+        .child(div().text_size(10).text_color(t.blocked).child(clock.ore + ' ore'));
+    }
+    return div().size_full().bg(t.chrome).px(8).pb(8)
+      .child(h_flex().size_full().px(12).gap(12).items_center().rounded(8)
+        .bg(t.surface).border_1().border_color(t.border).text_color(t.foreground)
+        .child(focusDial(time, remainingFraction(clock, now), t))
+        .child(v_flex().flex_1().min_w(0).gap(6)
+          .child(div().text_size(14).font_semibold().truncate().child(clock.phase))
+          .child(h_flex().gap(6).items_center()
+            .child(button(action, onControl(action), t, true))
+            .when(clock.state !== 'ready', el => el.child(button('Reset', onControl('Reset'), t, false)))))
+        .child(h_flex().flex_none().gap(4).items_center().text_color(t.blocked)
+          .child(cart(clock.ore, t)).child(div().text_size(12).child(clock.ore + ' ore'))));
+  }
+
+  worldSettingsView() {
+    const t = theme();
+    const compact = isCompactShelfEnabled({
+      readShared: shared, readLocal: key => localStorage.getItem(key), experimentalStage: true,
+    });
+    const row = (id, text, focus, activate) => div().id(id).h(32).px(9).flex().items_center()
+      .rounded(5).border_1().border_color(t.border).bg(t.surface).text_size(12)
+      .role('button').accessibility_label(text).cursor_pointer().hover(s => s.bg(t.hover))
+      .track_focus(focus).tab_stop(true).focus(s => s.border_color(t.accent))
+      .on_click((_e, cx) => activate(cx))
+      .on_key_down((event, cx) => {
+        if (event.keystroke !== 'enter' && event.keystroke !== 'space') return;
+        cx.stop_propagation();
+        activate(cx);
+      }).child(text);
+    return v_flex().size_full().p(12).gap(7).bg(t.chrome).text_color(t.foreground)
+      .child(div().font_semibold().text_size(14).child('World Settings'))
+      .child(row('world-settings-shelf', compact ? 'Decorative shelf: Hidden' : 'Decorative shelf: Shown',
+        this.shelfSettingsFocus, cx => {
+          setShared(WORLD_SHELF_COMPACT_KEY, !compact);
+          cx.notify();
+        }))
+      .child(row('world-settings-desktop', 'Herdr Settings', this.desktopSettingsFocus, () => {
+        closeOverlay(props().overlay);
+        run('app.settings');
+      }));
+  }
+
+  statusView() {
+    const t = theme();
+    const knownSpaces = spaces();
+    const agentList = agents();
+    const paneList = panes();
+    const list = knownSpaces.flatMap(space => liveCrew(agentList, space, paneList));
+    const n = status => list.filter(worker => worker.status === status).length;
+    const blocked = n('blocked'), working = n('working'), done = n('done'), idle = n('idle');
+    const cur = knownSpaces.find(space => space.active);
+    const pill = (c, text) => h_flex().gap(4).items_center().child(div().size(6).bg(c)).child(div().text_size(11).child(text.toUpperCase()));
+    const mono = 'JetBrains Mono, monospace';
+    const paletteHint = (() => {
+      const k = keys().find(x => x.action === 'app.palette');
+      if (!k) return 'COMMANDS';
+      return k.keys.replace('ctrl', 'Ctrl').replace('cmd', '⌘').toUpperCase() + ' COMMANDS';
+    })();
+    return h_flex().size_full().overflow_hidden().px(12).gap(10).items_center().bg(t.chrome).font_family(mono).text_size(11).text_color(t.muted)
+      .child(div().font_bold().text_color(t.foreground).child('PIXEL MINE'))
+      .child(div().min_w(0).truncate().text_color(t.dim).child(cur?.name ?? ''))
+      .child(div().text_color(t.dim).child(`${list.length} miners`))
+      .when(working > 0, el => el.child(pill(t.working, `${working} mining`)))
+      .when(blocked > 0, el => el.child(pill(t.blocked, `${blocked} needs you`)))
+      .when(done > 0, el => el.child(pill(t.done, `${done} shipped`)))
+      .when(idle > 0, el => el.child(pill(t.dim, `${idle} idle`)))
+      .child(div().flex_1())
+      .child(h_flex().gap(6).items_center()
+        .child(div().id('btn-palette').px(8).py(3).rounded(6).bg(t.raised).border_1().border_color(t.border)
+          .cursor_pointer().hover(s => s.bg(t.hover)).on_click(() => run('app.palette')).child(paletteHint))
+        .child(div().id('btn-settings').px(8).py(3).rounded(6).bg(t.raised).border_1().border_color(t.border)
+          .cursor_pointer().hover(s => s.bg(t.hover)).on_click(() => run('app.settings')).child('SETTINGS'))
+        .child(div().id('btn-switcher').px(8).py(3).rounded(6).bg(t.raised).border_1().border_color(t.border)
+          .cursor_pointer().hover(s => s.bg(t.hover)).on_click(() => run('mod.open', { name: 'company-switcher' })).child('SWITCHER')));
+  }
+
+  // Inline toggles removed — now in Effects popup. Keep legacy id aliases for tests.
+  appearanceTogglesView() { return v_flex().gap(0); }
+  ambientToggleView() { return this.appearanceTogglesView(); }
+
+  finishCharacterName(action, cx) {
+    const { worker, overlay } = props();
+    if (action !== 'cancel' && !focusTarget(worker, liveCrew())) {
+      this.nameError = 'This worker is no longer available.';
+      cx.notify();
+      return;
+    }
+    const result = submitCharacterName(action, this.nameInput.value(), worker, setShared);
+    if (result.error) {
+      this.nameError = result.error;
+      cx.notify();
+      return;
+    }
+    closeOverlay(overlay);
+  }
+
+  characterNameView() {
+    const { worker } = props();
+    return characterNameEditor({
+      input: this.nameInput, error: this.nameError, worker, t: theme(), focus: this.nameEditorFocus,
+      character: pickChibi(worker.space, worker.address),
+      save: cx => this.finishCharacterName('save', cx),
+      cancel: cx => this.finishCharacterName('cancel', cx),
+      reset: cx => this.finishCharacterName('reset', cx),
+    });
+  }
+
+  cardControls(worker) {
+    const open = action => {
+      if (!focusTarget(worker, liveCrew())) return;
+      const edit = action === 'edit';
+      openOverlay({ mod: 'pixel-mine', kind: 'dialog', width: edit ? 306 : 280, height: edit ? 162 : 400,
+        props: { part: edit ? 'character-name' : 'character-picker', worker } });
+    };
+    function matches(pressed, action) {
+      return pressed?.action === action && focusTarget(pressed.worker, [worker]);
+    }
+    return {
+      ...this.cardFocus?.get(animationKey(worker)),
+      pressCard: () => { this.cardPress = { action: 'focus', worker }; },
+      clickCard: (_event, cx) => {
+        const pressed = this.cardPress;
+        this.cardPress = null;
+        if (!matches(pressed, 'focus')) return;
+        const pane = focusTarget(pressed.worker, liveCrew());
+        if (pane) run('pane.focus', { pane });
+        cx.notify();
+      },
+      press: action => { this.cardPress = { action, worker }; },
+      click: action => {
+        const pressed = this.cardPress;
+        this.cardPress = null;
+        if (matches(pressed, action)) open(action);
+      },
+      activate: open,
+    };
+  }
+
+  characterPickerView() {
+    const { worker, overlay } = props();
+    const t = theme();
+    const selection = pickChibi(worker.space, worker.address);
+    const choices = ROSTER.map(({ id, name }) => {
+      const selected = id === selection.id;
+      return h_flex().id('character-' + id).flex_none().items_center().gap(8).p(6).rounded(6)
+        .bg(selected ? t.selected : t.surface).border_1().border_color(selected ? t.accent : t.border)
+        .cursor_pointer().hover(s => s.bg(t.hover))
+        .on_click(() => {
+          if (focusTarget(worker, liveCrew())) setPick(worker.space, worker.address, id);
+          closeOverlay(overlay);
+        })
+        .child(chibiSprite(id, 'idle', 0, 32))
+        .child(div().flex_1().child(name))
+        .when(selected, el => el.child(div().text_size(11).child('Selected')));
+    });
+
+    return v_flex().size_full().p(12).gap(6).bg(t.chrome).text_color(t.foreground)
+      .child(div().font_semibold().child('Choose character'))
+      .child(div().truncate().text_size(11).child(worker.name))
+      .child(v_flex().id('character-choices').flex_1().min_h(0).gap(6)
+        .overflow_y_scrollbar().children(choices));
+  }
+
+  mineHeading(name, t, width) {
+    const toggle = mode => {
+      const selected = this.viewMode === mode;
+      const label = mode === 'world' ? 'World' : 'Cards';
+      return div().id('mine-mode-' + mode).flex_none().px(width < 140 ? 3 : 7).py(3)
+        .rounded(4).text_size(10).font_semibold().cursor_pointer()
+        .bg(selected ? t.selected : t.surface).text_color(selected ? t.foreground : t.dim)
+        .hover(s => s.bg(t.hover)).tooltip(label + ' view')
+        .accessibility_label(selected ? `${label} view, selected` : `${label} view`)
+        .on_click((_event, cx) => {
+          if (this.viewMode === mode) return;
+          this.cameraMenuOpen = false;
+          this.interactions.onSpaceSwitch(Date.now());
+          this.viewMode = mode;
+          if (mode === 'world') this.prepareWalkAssets(cx);
+          else {
+            this.refreshSelectedModels(cx);
+            this.pauseWorldMovement();
+            this.skillVFX.clear();
+            this.environment.cancelBlossom();
+            this.environmentVisit.suspend(Date.now());
+          }
+          this.pressedWorldWorker = null;
+          this.cardPress = null;
+          try { localStorage.setItem(WORLD_VIEW_KEY, mode); } catch {}
+          cx.notify();
+        }).child(width < 140 ? label[0] : label);
+    };
+    return h_flex().flex_none().justify_between().gap(4).px(4).py(3).rounded(5).bg(t.surface)
+      .child(div().flex_1().min_w(0).truncate().px(4).text_size(13).font_semibold().tooltip(name).child(name))
+      .child(h_flex().flex_none().gap(2).child(toggle('cards')).child(toggle('world')));
+  }
+
+  mineWorld(cx, crew, spaceId, knownSpaces, focusedPanes, outcomes, t, width) {
+    const now = Date.now();
+    const visible = this.worldIsVisible();
+    const experimentalStage = this.isExperimentalStage();
+    const social = this.interactions.active;
+    const socialVisible = visible && !!social && this.clock.state !== 'running' &&
+      (social.kind === 'celebration' || (!experimentalStage && social.participants.every(key => this.animation.isIdle(key))));
+    const workers = new Map(crew.map(worker => {
+      const key = animationKey(worker);
+      const kind = outcomes.get(worker.address) === 'error' ? 'error' : worker.status;
+      const character = pickChibi(worker.space, worker.address);
+      const rawDecoration = this.interactions.worldDecoration(key, now, this.animation.durations.happy,
+        socialVisible && this.animation.isIdle(key));
+      return [key, {
+        ...worker, character, displayName: resolveCharacterName(worker, character, shared), walk: this.walkAssets?.get(character.id), agentStatus: kind,
+        visitStatus: agentAnimationStatus(worker.status, outcomes.get(worker.address)),
+        status: cardStatus(kind, t), active: focusedPanes.has(worker.pane),
+        decoration: experimentalStage && rawDecoration?.kind !== 'celebration' ? null : rawDecoration,
+        effect: this.skillVFX.sample(key, this.animation),
+      }];
+    }));
+    const openSpaces = new Set(knownSpaces.map(space => space.id));
+    for (const id of this.worldPositions.keys()) {
+      if (!openSpaces.has(id)) this.worldPositions.delete(id);
+    }
+    const objects = this.environment.objects.map(object => environmentObject(object, {
+      width,
+      lit: this.environment.isLit(object.id),
+      petals: this.environment.particles(object.id, now),
+      focus: !experimentalStage && this.environment.visible && (!object.animation || !this.animation.reducedMotion)
+        ? this.objectFocus.get(object.id) : null,
+      activate: (id, cx) => {
+        const currentSpace = spaces().find(space => space.active)?.id;
+        this.syncEnvironment(currentSpace, theme());
+        if (currentSpace !== spaceId || !this.environment.activate(id, Date.now())) return;
+        this.scheduleAnimation(cx);
+        cx.notify();
+      },
+    }, t));
+    const trackWorker = (worker, event) => {
+      this.pressedWorldWorker = worker;
+      if (experimentalStage) this.characterClickPress.begin(animationKey(worker), event?.position);
+    };
+    const focusWorker = (worker, cx2) => {
+      const pressed = this.pressedWorldWorker;
+      this.pressedWorldWorker = null;
+      if (experimentalStage && !this.characterClickPress.confirm(animationKey(worker))) return;
+      if (!pressed || !focusTarget(pressed, [worker])) return;
+      const pane = focusTarget(pressed, liveCrew());
+      if (!pane) return;
+      run('pane.focus', { pane });
+      if (experimentalStage && this.worldIsVisible() && !this.animation.reducedMotion &&
+          readEffectPreference(interactionPreferenceKey, this.interactions.enabled) &&
+          this.characterClicks.trigger(animationKey(worker), worker.character.id, Date.now())) {
+        this.scheduleAnimation(cx2);
+      }
+    };
+
+    if (experimentalStage) {
+      // Experimental 2D stage suspends legacy lane movement and lane-based shelf visits.
+      this.worldMovement.setVisible(false);
+      this.environmentVisit.suspend(now);
+      this.worldStage.setVisible(visible);
+      const motionWorkers = [...workers].map(([key, worker]) => ({
+        key, status: worker.agentStatus, decoration: worker.decoration,
+        animation: this.animation.stateFor(key), walk: worker.walk,
+      }));
+      const priorMotionDelay = this.worldMotion2D.nextFrameDelay(now);
+      const priorCamDelay = this.worldStage.cameraNextFrameDelay();
+      const priorSocialDelay = this.worldSocial?.nextFrameDelay(now) ?? null;
+      const priorActivityDelay = this.worldActivities?.nextFrameDelay(now) ?? null;
+      const priorDelay = [priorMotionDelay, priorCamDelay, priorSocialDelay, priorActivityDelay].reduce(
+        (acc, v) => (v === null ? acc : (acc === null ? v : Math.min(acc, v))),
+        null,
+      );
+      this.worldMotion2D.sync({
+        space: spaceId,
+        workers: motionWorkers,
+        visible,
+        reducedMotion: this.animation.reducedMotion,
+        workplaces: true,
+        pomodoroActive: this.clock.state === 'running',
+        now,
+      });
+      const socialEnabled = readEffectPreference(interactionPreferenceKey, this.interactions.enabled) && !checking();
+      this.characterClicks.sync({ space: spaceId, visible, enabled: socialEnabled,
+        reducedMotion: this.animation.reducedMotion, workers });
+      this.worldSocial?.sync({
+        space: spaceId,
+        workers: motionWorkers,
+        motion: this.worldMotion2D,
+        activities: this.worldActivities,
+        visible,
+        enabled: socialEnabled,
+        reducedMotion: this.animation.reducedMotion,
+        pomodoroActive: this.clock.state === 'running',
+        now,
+      });
+      this.worldActivities?.sync({
+        space: spaceId,
+        workers: motionWorkers,
+        motion: this.worldMotion2D,
+        social: this.worldSocial,
+        visible,
+        enabled: socialEnabled,
+        reducedMotion: this.animation.reducedMotion,
+        pomodoroActive: this.clock.state === 'running',
+        now,
+      });
+      const nextMotionDelay = this.worldMotion2D.nextFrameDelay(now);
+      const nextSocialDelay = this.worldSocial?.nextFrameDelay(now) ?? null;
+      const nextActivityDelay = this.worldActivities?.nextFrameDelay(now) ?? null;
+      const simDelay = [nextMotionDelay, nextSocialDelay, nextActivityDelay].reduce(
+        (acc, v) => (v === null ? acc : (acc === null ? v : Math.min(acc, v))),
+        null,
+      );
+      let tickElapsed = 0;
+      if (simDelay !== null && priorDelay !== null && this.worldMotionTime !== undefined && now - this.worldMotionTime >= simDelay) {
+        // Bound per-render simulation catch-up (e.g. after display sleep or host stall) and advance
+        // the cursor immediately so a single QuickJS render never executes unbounded substeps.
+        tickElapsed = Math.min(now - this.worldMotionTime, maxLiveWorldTickMs);
+        this.worldMotionTime = now;
+        this.worldMotion2D.tick(tickElapsed, now);
+        this.worldSocial?.tick(now, this.worldMotion2D, this.worldActivities);
+        this.worldActivities?.tick(now, this.worldMotion2D, this.worldSocial);
+      } else {
+        if (nextSocialDelay === 0) this.worldSocial?.tick(now, this.worldMotion2D, this.worldActivities);
+        if (nextActivityDelay === 0) this.worldActivities?.tick(now, this.worldMotion2D, this.worldSocial);
+      }
+      const rootLayout = layout();
+      const localReader = key => (typeof localStorage !== 'undefined' ? localStorage.getItem(key) : undefined);
+      const compactShelf = isCompactShelfEnabled({
+        options: this.mineOptions,
+        readShared: shared,
+        readLocal: localReader,
+        experimentalStage: true,
+      });
+      const spacesH = find(rootLayout, 'spaces')?.size?.px ?? 184;
+      const stageDims = computeStageDimensions({
+        measuredBox: this._measuredStageBox,
+        fallbackWidth: width,
+        spacesH,
+        toolbarH: 0,
+        shelfH: compactShelf ? 0 : 68,
+        mode: this.worldStage.mode,
+      });
+      const stageWidth = stageDims.width;
+      const stageHeight = stageDims.height;
+      const savedPref = resolveExplicitStageCameraMode({ options: this.mineOptions, readShared: shared, readLocal: localReader });
+      const savedZoom = resolveSavedStageZoom({ options: this.mineOptions, readShared: shared, readLocal: localReader });
+      if (!this._stageCameraInitialized) {
+        this._stageCameraInitialized = true;
+        if (savedZoom !== undefined) this.worldStage.setZoom(savedZoom, { allowFitRange: true });
+        if (savedPref) this.worldStage.setMode(savedPref, { explicit: true });
+      }
+      if (this.worldStage.space !== spaceId) {
+        this.mapPointer?.cancel();
+        this.cameraMenuOpen = false;
+      }
+      this.prepareOcclusionAssets(cx);
+      this.prepareBackgroundAssets(cx);
+      const debug = isStageDebugEnabled({ options: this.mineOptions, readShared: shared, readLocal: localReader });
+      const depthEnabled = isStageDepthEnabled({ options: this.mineOptions, readShared: shared, readLocal: localReader });
+      let projected = this.worldStage.sync({
+        space: spaceId,
+        keys: workers.keys(),
+        width: stageWidth,
+        height: stageHeight,
+        motion: this.worldMotion2D,
+        social: this.worldSocial,
+        activities: this.worldActivities,
+        savedPreference: savedPref,
+      });
+      // Advance Follow camera using the exact same shared animation tick cursor (no extra timer).
+      const nextCamDelay = this.worldStage.cameraNextFrameDelay();
+      const postMotionDelay = this.worldMotion2D.nextFrameDelay(now);
+      const postSocialDelay = this.worldSocial?.nextFrameDelay(now) ?? null;
+      const postActivityDelay = this.worldActivities?.nextFrameDelay(now) ?? null;
+      const combinedDelay = [postMotionDelay, nextCamDelay, postSocialDelay, postActivityDelay].reduce(
+        (acc, v) => (v === null ? acc : (acc === null ? v : Math.min(acc, v))),
+        null,
+      );
+      if (combinedDelay === null) {
+        this.worldMotionTime = undefined;
+      } else if (priorDelay === null || this.worldMotionTime === undefined) {
+        this.worldMotionTime = now;
+      } else if (tickElapsed > 0 || now - this.worldMotionTime >= combinedDelay) {
+        const dt = tickElapsed > 0 ? tickElapsed : Math.min(now - this.worldMotionTime, maxLiveWorldTickMs);
+        this.worldMotionTime = now;
+        if (this.worldStage.tickCamera(dt, { reducedMotion: this.animation.reducedMotion })) {
+          projected = this.worldStage.projected();
+        }
+      }
+      const presentation = this.worldSocial?.presentationSnapshot(now) ?? null;
+      const activityPresentation = this.worldActivities?.presentationSnapshot(now) ?? null;
+      const coopPresentation = this.worldActivities?.coopPresentationSnapshot(now) ?? null;
+      const spriteSize = this.worldStage.spriteSize ?? STAGE_SPRITE_SIZE;
+      const footScale = spriteSize / STAGE_SPRITE_SIZE;
+      const footOffsetFn = pos => {
+        const w = workers.get(pos.key);
+        return stageFootOffset(w?.character?.id, w?.walk, footScale);
+      };
+      const socialExpression = computeSocialExpressionLayout({
+        presentation,
+        projected,
+        stageWidth: this.worldStage.width,
+        stageHeight: this.worldStage.height,
+        spriteSize,
+        cam: this.worldStage.camera,
+        reducedMotion: this.animation.reducedMotion,
+        footOffsetFor: footOffsetFn,
+      });
+      if (this.worldSocial && presentation) {
+        this.worldSocial.recordPresentationSample(socialExpression);
+      }
+      const activityCue = computeActivityCueLayout({
+        presentation: activityPresentation,
+        projected,
+        stageWidth: this.worldStage.width,
+        stageHeight: this.worldStage.height,
+        spriteSize,
+        cam: this.worldStage.camera,
+        reducedMotion: this.animation.reducedMotion,
+        footOffsetFor: footOffsetFn,
+      });
+      if (this.worldActivities && activityPresentation) {
+        this.worldActivities.recordPresentationSample(activityCue);
+      }
+      const coopCue = computeCooperativeCueLayout({
+        presentation: coopPresentation,
+        projected,
+        stageWidth: this.worldStage.width,
+        stageHeight: this.worldStage.height,
+        spriteSize,
+        cam: this.worldStage.camera,
+        reducedMotion: this.animation.reducedMotion,
+        footOffsetFor: footOffsetFn,
+      });
+      if (this.worldActivities && coopPresentation) {
+        this.worldActivities.recordCoopPresentationSample(coopCue);
+      }
+      if (shared('pixel-mine.world-motion-telemetry.v1') === true && now - (this._lastTelemetryAt ?? 0) >= 1000) {
+        this._lastTelemetryAt = now;
+        try {
+          console.log('[pixel-mine-motion]', JSON.stringify({
+            t: now,
+            ...this.worldMotion2D.telemetry(),
+            camera: this.worldStage.cameraTelemetry(),
+            social: this.worldSocial?.telemetry(now) ?? null,
+            activities: this.worldActivities?.telemetry() ?? null,
+            expression: socialExpression.visibility !== 'none' ? socialExpression : null,
+            activityCue: activityCue.visibility !== 'none' ? activityCue : null,
+            coopCue: coopCue.visibility !== 'none' ? coopCue : null,
+          }));
+        } catch {}
+      }
+      this.scheduleAnimation(cx);
+      const shelfControls = this.environment.objects.map(object => ({
+        id: object.id,
+        type: object.type,
+        lit: this.environment.isLit(object.id),
+        petals: this.environment.particles(object.id, now),
+        focus: !object.animation || !this.animation.reducedMotion ? this.objectFocus.get(object.id) : null,
+        activate: (id, cx2) => {
+          const currentSpace = spaces().find(space => space.active)?.id;
+          this.syncEnvironment(currentSpace, theme());
+          if (currentSpace !== spaceId || !this.environment.activate(id, Date.now())) return;
+          this.scheduleAnimation(cx2);
+          cx2.notify();
+        },
+      }));
+      return worldStageScene(projected, this.worldStage, workers, this.animation, t, this.ambient, objects,
+        this.isSkillVfxEnabled(), trackWorker, focusWorker, {
+          debug,
+          depthEnabled,
+          occlusionAssets: this.occlusionAssets,
+          backgroundAssets: this.backgroundAssets,
+          clickReactionFor: this.characterClicks.active.size ? key => this.characterClicks.sample(key, now) : null,
+          onCharacterMouseUp: event => this.characterClickPress.move(event?.position),
+          corridors: debug ? this.worldMotion2D.corridors.snapshot(this.worldMotion2D.actors) : [],
+          socialDebug: debug ? this.worldSocial?.debugSnapshot(now) : null,
+          socialExpression,
+          activityDebug: debug ? this.worldActivities?.debugSnapshot() : null,
+          activityCue,
+          coopDebug: debug ? this.worldActivities?.coopDebugSnapshot() : null,
+          coopCue,
+          compactShelf,
+          shelfControls,
+          menuOpen: this.cameraMenuOpen,
+          setMenuOpen: open => { this.cameraMenuOpen = open; },
+          camFocus: this.camFocus,
+          onStageResize: (size, cx2) => {
+            if (!size || !Number.isFinite(size.width) || !Number.isFinite(size.height)) return;
+            const nw = Math.floor(size.width);
+            const nh = Math.floor(size.height);
+            if (nw < 120 || nh < 120) return;
+            const prev = this._measuredStageBox;
+            if (!prev || Math.abs(prev.width - nw) >= 2 || Math.abs(prev.height - nh) >= 2) {
+              this._measuredStageBox = { width: nw, height: nh };
+              cx2.notify();
+            }
+          },
+          onCameraAction: action => {
+            this.characterClickPress.cancel();
+            if (action.type === 'overview') {
+              this.mapPointer?.cancel();
+              if (this.worldStage.mode === 'overview') {
+                const saved = this.overviewReturn ?? { mode: 'explore' };
+                this.worldStage.setMode(saved.mode, { explicit: true, targetKey: saved.key });
+              } else {
+                this.overviewReturn = { mode: this.worldStage.mode, key: this.worldStage.followedKey };
+                this.worldStage.setMode('overview', { explicit: true });
+              }
+              try { setShared(WORLD_STAGE_CAMERA_KEY, this.worldStage.mode); } catch {}
+            } else if (action.type === 'mode') {
+              this.mapPointer?.cancel();
+              this.worldStage.setMode(action.mode, { explicit: true, targetKey: action.targetKey });
+              try { setShared(WORLD_STAGE_CAMERA_KEY, this.worldStage.mode); } catch {}
+            } else if (action.type === 'pan') {
+              this.worldStage.panBy(action.dx, action.dy);
+              try { setShared(WORLD_STAGE_CAMERA_KEY, 'explore'); } catch {}
+            } else if (action.type === 'preset') {
+              this.worldStage.setPreset(action.preset);
+              try { setShared(WORLD_STAGE_CAMERA_KEY, 'explore'); } catch {}
+            } else if (action.type === 'zoom' || action.type === 'resetZoom') {
+              const changed = action.type === 'zoom' ? this.worldStage.setZoom(action.level) : this.worldStage.resetZoom();
+              if (changed) {
+                try { setShared(WORLD_STAGE_CAMERA_KEY, this.worldStage.mode); } catch {}
+                try { setShared(WORLD_STAGE_ZOOM_KEY, this.worldStage.zoom); } catch {}
+              }
+            } else if (action.type === 'fitIsland') {
+              this.mapPointer?.cancel();
+              if (this.worldStage.fitIsland()) {
+                try { setShared(WORLD_STAGE_CAMERA_KEY, 'explore'); } catch {}
+                try { setShared(WORLD_STAGE_ZOOM_KEY, this.worldStage.zoom); } catch {}
+              }
+            } else if (action.type === 'locate' && action.key) {
+              if (this.worldStage.locateActor(action.key)) {
+                try { setShared(WORLD_STAGE_CAMERA_KEY, this.worldStage.mode); } catch {}
+              }
+            }
+          },
+          isDraggingMap: !!this.mapPointer?.isDragging(),
+          onStageMouseDown: (event, cx2) => {
+            this.characterClickPress.cancel();
+            this.pressedWorldWorker = null;
+            const pos = event?.position;
+            if (!pos) return;
+            if (this.mapPointer?.beginDrag(pos.x, pos.y)) {
+              cx2.stop_propagation();
+            }
+          },
+          onStageMouseMove: (event, cx2) => {
+            this.characterClickPress.move(event?.position);
+            if (!this.mapPointer?.isActive()) return;
+            const pos = event?.position;
+            if (!pos) return;
+            const res = this.mapPointer.moveDrag(pos.x, pos.y, {
+              pressedButton: event.pressed_button,
+              scale: this.worldStage.camera?.scale ?? 1,
+            });
+            if (!res) return;
+            if (res.cancelled) {
+              cx2.notify();
+              return;
+            }
+            if (res.dragging) {
+              this.worldStage.panBy(res.dxMap, res.dyMap);
+              if (res.started) {
+                try { setShared(WORLD_STAGE_CAMERA_KEY, 'explore'); } catch {}
+              }
+              cx2.notify();
+            }
+          },
+          onStageMouseUp: (event, cx2) => {
+            if (event) this.characterClickPress.move(event.position);
+            else this.characterClickPress.cancel();
+            if (!this.mapPointer?.isActive()) return;
+            const { wasDragging } = this.mapPointer.endDrag();
+            if (wasDragging) cx2.notify();
+          },
+          onStageWheel: (event, cx2) => {
+            this.characterClickPress.cancel();
+            if (!event) return;
+            const dir = this.mapPointer?.handleWheel({
+              deltaY: event.delta?.y ?? 0,
+              deltaLinesY: event.delta_lines?.y ?? null,
+              touchPhase: event.touch_phase ?? null,
+              now: Date.now(),
+            }) ?? 0;
+            if (dir === 0) return;
+            cx2.stop_propagation();
+            const cursorLocal = event.local_position ?? null;
+            const changed = dir > 0
+              ? this.worldStage.zoomIn({ cursorLocal })
+              : this.worldStage.zoomOut({ cursorLocal });
+            if (changed) {
+              try { setShared(WORLD_STAGE_CAMERA_KEY, this.worldStage.mode); } catch {}
+              try { setShared(WORLD_STAGE_ZOOM_KEY, this.worldStage.zoom); } catch {}
+              cx2.notify();
+            }
+          },
+        });
+    }
+
+    this.suspendIslandStage('theme-fallback', now);
+
+    const slots = worldSlots(workers.keys(), this.worldPositions.get(spaceId));
+    if (spaceId) this.worldPositions.set(spaceId, slots);
+    const moving = this.worldMovement.nextFrameDelay();
+    const motionWorkers = new Map([...workers].map(([key, worker]) => [key, {
+      key, status: worker.agentStatus, decoration: worker.decoration,
+      visitStatus: worker.visitStatus, animation: this.animation.stateFor(key), walk: worker.walk,
+    }]));
+    this.worldMovement.sync({ space: spaceId, limit: worldLaneBounds(width).limit,
+      visible, reducedMotion: this.animation.reducedMotion, now, workers: [...motionWorkers.values()],
+    });
+    const visitScope = { space: spaceId, width, now, visible, workers: motionWorkers, slots,
+      sakura: isSakuraTheme(t), enabled: this.interactions.enabled && !checking(),
+      ambientEnabled: this.ambient.enabled, reducedMotion: this.animation.reducedMotion,
+      pomodoroActive: this.clock.state === 'running', peerActive: this.interactions.isActive(),
+    };
+    this.environmentVisit.sync(visitScope);
+    const delay = this.worldMovement.nextFrameDelay();
+    if (delay === null) this.worldMotionTime = undefined;
+    else {
+      if (moving === null || this.worldMotionTime === undefined) this.worldMotionTime = now;
+      else if (now - this.worldMotionTime >= delay) {
+        this.worldMovement.tick(now - this.worldMotionTime);
+        this.worldMotionTime = now;
+        const phase = this.environmentVisit.active?.phase;
+        if (phase === 'approach' || phase === 'wait') this.environmentVisit.sync(visitScope);
+      }
+    }
+    for (const { key } of this.environmentVisit.active?.participants ?? []) {
+      workers.get(key).visit = this.environmentVisit.reactionFor(key);
+    }
+    this.scheduleAnimation(cx);
+    return worldScene(worldRows(slots, width), workers, this.animation, this.worldMovement, t, this.ambient, objects,
+      this.isSkillVfxEnabled(), trackWorker, focusWorker);
+  }
+
+  syncEnvironment(space, t) {
+    this.environment.sync({ space, sakura: this.viewMode === 'world' && isSakuraTheme(t),
+      visible: this.worldIsVisible(), reducedMotion: this.animation.reducedMotion });
+  }
+
+  mineView(cx) {
+    const t = theme();
+    this.syncAmbientAppearance(t, this.windowIsActive(), Date.now());
+    const knownSpaces = spaces();
+    const space = knownSpaces.find(s => s.active);
+    const agentList = agents();
+    const paneList = panes();
+    const crew = liveCrew(agentList, space, paneList);
+    this.advanceAnimation();
+    const { outcomes, reportedModels } = this.syncAnimations(agentList, crew);
+    this.syncEnvironment(space?.id, t);
+    if (this.viewMode !== 'world') this.scheduleAnimation(cx);
+    const name = space?.name || 'Pixel Mine';
+    const width = sidebarWidth();
+    const focusedPanes = new Set(paneList.filter(p => p.focused).map(p => p.pane));
+
+    const world = this.viewMode === 'world';
+    const legacyWorld = world && !this.isExperimentalStage();
+    const moonAndPetals = legacyWorld && this.ambient ? ambientOverlay(this.ambient, t, {
+      showLantern: false,
+    }) : null;
+    const content = v_flex().relative().size_full().min_h(0).gap(world && !legacyWorld ? 5 : 8)
+      .p(world && !legacyWorld ? 6 : CARD_PADDING).text_color(t.foreground)
+      .child(this.mineHeading(name, t, width));
+    const root = div().relative().size_full().min_h(0).overflow_hidden().bg(t.chrome)
+      .when(legacyWorld, el => el.child(sakuraBackdrop()))
+      .when(!!moonAndPetals, el => el.child(moonAndPetals));
+    if (world) {
+      return root.child(content.child(this.mineWorld(cx, crew, space?.id, knownSpaces, focusedPanes, outcomes, t, width)));
+    }
+
+    if (!crew.length) return root.child(content.child(div().id('mine-empty').p(12).rounded(6)
+      .bg(t.surface).text_size(12).text_color(t.muted ?? t.dim).child('No miners in this shaft · open a terminal')));
+
+    const fallback = Number.isFinite(width) ? width : 395;
+    const grid = cardLayout((this.cardContentWidth ?? fallback - 2 * CARD_PADDING) - 8, crew.length);
+    const quotaFor = worker => space?.machine ? null : this.visibleQuota?.[worker.quotaProvider];
+    const modelFor = worker => this.screenModels?.get(animationKey(worker)) ?? reportedModels.get(worker.address);
+    return root.child(content.child(v_flex().id('miner-grid-area').w_full().flex_1().min_h(0)
+      .on_size_change((size, ctx) => {
+        if (!Number.isFinite(size?.width)) return;
+        const measured = Math.floor(size.width);
+        if (measured <= 0 || measured === this.cardContentWidth) return;
+        this.cardContentWidth = measured;
+        ctx.notify();
+      })
+      .child(premiumCardGrid(crew, grid, quotaFor, (worker, quota) => {
+        const character = pickChibi(worker.space, worker.address);
+        const key = animationKey(worker);
+        const outcome = outcomes.get(worker.address);
+        return premiumCard({
+          worker, character, name: resolveCharacterName(worker, character, shared),
+          status: cardStatus(agentAnimationStatus(worker.status, outcome), t),
+          portrait: minerPortrait(character.id, this.animation, key, grid.hero ? 96 : 80, this.interactions?.decorationsFor(key)),
+          width: grid.cellWidth, hero: grid.hero, active: focusedPanes.has(worker.pane),
+          ...quota, t,
+          controls: this.cardControls(worker),
+        });
+      }, modelFor))));
+  }
+
+  render(cx) {
+    const part = this.part;
+    if (part === 'character-picker') return this.characterPickerView();
+    if (part === 'character-name') return this.characterNameView();
+    if (part === 'world-settings') return this.worldSettingsView();
+    if (part === 'brand') return this.brandView();
+    if (part === 'footer') return this.footerView();
+    if (part === 'status') return this.statusView();
+    if (!this.showFocusBar) return this.mineView(cx);
+    const footer = this.footerView();
+    return v_flex().size_full().min_h(0)
+      .child(div().flex_1().min_h(0).child(this.mineView(cx)))
+      .child(div().h(109).flex_none().border_t_1().border_color(theme().border).child(footer));
+  }
+}

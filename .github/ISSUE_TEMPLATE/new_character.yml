@@ -1,0 +1,50 @@
+name: New Character Proposal
+description: Propose a new original chibi character for Pixel Mine (plain-language idea or full asset submission).
+title: "[Character]: "
+labels: ["character", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ordinary users are welcome to describe a character idea in plain Vietnamese or English — you do **not** need to know sprite dimensions or code details!
+        Read [docs/CHARACTER-CONTRIBUTION.md](../../docs/CHARACTER-CONTRIBUTION.md) before submitting artwork.
+  - type: textarea
+    id: concept
+    attributes:
+      label: Character Idea (Plain Language)
+      description: Describe appearance, outfit, colors, motifs, and signature aura/effects in Vietnamese or English.
+      placeholder: 'e.g., "Tạo một nhân vật nữ, tóc màu hồng, có bươm bướm bay xung quanh, sử dụng aura 7 sắc cầu vồng, mặc đồ cổ trang."'
+    validations:
+      required: true
+  - type: dropdown
+    id: submission_type
+    attributes:
+      label: Submission Type
+      options:
+        - "Concept idea only (looking for concept review / art workflow)"
+        - "Personal artwork submission (original hand-drawn or tool-assisted assets)"
+    validations:
+      required: true
+  - type: textarea
+    id: originality
+    attributes:
+      label: Originality Confirmation
+      description: Confirm this design is 100% original and does not copy recognizable third-party franchise characters, costumes, or names.
+    validations:
+      required: true
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Asset Provenance & License (Required if attaching or linking artwork)
+      description: State creator name/handle, tool(s) used, source inputs (if any), and the proposed license grant (e.g., CC-BY-4.0 or MIT). Do not assume AI-generated outputs are automatically cleared.
+    validations:
+      required: false
+  - type: checkboxes
+    id: approvals
+    attributes:
+      label: Review & Visual Approval Checklist
+      options:
+        - label: I understand visual concept approval from @darkness184 is required before full sprite/walk/card integration.
+          required: true
+        - label: No private workstation paths, credentials, or third-party copyrighted sprite rips are included.
+          required: true
