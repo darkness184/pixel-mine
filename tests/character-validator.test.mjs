@@ -8,9 +8,11 @@ import { execFileSync } from 'node:child_process';
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 const VALIDATOR = path.join(REPO_ROOT, 'scripts/validate-character.py');
 
+const PYTHON = process.platform === 'win32' ? 'python' : 'python3';
+
 function runValidator(args) {
   try {
-    const stdout = execFileSync('python', [VALIDATOR, ...args], {
+    const stdout = execFileSync(PYTHON, [VALIDATOR, ...args], {
       cwd: REPO_ROOT,
       encoding: 'utf8',
       stdio: 'pipe',

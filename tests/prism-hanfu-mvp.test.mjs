@@ -238,7 +238,8 @@ test('Prism Hanfu and all cleared characters are packaged in allowlist and pass 
   }
 
   // All 8 cleared characters pass STRICT provenance validation with zero errors or warnings!
-  const strictOut = execFileSync('python', [path.join(REPO_ROOT, 'scripts/validate-character.py'), '--all', '--json'], { cwd: REPO_ROOT, encoding: 'utf8' });
+  const py = process.platform === 'win32' ? 'python' : 'python3';
+  const strictOut = execFileSync(py, [path.join(REPO_ROOT, 'scripts/validate-character.py'), '--all', '--json'], { cwd: REPO_ROOT, encoding: 'utf8' });
   const strictReport = JSON.parse(strictOut);
   assert.equal(strictReport.valid, true);
   assert.equal(strictReport.emblems.valid, true);
