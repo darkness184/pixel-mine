@@ -1,0 +1,42 @@
+{
+  "id": "root", "type": "row", "theme": "pixel-mine", "background": "canvas",
+  "terminal_padding": [16, 14], "terminal_opacity": 1, "gap": 8, "padding": 8,
+  "divider": { "width": 0, "color": "#00000000" }, "titlebar": "none", "traffic_lights": [12, 16],
+  "children": [
+    {
+      "id": "sidebar", "type": "column", "size": { "px": 395 }, "min": 44, "max": 520, "background": "chrome",
+      "border": { "width": 1, "color": "border" }, "radius": 14, "shadow": "md",
+      "divider": { "width": 1, "color": "border" },
+      "children": [
+        { "id": "brand", "type": "block", "size": { "px": 56 }, "window_drag": true, "content": { "mod": "pixel-mine", "props": { "part": "brand" } } },
+        { "id": "spaces", "type": "block", "size": { "px": 184 }, "min": 84, "max": 360, "content": { "mod": "pixel-mine-spaces" } },
+        { "id": "mine", "type": "block", "size": { "weight": 1 }, "min": 229, "content": { "mod": "pixel-mine", "props": { "part": "mine", "showFocusBar": true } } }
+      ]
+    },
+    {
+      "id": "work", "type": "column", "gap": 8,
+      "children": [
+        { "id": "tabs", "type": "block", "size": { "px": 42 }, "window_drag": true, "background": "chrome", "border": { "width": 1, "color": "border" }, "radius": 12, "content": { "mod": "tabs" } },
+        {
+          "id": "work-body", "type": "row", "gap": 8, "padding": 8,
+          "children": [
+            { "id": "main", "type": "block", "content": { "tab": "active", "pane": {
+              "gap": 8, "radius": 14, "background": "background", "border": { "width": 1, "color": "border" },
+              "focus": { "width": 1.5, "color": "accent" }, "lone": true,
+              "header": { "content": { "mod": "pane" }, "height": 32, "reveal": "always", "position": "top" }
+            } } },
+            { "id": "panel", "type": "column", "hidden": true, "size": { "px": 360 }, "min": 280, "max": 900,
+              "children": [
+                { "id": "panel-body", "type": "stack", "active": "files", "children": [
+                  { "id": "files", "type": "block", "content": { "mod": "files" } },
+                  { "id": "changes", "type": "block", "content": { "mod": "changes" } }
+                ] }
+              ]
+            }
+          ]
+        },
+        { "id": "status", "type": "block", "size": { "px": 28 }, "background": "chrome", "border": { "width": 1, "color": "border" }, "radius": 12, "content": { "mod": "pixel-mine", "props": { "part": "status" } } }
+      ]
+    }
+  ]
+}

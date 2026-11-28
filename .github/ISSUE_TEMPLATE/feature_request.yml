@@ -1,0 +1,29 @@
+name: Feature or Character Proposal
+description: Propose a new feature, UX improvement, or original Pixel Mine character concept.
+title: "[Proposal]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For new characters, plain-language ideas are welcome! Review [docs/CHARACTER-CONTRIBUTION.md](../../docs/CHARACTER-CONTRIBUTION.md) for originality and provenance requirements.
+  - type: textarea
+    id: goal
+    attributes:
+      label: User Need or Character Idea
+      description: Describe the feature goal or your character concept in plain language (Vietnamese or English).
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected Behavior / Visual Direction
+    validations:
+      required: true
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Artwork / Asset Provenance (Required if proposing visual assets)
+      description: Confirm whether assets will be newly authored, which tools/licenses apply, and that no recognizable third-party franchise IP is used.
+    validations:
+      required: false

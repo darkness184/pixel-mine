@@ -1,0 +1,74 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / JavaScript dependencies & caches
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Herdr runtime home, private state & host-generated declarations
+/.herdr-app/
+herdr-app.sock
+/shared.json
+/settings.json
+/window.json
+/view.json
+/seen.json
+/installed.json
+mods/*/gpui-kit.d.ts
+mods/*/herdr.d.ts
+mods/*/gpui-base.d.ts
+
+# Local AI agent caches & repomix exports
+.claude/
+.cursor/
+.gemini/
+/repomix-output*.xml
+/repomix-output*.txt
+/repomix-output*.md
+
+# Temporary task bundles, recording archives & verification artifacts
+/task-*/
+/task-*.zip
+docs/previews/verify-*.png
+docs/previews/task-*-recordings.zip
+docs/previews/task-*-recordings/
+*.log
+*.tmp
+*.bak
+
+# Build & release packaging outputs
+/dist/
+/artifacts/
+/pixel-mine-phase*.zip
