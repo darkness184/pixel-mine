@@ -8,6 +8,7 @@ import {
   ISLAND_OCCLUDERS,
   WORLD_STAGE_DEPTH_KEY,
   buildDepthOrder,
+  checkOccluderGroundAlignment,
   groundShadowGeometry,
   isStageDepthEnabled,
   loadOcclusionAssets,
@@ -134,6 +135,26 @@ test('ground contact shadow stays grounded on walkable terrain and rejects water
   assert.equal(groundShadowGeometry({ x: 1120, y: 600, screenX: 300, screenY: 240, visible: true }, 62, cam), null);
   // Offscreen actor receives no shadow
   assert.equal(groundShadowGeometry({ x: 736, y: 548, screenX: 180, screenY: 200, visible: false }, 62, cam), null);
+});
+
+test('checkOccluderGroundAlignment detects Torii pillar-base depth drift and low arch beams while passing aligned geometry', () => {
+  const aligned = [
+    { id: 'torii-arch', asset: 'a.png', x: 618, y: 326, w: 236, h: 120, depthY: 522, order: 30 },
+    { id: 'torii-left-pillar', asset: 'b.png', x: 650, y: 376, w: 38, h: 150, depthY: 525, order: 31 },
+    { id: 'torii-right-pillar', asset: 'c.png', x: 786, y: 376, w: 38, h: 150, depthY: 525, order: 32 },
+  ];
+  assert.deepEqual(checkOccluderGroundAlignment(aligned), { ok: true, issues: [] });
+
+  const drifted = [
+    { id: 'torii-arch', asset: 'a.png', x: 632, y: 390, w: 250, h: 128, depthY: 522, order: 30 },
+    { id: 'torii-left-pillar', asset: 'b.png', x: 669, y: 440, w: 38, h: 151, depthY: 525, order: 31 },
+    { id: 'torii-right-pillar', asset: 'c.png', x: 806, y: 440, w: 38, h: 151, depthY: 525, order: 32 },
+  ];
+  const res = checkOccluderGroundAlignment(drifted);
+  assert.equal(res.ok, false);
+  assert.ok(res.issues.some(i => i.id === 'torii-left-pillar' && i.reason === 'pillar-base-depth-drift'));
+  assert.ok(res.issues.some(i => i.id === 'torii-right-pillar' && i.reason === 'pillar-base-depth-drift'));
+  assert.ok(res.issues.some(i => i.id === 'torii-arch' && i.reason === 'arch-beam-too-low'));
 });
 
 test('isStageDepthEnabled defaults true and honors options, shared, and localStorage overrides', () => {

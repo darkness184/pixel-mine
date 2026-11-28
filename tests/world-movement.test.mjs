@@ -199,6 +199,7 @@ test('all eight standalone Walk assets match walkSpec registration and pass pack
     assert.equal(spec.frameDurationMs, 125);
     assert.equal(spec.right, 0);
     assert.equal(spec.left, 1);
+    assert.equal(spec.footOffset, 1, `expected calibrated footOffset=1 for normalized 124px baseline (${id})`);
     const bytes = readFileSync(new URL(`../mods/pixel-mine/sprites/chibi/${id}/walk.png`, import.meta.url));
     assert.equal(bytes.readUInt32BE(16), 512);
     assert.equal(bytes.readUInt32BE(20), 256);

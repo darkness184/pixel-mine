@@ -346,6 +346,29 @@ test('removal and teardown clear active effects and their timer request', () => 
   assert.equal(closed.effects.trigger(key, 'thunder', 'skill'), false);
 });
 
+test('Storm Weaver (thunder) emits coherent cyan lightning palette across charge, release, impact, and victory', () => {
+  const allowed = new Set(['#38BDF8', '#BAE6FD', '#0C2D48', '#7DD3FC']);
+  const legacyViolet = new Set(['#A14CFF', '#DEC0FF', '#260941', '#C3AAFF']);
+  const { animation, effects, status, tick } = fixture('thunder');
+  status('working');
+  const seen = new Set();
+  for (const ms of [0, 250, 220]) {
+    if (ms) tick(ms);
+    const sample = effects.sample(key, animation);
+    assert.ok(sample && sample.pieces.length > 0);
+    for (const p of sample.pieces) {
+      assert.ok(allowed.has(p.color), `unexpected Storm Weaver skill color: ${p.color}`);
+      assert.equal(legacyViolet.has(p.color), false, `legacy violet leaked: ${p.color}`);
+      seen.add(p.color);
+    }
+  }
+  assert.ok(seen.has('#38BDF8') && seen.has('#BAE6FD') && seen.has('#0C2D48') && seen.has('#7DD3FC'));
+  status('done');
+  const victory = effects.sample(key, animation);
+  assert.equal(victory.phase, 'victory');
+  assert.ok(victory.pieces.every(p => p.color === '#7DD3FC'));
+});
+
 test('each stage emits bounded geometry relative to an 84px World sprite', () => {
   const { animation, effects, status, tick } = fixture();
   status('working');

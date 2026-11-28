@@ -308,6 +308,41 @@ export function validOccluderMetadata(occluder) {
     Number.isFinite(occluder.depthY) && occluder.depthY >= 0 && occluder.depthY <= MAP_HEIGHT;
 }
 
+// Verify that ground-standing occluders align their depthY with their visible base (y + h)
+// and that workplace anchors (especially Torii Courtyard) stand cleanly in front of Torii masks.
+export function checkOccluderGroundAlignment(occluders = ISLAND_OCCLUDERS, {
+  courtyardAnchorY = 548,
+  maxBaseDriftPx = 10,
+} = {}) {
+  const issues = [];
+  for (const occ of occluders) {
+    if (!validOccluderMetadata(occ)) {
+      issues.push({ id: occ?.id ?? 'unknown', reason: 'invalid-metadata' });
+      continue;
+    }
+    const bottom = occ.y + occ.h;
+    if (occ.id === 'torii-left-pillar' || occ.id === 'torii-right-pillar') {
+      const drift = Math.abs(bottom - occ.depthY);
+      if (drift > maxBaseDriftPx) {
+        issues.push({ id: occ.id, reason: 'pillar-base-depth-drift', bottom, depthY: occ.depthY, drift });
+      }
+      if (occ.depthY >= courtyardAnchorY) {
+        issues.push({ id: occ.id, reason: 'pillar-occludes-courtyard-anchor', depthY: occ.depthY, courtyardAnchorY });
+      }
+    }
+    if (occ.id === 'torii-arch') {
+      if (occ.depthY >= courtyardAnchorY) {
+        issues.push({ id: occ.id, reason: 'arch-occludes-courtyard-anchor', depthY: occ.depthY, courtyardAnchorY });
+      }
+      // Arch lower beam must stay well above a standing character's face at courtyardAnchorY
+      if (bottom > 470) {
+        issues.push({ id: occ.id, reason: 'arch-beam-too-low', bottom, maxAllowedBottom: 470 });
+      }
+    }
+  }
+  return { ok: issues.length === 0, issues };
+}
+
 export async function loadOcclusionAssets(read, warn = msg => console.warn(msg), occluders = ISLAND_OCCLUDERS) {
   const verified = new Set();
   await Promise.all(occluders.map(async occ => {
