@@ -32,7 +32,7 @@ function mulberry32Bounded(n, rng) { return n ? Math.floor(rng() * n) : 0; }
 // Per-character personality (reuse roster id, no new atlases)
 export const PERSONALITY = {
   sakura:   { preferredInteraction: 'greeting', reactionStyle: 'flower', effectColor: '#F29AC7', skillEffect: 'petal' },
-  thunder:  { preferredInteraction: 'greeting', reactionStyle: 'zap',    effectColor: '#AAB7FF', skillEffect: 'lightning' },
+  thunder:  { preferredInteraction: 'greeting', reactionStyle: 'zap',    effectColor: '#38BDF8', skillEffect: 'lightning' },
   golden:   { preferredInteraction: 'conversation', reactionStyle: 'spark', effectColor: '#FFCF9F', skillEffect: 'sparkle' },
   amber:    { preferredInteraction: 'conversation', reactionStyle: 'sword', effectColor: '#FFBE73', skillEffect: 'glint' },
   lavender: { preferredInteraction: 'conversation', reactionStyle: 'code',  effectColor: '#B77BEE', skillEffect: 'glyph' },

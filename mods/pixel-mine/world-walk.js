@@ -3,7 +3,7 @@ import { SHIPPED_WORLD_DIGESTS } from './world-asset-digests.js';
 // Standalone 4x2 Walk sprite registration and foot baseline offsets for all Pixel Mine characters.
 const SHEET = { sheet: 'walk.png', columns: 4, rows: 2, right: 0, left: 1, frameDurationMs: 125 };
 const WALK_ART = Object.fromEntries(Object.entries({
-  thunder: 3, golden: 1, amber: 5, lavender: 0, sakura: 1, 'nao-star': 1, 'luna-moon': 1, 'prism-hanfu': 1,
+  thunder: 1, golden: 1, amber: 1, lavender: 1, sakura: 1, 'nao-star': 1, 'luna-moon': 1, 'prism-hanfu': 1,
 }).map(([id, footOffset]) => [id, { ...SHEET, footOffset }]));
 
 export function walkSpec(id, registry = WALK_ART) {

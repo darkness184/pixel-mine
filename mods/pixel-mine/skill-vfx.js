@@ -1,8 +1,8 @@
 export const SKILL_VFX_KEY = 'pixel-mine.skill-vfx.enabled';
-const VIOLET = '#A14CFF';
-const LIGHT = '#DEC0FF';
-const INK = '#260941';
-const VICTORY = '#C3AAFF';
+const STORM_PRIMARY = '#38BDF8';
+const STORM_HIGHLIGHT = '#BAE6FD';
+const STORM_SHADOW = '#0C2D48';
+const STORM_SECONDARY = '#7DD3FC';
 const RELEASE_START = 0.34;
 const IMPACT_START = 0.67;
 
@@ -27,28 +27,28 @@ function thunderSkill(progress) {
   if (progress < RELEASE_START) {
     const drift = Math.floor(progress * 13);
     return { phase: 'charge', pieces: [
-      pixel(19 + drift, 47 - drift, 4, 3, INK), pixel(22 + drift, 45 - drift, 2, 5, VIOLET, 0.75),
-      pixel(63 - drift, 53 - drift, 4, 3, INK), pixel(64 - drift, 51 - drift, 2, 5, VIOLET, 0.8),
-      pixel(31, 58 - drift, 2, 2, LIGHT, 0.75), pixel(55 - drift, 59, 2, 3, VIOLET, 0.7),
+      pixel(19 + drift, 47 - drift, 4, 3, STORM_SHADOW), pixel(22 + drift, 45 - drift, 2, 5, STORM_PRIMARY, 0.75),
+      pixel(63 - drift, 53 - drift, 4, 3, STORM_SHADOW), pixel(64 - drift, 51 - drift, 2, 5, STORM_PRIMARY, 0.8),
+      pixel(31, 58 - drift, 2, 2, STORM_HIGHLIGHT, 0.75), pixel(55 - drift, 59, 2, 3, STORM_SECONDARY, 0.7),
     ] };
   }
   if (progress < IMPACT_START) {
     const sweep = (progress - RELEASE_START) / 0.33;
     return { phase: 'release', pieces: [
-      ...bolts.map(([x, y, w, h]) => pixel(x, y, w + 1, h + 1, INK, 0.88, true)),
+      ...bolts.map(([x, y, w, h]) => pixel(x, y, w + 1, h + 1, STORM_SHADOW, 0.88, true)),
       ...bolts.map(([x, y, w, h], index) => pixel(x + 1, y + 1, Math.max(1, w - 1),
-        Math.max(1, h - 1), index % 2 ? LIGHT : VIOLET, 0.95 - sweep * 0.25)),
-      ...ring(19 + Math.round(13 * sweep), VIOLET, 0.8 - sweep * 0.45),
+        Math.max(1, h - 1), index % 2 ? STORM_HIGHLIGHT : STORM_PRIMARY, 0.95 - sweep * 0.25)),
+      ...ring(19 + Math.round(13 * sweep), STORM_SECONDARY, 0.8 - sweep * 0.45),
     ] };
   }
   const spread = (progress - IMPACT_START) / 0.33;
   const distance = Math.round(8 * spread);
   return { phase: 'impact', pieces: [
-    ...ring(25 + distance, VIOLET, 0.72 * (1 - spread)),
-    pixel(19 - distance, 59 + distance, 2, 4, LIGHT, 1 - spread),
-    pixel(62 + distance, 54 + distance, 2, 4, LIGHT, 1 - spread),
-    pixel(32 - distance, 31 - distance, 3, 2, VIOLET, 1 - spread),
-    pixel(54 + distance, 26 - distance, 3, 2, VIOLET, 1 - spread),
+    ...ring(25 + distance, STORM_SECONDARY, 0.72 * (1 - spread)),
+    pixel(19 - distance, 59 + distance, 2, 4, STORM_HIGHLIGHT, 1 - spread),
+    pixel(62 + distance, 54 + distance, 2, 4, STORM_HIGHLIGHT, 1 - spread),
+    pixel(32 - distance, 31 - distance, 3, 2, STORM_PRIMARY, 1 - spread),
+    pixel(54 + distance, 26 - distance, 3, 2, STORM_PRIMARY, 1 - spread),
   ] };
 }
 
@@ -679,7 +679,7 @@ const DEFINITIONS = {
     skill: thunderSkill,
     happy: progress => ({
       phase: 'victory',
-      pieces: ring(19 + Math.round(progress * 10), VICTORY, 0.9 * (1 - progress)),
+      pieces: ring(19 + Math.round(progress * 10), STORM_SECONDARY, 0.9 * (1 - progress)),
     }),
   },
   golden,
