@@ -38,15 +38,13 @@ Natural-language request
 
 Pixel Mine installs **non-destructively** into `~/.config/herdr-app` (or `$HERDR_APP_HOME`). It never overwrites your existing layouts, `shared.json`, `settings.json`, open terminals, or unrelated mods.
 
-### Option 1 — Install via Herdr Gallery *(once published)*
+### Option 1 — Install via Herdr Gallery
 
-Paste into a coding agent inside Herdr Desktop:
+Pixel Mine is live on [Herdr Gallery](https://herdr.dev/gallery/) (search **Pixel Mine**). Paste the Gallery install command into a coding agent inside Herdr Desktop:
 
 ```text
-Read ~/.config/herdr-app/AGENTS.md, then add this layout: herdr.dev/layouts/darkness184/pixel-mine
+Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/darkness184/pixel-mine/tree/main
 ```
-
-*(Proposed Gallery URL — becomes live after `darkness184/pixel-mine` is published with topic `herdr-layout`.)*
 
 The agent reads [RECIPE.md](RECIPE.md), discloses invoked commands, copies `layouts/pixel-mine.json`, `themes/pixel-mine.json`, and the three required mods (`pixel-mine`, `pixel-mine-spaces`, `pixel-mine-effects`), verifies each with `herdr-app check`, and switches to `pixel-mine`. Switch back anytime with **`Ctrl+Shift+L`**.
 
