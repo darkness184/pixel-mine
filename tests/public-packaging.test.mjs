@@ -45,7 +45,8 @@ test('strict --profile public packaging succeeds on cleared repository with publ
     const man = JSON.parse(fs.readFileSync(manPath, 'utf-8'));
     assert.equal(man.profile, 'public');
     assert.equal(man.publishablePublicRelease, true);
-    assert.equal(man.fileCount, 97);
+    assert.equal(man.fileCount, 98);
+    assert.ok(man.entries.some(entry => entry.path === 'docs/artwork-recovery.json'), 'bundle the original-artwork provenance manifest with public notices');
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });
   }

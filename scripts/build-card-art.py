@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parents[1] / "mods/pixel-mine/art/cards"
 WIDTH, HEIGHT = 160, 106
 PALETTES = {
-    "thunder": ((56, 189, 248), (186, 230, 253)),
+    "thunder": ((157, 77, 242), (227, 189, 255)),
     "golden": ((243, 158, 33), (255, 233, 146)),
     "amber": ((238, 86, 46), (255, 183, 128)),
     "lavender": ((171, 89, 232), (225, 194, 255)),

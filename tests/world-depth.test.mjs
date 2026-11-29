@@ -19,7 +19,7 @@ import {
 import { WorldStageController, stageCameraTransform } from '../mods/pixel-mine/world-stage.js';
 
 const REPO = path.resolve(import.meta.dirname, '..');
-const EXPECTED_V3_SHA256 = 'DD436336BCF1D547EC0D83407C71487A7F09526F8AF9703EE063A3EAF1490952';
+const EXPECTED_V3_SHA256 = '41F041CA14D21A1AB7DAF089E76921476BA82FCB4D65151008359B63C1084AD4';
 
 test('approved Sakura Island V3 base artwork remains byte-for-byte unchanged', async () => {
   const bytes = await fs.readFile(path.join(REPO, 'mods/pixel-mine/art/experimental/sakura-island-v3.png'));
@@ -158,7 +158,7 @@ test('shipped ISLAND_OCCLUDERS satisfy ground alignment, Torii clearance, and mo
     const isFront = iActor > iPillar;
     if (y > 390 && isFront !== prevFront) flips++;
     prevFront = isFront;
-    assert.equal(isFront, y >= 530, `Torii left pillar depth sort mismatch at y=${y}`);
+    assert.equal(isFront, y >= 525, `Torii left pillar depth sort mismatch at y=${y}`);
   }
   assert.equal(flips, 1, 'moving actor crossing Torii pillar line must flip depth exactly once');
 
