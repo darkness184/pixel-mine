@@ -66,7 +66,7 @@ export function entrance(t, ambient, height = 82) {
 
 // Align the standing poses to the floor once per character. Give every frame
 // its full sprite viewport so limbs and effects can move around that anchor.
-const footing = { thunder: 1, amber: 1, sakura: 1, lavender: 1, golden: 1, 'nao-star': 1, 'luna-moon': 1, 'prism-hanfu': 1 };
+const footing = { thunder: 3, amber: 5, sakura: 1, lavender: 0, golden: 1, 'nao-star': 1, 'luna-moon': 1, 'prism-hanfu': 1 };
 
 export function stageFootOffset(characterId, walk, footScale = 1) {
   return Math.round((walk?.footOffset ?? footing[characterId] ?? 0) * footScale);

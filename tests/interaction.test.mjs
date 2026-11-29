@@ -197,8 +197,8 @@ test('no duplicate completion event handling', () => {
   assert.equal(ic.onAgentDone({ address: 'a3', doneAddresses: done2, idleKeys: idle2, allKeys: all2, animController: anim }), true);
 });
 
-test('Storm Weaver interaction effectColor matches its cyan lightning palette', () => {
-  assert.equal(PERSONALITY.thunder.effectColor, '#38BDF8');
+test('Thunder Kimono interaction effectColor matches its original lightning palette', () => {
+  assert.equal(PERSONALITY.thunder.effectColor, '#AAB7FF');
 });
 
 test('interaction preference persistence key', () => {

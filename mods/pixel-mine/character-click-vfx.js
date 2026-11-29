@@ -24,7 +24,7 @@ function effect(duration, shape, colors, particles = spray, ring = false) {
 }
 
 export const CLICK_EFFECTS = Object.freeze({
-  thunder: effect(540, 'bolt', ['#38BDF8', '#A78BFA']),
+  thunder: effect(540, 'bolt', ['#BA71FF', '#F2CFFF']),
   golden: effect(620, 'pulse', ['#FBBF24', '#FEF08A'], spray, true),
   amber: effect(490, 'trail', ['#FF914A', '#FFD196'], [
     [17, -14, 10, -8], [21, -24, 13, -10], [26, -32, 14, -11],

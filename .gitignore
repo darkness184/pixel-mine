@@ -72,3 +72,8 @@ docs/previews/task-*-recordings/
 /dist/
 /artifacts/
 /pixel-mine-phase*.zip
+
+# Local recovery checkpoints, private reference snapshots and native QA homes
+/scratch/
+# Herdr-generated editor project metadata
+mods/*/jsconfig.json

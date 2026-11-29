@@ -6,7 +6,7 @@ function visual(id, primary, secondary, surface, line, emblem) {
 }
 
 const themes = Object.freeze({
-  thunder: visual('thunder', '#38BDF8', '#BAE6FD', '#111D35', '#2E628C', 'ϟ'),
+  thunder: visual('thunder', '#A855F7', '#D8B4FE', '#21122F', '#693497', 'ϟ'),
   golden: visual('golden', '#FBBF24', '#FDE68A', '#2B1A12', '#875C28', '☀'),
   amber: visual('amber', '#F97316', '#FDBA74', '#2C141A', '#874035', '⚔'),
   lavender: visual('lavender', '#C084FC', '#E9D5FF', '#211331', '#714D9B', '▣'),

@@ -1,7 +1,7 @@
 import { shared, setShared } from 'herdr';
 
 export const ROSTER = [
-  { id: 'thunder', name: 'Storm Weaver' },
+  { id: 'thunder', name: 'Thunder Kimono' },
   { id: 'golden', name: 'Solar Lantern' },
   { id: 'amber', name: 'Amber Swordplay' },
   { id: 'lavender', name: 'Lavender Hacker' },
