@@ -12,7 +12,7 @@ body:
     id: version
     attributes:
       label: Pixel Mine Release / Commit & Herdr Desktop Version
-      placeholder: "e.g., Pixel Mine v0.1.0 / Herdr Desktop 0.1.18 (Windows 11)"
+      placeholder: "e.g., Pixel Mine v0.1.0-rc.2 / Herdr Desktop 0.1.18 (Windows 11)"
     validations:
       required: true
   - type: textarea

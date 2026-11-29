@@ -11,7 +11,8 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 - **Previous Accepted Checkpoints:**
   - `87c255e` — Original artwork recovery (`Task 20B`)
   - `206de1e` — UI/UX polish & theme consistency (`Task 20B.2`)
-- **Latest Completed Task:** `Task 20B.3` — Final Smart World Label Polish (committed on `fix/original-artwork-recovery`)
+  - `fa8c3d3` — Final Smart World Label polish (`Task 20B.3`)
+- **Latest Completed Task:** `Task 20C.1` — Final `v0.1.0-rc.2` Release Preparation (local release candidate checkpoint on `fix/original-artwork-recovery`, feature freeze active)
 - **Repository Separation:** The public `pixel-mine` repository remains independent from the private development repository.
 
 ---
@@ -27,13 +28,18 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
    - Decoupled World scene selection from app theme so theme switches preserve Sakura Island and live World controller state without adding timers.
    - Polished Premium RPG Cards (`160 px` grid / `176 px` hero base height, corner emblems, `80/96 px` sprites preserved), Spaces height/scrolling, decorative shelf (`50 px`), and responsive sidebar widths (`350–600 px`).
    - Visual approval received for Premium Cards (P1), Theme Consistency (P2), and Responsive Layouts (P4).
-4. **Task 20B.3 — Final Smart World Label Polish:**
+4. **Task 20B.3 — Final Smart World Label Polish (`fa8c3d3`):**
    - Replaced unbounded viewport grid-scan label placement with bounded local radial search (`LABEL_MAX_DISPLACEMENT`) so labels never drift far from their actor or float over the ocean.
    - Added screen-space congestion awareness (per-actor local neighbor count + viewport label-footprint density) instead of relying solely on total registered workers:
      - **Sparse / uncrowded scenes:** retain compact readable character names.
      - **Crowded regions:** degrade ordinary `Idle` workers to compact neutral `14×14` status indicators and `Working` workers to purple-ringed `14×14` status indicators; keep `Selected` and `Hovered` in `full` two-line cards (with pointer-stable hover expansion) and `Blocked`/`Error` in dedicated amber/red `warning` / `warning-compact` badges (`! Blocked · <Name>`, `! Error · <Name>`, never middle-ellipsized `"! A...er"`).
    - Added deterministic duplicate-name disambiguation (`#1`, `#2`, ...) keyed to stable worker IDs (`pos.key`) while preserving custom user display names.
    - Enforced strict exclusion of invisible and out-of-viewport actors, zero canonical coordinate mutation, and sub-8 px movement hysteresis for jitter-free walking.
+5. **Task 20C.1 — Final `v0.1.0-rc.2` Release Preparation (Feature Freeze Active):**
+   - Preserved `fa8c3d3` runtime implementation and all `44 / 44` verified artwork digests unchanged.
+   - Refreshed all public media assets from clean native Herdr Desktop `0.1.18` renders on synthetic workspaces: `preview.png`, `docs/media/cards-showcase.png`, `docs/media/world-showcase.png`, `docs/media/gameplay-demo.gif`, `docs/media/character-creation-demo.gif` (Steps 5–6), `docs/media/github-social-preview.png`, and `docs/media/launch-demo.mp4`.
+   - Updated version metadata, `README.md`, `RECIPE.md`, `ASSET_LICENSES.md`, `docs/ROADMAP.md`, `.github/ISSUE_TEMPLATE/bug_report.yml`, and created [docs/RELEASE-NOTES-v0.1.0-rc.2.md](RELEASE-NOTES-v0.1.0-rc.2.md).
+   - Built deterministic strict public release package `pixel-mine-v0.1.0-rc.2.zip` (`98` runtime files, `9,037,685` bytes, SHA-256 `AEAB2A8AFF4CFD6FC9B887BC23C0B5A5977B3A64088CBDBBB54F5C6852E5B881`, deterministic double-build and clean extracted mod checks passing).
 
 ---
 
@@ -48,15 +54,15 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
-## 4. Verification Baseline (Post-Task 20B.3)
+## 4. Verification Baseline (Post-Task 20C.1)
 
 - **Automated Node Test Suite:** `408 / 408` passing (`0` failed, `0` skipped)
 - **Strict Character Validation (`scripts/validate-character.py --all`):** `8 / 8` passing (`0` errors, `0` warnings)
-- **Herdr Mod Checks (`herdr-app check`):** `3 / 3` passing (`mods/pixel-mine`, `mods/pixel-mine-spaces`, `mods/pixel-mine-effects`)
+- **Herdr Mod Checks (`herdr-app check`):** `3 / 3` passing on checkout and on clean extracted `pixel-mine-v0.1.0-rc.2.zip` (`mods/pixel-mine`, `mods/pixel-mine-spaces`, `mods/pixel-mine-effects`)
 - **Production JS Syntax (`node --check`):** `40 / 40` passing
 - **Artwork Integrity:** All `44 / 44` runtime PNG SHA-256 digests unchanged from `87c255e`
-- **Strict Public Packaging (`scripts/package-release.py --profile public`):** `98` runtime files, deterministic double-build and extracted verification passing
-- **Native Runtime Checks:** Isolated Herdr Desktop `0.1.18` captures completed with `0` reported host errors (`errors: []`)
+- **Strict Public Packaging (`scripts/package-release.py --profile public`):** `pixel-mine-v0.1.0-rc.2.zip` (`98` runtime files, `9,037,685` bytes, SHA-256 `AEAB2A8AFF4CFD6FC9B887BC23C0B5A5977B3A64088CBDBBB54F5C6852E5B881`, deterministic double-build and clean extraction verified)
+- **Native Runtime Checks:** Isolated Herdr Desktop `0.1.18` media captures completed with `0` reported host errors (`errors: []`)
 
 ---
 
@@ -69,11 +75,10 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ## 6. Next Tasks & Publication Restrictions
 
-**Upcoming Roadmap:**
-1. Final owner visual acceptance of `Task 20B.3` smart World labels.
-2. Manual owner pointer, hover, wheel, and drag acceptance in the isolated test profile.
-3. Final targeted artwork rights confirmation and updated public promotional media captured from the approved final runtime.
-4. **Task 20C:** Prepare and publish `v0.1.0-rc.2` (GitHub release and Herdr Gallery update) **only after explicit owner authorization**.
+**Pre-Publication Gates (Pending Explicit Owner Confirmation):**
+1. **Manual Owner Interaction Acceptance:** Confirm real pointer hover, click-selection, wheel zoom, and pan drag in the isolated interactive test profile (do not assume passed from automated tests).
+2. **Final Artwork Rights Sign-Off:** Confirm owner satisfaction with the recorded targeted provenance review for **Thunder Kimono** and the five other restored ChatGPT-generated characters in [ASSET_LICENSES.md](../ASSET_LICENSES.md) and [docs/artwork-recovery.json](artwork-recovery.json).
+3. **Explicit Publication Authorization (`Task 20C.2`):** Only after explicit owner approval, merge `fix/original-artwork-recovery` into `main`, tag `v0.1.0-rc.2`, push to `darkness184/pixel-mine`, publish the GitHub pre-release with verified ZIP/manifest/checksum/notes, upload `docs/media/github-social-preview.png` to GitHub Social Preview, and verify Herdr Gallery refresh.
 
 **Restrictions:**
-- Do **not** push to GitHub, modify `main` branches, move or replace `v0.1.0-rc.1`, publish `v0.1.0-rc.2`, regenerate approved artwork, or modify the user's regular Herdr installation without explicit owner instruction.
+- Do **not** push to GitHub, modify `main` branches, create/move/replace release tags, publish `v0.1.0-rc.2`, regenerate approved artwork, or modify the user's regular Herdr installation without explicit owner instruction.
