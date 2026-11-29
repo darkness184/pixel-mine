@@ -74,10 +74,10 @@ herdr-app do layout.switch --name pixel-mine
 ## Features
 
 - **Agent-Powered Character Creation:** Built-in `.agents/skills/pixel-mine-character-creator/` skill, prompt templates, Pillow cleanup guide, and zero-dependency `scripts/validate-character.py` validator.
-- **Premium Animated RPG Cards:** Adaptive 1/2/3-column grid (hero card for 1 worker) with elemental stage backgrounds, beveled frames, `12×12` pixel emblems, live portrait animations, independent status pills (`Idle`, `Working`, `Blocked`, `Completed`, `Error`), and optional local Codex quota bars (`5h` & `Week`).
-- **Living Pixel-Art World:** Interactive 2.5D **Sakura Island** with seamless night-sky/ocean extensions, 5 foreground depth occlusion masks (Torii gate, red bridge railing, sakura canopy), drag-to-pan, cursor-centered zoom, Fit Island, and Overview / Explore / Follow camera modes (plus automatic Legacy World fallback on non-Sakura themes).
+- **Compact Premium Animated RPG Cards:** Adaptive 1/2/3-column grid (hero card for 1 worker) with `~19%` shorter cards, top-left `12×12` pixel emblems, elemental stage backgrounds, beveled frames, `80/96 px` live portrait animations, independent status pills (`Idle`, `Working`, `Blocked`, `Completed`, `Error`), and optional local Codex quota bars (`5h` & `Week`).
+- **Living Sakura Island 2.5D World (Theme-Independent):** Restored original `1536×1024` **Sakura Island** with seamless night-sky/ocean extensions, 5 foreground depth occlusion masks (Torii gate, red bridge railing, sakura canopy), drag-to-pan, cursor-centered zoom, Fit Island, Overview / Explore / Follow camera modes, and **Adaptive Smart World Labels** (readable compact names in sparse scenes, clean `14×14` status indicators in crowded scenes, high-contrast amber/red `Blocked`/`Error` badges, and bounded placement with zero ocean drift). Stays active across Herdr themes (Legacy World remains available via explicit preference).
 - **Autonomous Agent Activities & Click Reactions:** Working agents travel to four island workplaces (Workshop, Torii Courtyard, Shrine Terrace, Gazebo); idle agents roam, hold social meetups, and visit landmarks while always yielding immediately to real agent states. Clicking a character focuses its terminal pane and triggers a unique pixel click burst.
-- **Character Customization:** Choose characters per worker (`▾` picker), set custom Unicode display names (`✎`), and toggle Ambient Effects, Character Interactions, World Skill Effects, and `reducedMotion` independently.
+- **Eight Selectable Characters & Customization:** Choose from 8 characters (`Thunder Kimono`, `Solar Lantern`, `Amber Swordplay`, `Lavender Hacker`, `Sakura Mage`, `Nao Star`, `Luna Moon`, `Prism Hanfu`) per worker (`▾` picker), set custom Unicode display names (`✎`), and toggle Ambient Effects, Character Interactions, World Skill Effects, and `reducedMotion` independently.
 - **Pomodoro Productivity Tools:** Pinned 25/5/15-minute Focus/Break timer with Start, Pause, Resume, Reset, and ore rewards that stays independent of live agent statuses across Space switches.
 
 ---
@@ -102,19 +102,26 @@ To create a custom character:
 
 ---
 
-## Screenshots
+## Screenshots & Demo
 
-### Premium RPG Cards & 8-Character Picker
+### Premium RPG Cards & 8-Character Roster
 
-![Pixel Mine Premium RPG Cards & 8-Character Picker](docs/media/cards-showcase.png)
+![Pixel Mine Premium RPG Cards & 8-Character Roster](docs/media/cards-showcase.png)
 
-### Living Sakura Island 2.5D World & Click Reactions
+### Living Sakura Island 2.5D World & Adaptive Smart Labels
 
-![Pixel Mine Living Sakura Island World](docs/media/world-showcase.png)
+![Pixel Mine Living Sakura Island World & Smart Labels](docs/media/world-showcase.png)
+
+### Live Gameplay Demonstration
+
+![Pixel Mine Live Gameplay Demonstration](docs/media/gameplay-demo.gif)
 
 ### Character Creation Workflow *(Edited Demonstration)*
 
 ![Pixel Mine Character Creation Workflow — Edited Demonstration](docs/media/character-creation-demo.gif)
+
+- **Launch Demonstration Video (`1280×720` MP4):** [docs/media/launch-demo.mp4](docs/media/launch-demo.mp4)
+- **Release Notes (`v0.1.0-rc.2`):** [docs/RELEASE-NOTES-v0.1.0-rc.2.md](docs/RELEASE-NOTES-v0.1.0-rc.2.md)
 
 ---
 

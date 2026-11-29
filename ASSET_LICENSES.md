@@ -72,8 +72,9 @@ Pixel Mine keeps software code, procedural artwork, and official character/islan
 
 | Asset | Path | Origin | Applicable Terms / License | Status |
 | --- | --- | --- | --- | --- |
-| **Herdr Gallery Preview** | `preview.png` | Native Herdr Desktop `0.1.18` capture rendered strictly from cleared `v0.1.0-rc.1` runtime on synthetic workspace data | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** |
-| **README Showcases** | `docs/media/cards-showcase.png`, `docs/media/world-showcase.png`, `docs/media/character-creation-demo.gif` | Native Herdr Desktop `0.1.18` captures and labeled demonstration sequence rendered strictly from cleared `v0.1.0-rc.1` runtime | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** |
+| **Herdr Gallery Preview** | `preview.png` | Native Herdr Desktop `0.1.18` capture rendered strictly from cleared `v0.1.0-rc.2` runtime on synthetic workspace data (`~/sakura-studio` path normalized for privacy) | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** |
+| **README Showcases & Social Preview** | `docs/media/cards-showcase.png`, `docs/media/world-showcase.png`, `docs/media/github-social-preview.png` | Native Herdr Desktop `0.1.18` captures rendered strictly from cleared `v0.1.0-rc.2` runtime on synthetic workspaces | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** |
+| **Animated Demos & Launch Video** | `docs/media/gameplay-demo.gif`, `docs/media/character-creation-demo.gif`, `docs/media/launch-demo.mp4` | Native Herdr Desktop `0.1.18` sequences from cleared `v0.1.0-rc.2` runtime (using a temporary isolated focus-predicate helper outside the repo for background animation capture) | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** |
 | **Code-Rendered VFX** | `mods/pixel-mine/{scene,skill-vfx,character-click-vfx,chibi-vfx}.js` | Pure Herdr GPUI-kit `div` primitives; zero bundled fonts or icon rasters | `MIT` (`Copyright (c) 2026 darkness184`) | **`VERIFIED (MIT SOFTWARE)`** |
 
 ---
@@ -95,4 +96,4 @@ Thunder Kimono was reviewed separately: its white hair, purple kimono, flower/cr
 
 Original Golden Saiyan remains excluded from the public candidate: its explicit Saiyan designation combined with the golden transformation hairstyle creates a specific unresolved Dragon Ball association ([official reference](https://en.dragon-ball-official.com/news/01_970.html)). This is not an infringement determination. The already-cleared Solar Lantern sprite, walk, card artwork, emblem and palettes remain instead; no unrelated artwork is regenerated.
 
-The approved rc.2 map/replacements and OpenAI-generated D1 alternatives are preserved locally. D1 and further generation are paused at owner request. Recovery is awaiting final owner visual acceptance; no release is published.
+The approved rc.2 map/replacements and OpenAI-generated D1 alternatives are preserved locally. D1 and further generation remain paused at owner request. Visual designs for original artwork recovery (`Task 20B`), UI/UX polish (`Task 20B.2`), and Adaptive Smart World Labels (`Task 20B.3`) have been approved by the owner; local release preparation for `v0.1.0-rc.2` is complete pending explicit owner publication authorization.
