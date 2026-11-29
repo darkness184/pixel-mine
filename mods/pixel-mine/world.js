@@ -1,5 +1,15 @@
 export const WORLD_VIEW_KEY = 'pixel-mine.view.v1';
 
+export function resolveWorldView({ readShared, readLocal } = {}) {
+  for (const read of [readShared, readLocal]) {
+    try {
+      const value = read?.(WORLD_VIEW_KEY);
+      if (value === 'cards' || value === 'world') return value;
+    } catch {}
+  }
+  return 'cards';
+}
+
 export function worldMode(saved) {
   return saved === 'world' ? 'world' : 'cards';
 }

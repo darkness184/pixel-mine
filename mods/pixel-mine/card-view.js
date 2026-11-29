@@ -1,6 +1,6 @@
 import { div, image } from 'gpui-kit';
 import * as base from 'gpui-base';
-import { CARD_EMBLEMS, CARD_GAP, cardRows, cardTheme, cardThemeIds } from './card-theme.js';
+import { CARD_EMBLEMS, CARD_GAP, cardMetrics, cardRows, cardTheme, cardThemeIds } from './card-theme.js';
 import { workerNameTooltip } from './character-names.js';
 
 const { v_flex, h_flex } = base;
@@ -83,17 +83,20 @@ function frameCaps(asset, width) {
 
 function portraitStage(palette, portrait, hero, cellWidth) {
   const w = Math.max(0, Math.min(cellWidth - 14, hero ? 214 : 230));
-  const h = hero ? 112 : 91;
+  const h = cardMetrics({ hero }).stageHeight;
   const art = div().relative().w(w).h(h).flex_none()
     .when(!!palette.art, el => el.child(image(palette.art).absolute().left(0).top(0).w(w).h(h)));
+  return art.child(div().absolute().inset_0().flex().items_end().justify_center().pb(2).child(portrait));
+}
+
+function cardEmblem(palette) {
   const emblem = palette.emblemIndex < 0 || palette.emblemIndex >= cardThemeIds.length ? palette.emblem
     : div().relative().size(13).overflow_hidden().child(image(CARD_EMBLEMS).absolute().top(0)
         .left(-13 * palette.emblemIndex).w(13 * cardThemeIds.length).h(13));
-  return art.child(div().absolute().inset_0().flex().items_end().justify_center().pb(hero ? 6 : 3).child(portrait))
-    .child(div().absolute().top(0).left(0).right(0).flex().justify_center()
-      .child(div().size(21).flex().items_center().justify_center().rounded(6)
+  return div().id('card-element-emblem').absolute().top(6).left(6)
+      .child(div().size(19).flex().items_center().justify_center().rounded(5)
         .border_1().border_color(palette.primary).bg(palette.surface)
-        .text_size(14).text_color(palette.secondary).child(emblem)));
+        .text_size(14).text_color(palette.secondary).child(emblem));
 }
 
 export function premiumCardGrid(workers, layout, quotaFor, renderCard, modelFor = () => null) {
@@ -117,12 +120,12 @@ export function premiumCard({ worker, character, name, status, portrait, width, 
   const palette = cardTheme(character.id);
   const tip = workerNameTooltip(worker, name, status.label);
   const edit = childControl(
-    div().size(22).flex_none().flex().items_center().justify_center().rounded(4)
+    div().size(20).flex_none().flex().items_center().justify_center().rounded(4)
       .border_1().border_color(palette.line).text_size(13).text_color(palette.secondary),
     'edit-character-' + worker.address, 'Edit display name · ' + name, t, controls.editFocus,
     () => controls.press('edit'), () => controls.click('edit'), () => controls.activate('edit')).child('✎');
   const selector = childControl(
-    h_flex().h(23).w_full().min_w(0).flex_none().mt_auto().justify_between().items_center().gap(4).px(5)
+    h_flex().h(22).w_full().min_w(0).flex_none().mt_auto().justify_between().items_center().gap(4).px(5)
       .rounded(4).bg(t.chrome).border_1().border_color(palette.line).text_size(10).text_color(t.foreground),
     'pick-character-' + worker.address, 'Choose character · ' + character.name, t, controls.pickFocus,
     () => controls.press('pick'), () => controls.click('pick'), () => controls.activate('pick'))
@@ -130,19 +133,17 @@ export function premiumCard({ worker, character, name, status, portrait, width, 
     .child(div().flex_none().text_color(palette.secondary).child('▾'));
 
   return v_flex().id('cell-' + worker.address).relative().w(width).flex_none().min_w(0)
-    .p(6).gap(4).items_center().rounded(8).bg(palette.surface)
+    .p(5).gap(3).items_center().rounded(8).bg(palette.surface)
     .border_1().border_color(active ? palette.secondary : palette.line)
     .hover(s => s.border_color(palette.secondary))
     .when(!!palette.frame, el => el.children(frameCaps(palette.frame, width)))
     .cursor_pointer().tooltip(tip).accessibility_label(tip)
     .on_mouse_down('left', controls.pressCard).on_click(controls.clickCard)
-    .child(textLine(worker.name).max_w_full().text_size(10).text_color(t.muted ?? t.foreground)
-      .tooltip(worker.name))
     .child(portraitStage(palette, portrait, hero, width))
     .child(h_flex().w_full().min_w(0).items_center().justify_center().gap(4).px(1)
       .child(textLine(name).font_semibold().text_size(13).text_color(t.foreground).tooltip(tip))
       .child(edit))
-    .child(h_flex().flex_none().items_center().gap(4).px(6).h(17).rounded(6).bg(t.chrome)
+    .child(h_flex().flex_none().items_center().gap(4).px(6).h(16).rounded(6).bg(t.chrome)
       .text_size(10).font_semibold().text_color(status.color)
       .tooltip(status.kind === 'unknown' ? 'Status unknown' : status.label)
       .child(div().size(5).flex_none().rounded_full().bg(status.color))
@@ -151,7 +152,8 @@ export function premiumCard({ worker, character, name, status, portrait, width, 
       div().w_full().h(14).flex_none().when(!!model, row =>
         row.child(textLine(model).tooltip(model).text_size(10).text_color(t.muted ?? t.dim)))))
     .when(!!limits?.length, el => el.child(quotaMeters(limits, headingSlots, t)))
-    .child(selector);
+    .child(selector)
+    .child(cardEmblem(palette));
 }
 
 export function createNameInput(value) {

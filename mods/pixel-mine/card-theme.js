@@ -33,6 +33,14 @@ export function cardTheme(id) {
 
 export const CARD_GAP = 8;
 export const CARD_PADDING = 8;
+
+// Content-driven card dimensions: quota/model rows add height, never clip the picker.
+export function cardMetrics({ hero = false, quotaHeight = 0, model = false } = {}) {
+  const stageHeight = hero ? 98 : 82;
+  return { spriteSize: hero ? 96 : 80, stageHeight, padding: 5, gap: 3,
+    baseHeight: stageHeight + 79 + Math.max(0, quotaHeight) + (quotaHeight > 0 ? 3 : 0) + (model ? 17 : 0),
+    previousBaseHeight: hero ? 216 : 195 };
+}
 const MIN_CELL = 138;
 const MIN_THREE_CELL = 158;
 
