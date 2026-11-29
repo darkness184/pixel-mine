@@ -8,7 +8,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, nextCommand } from "herdr";
-import { describeSpaces, navigationTarget } from "./presentation.js";
+import { describeSpaces, navigationTarget, spacesPanelHeight } from "./presentation.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -610,8 +610,8 @@ export default class Spaces extends View {
   toggleCompact(rowCount) {
     const curPx = find(layout(), "spaces")?.size?.px ?? 184;
     const compactPx = Math.max(84, Math.min(156, 31 + Math.max(1, rowCount) * 30 + 12));
-    const isCompact = curPx <= compactPx + 4;
-    if (!isCompact) {
+    const expanded = localStorage.getItem("pixel-mine.spaces-expanded.v1") === 'true';
+    if (expanded) {
       try { localStorage.setItem("pixel-mine.spaces-expanded-height.v1", String(Math.round(curPx))); } catch {}
       run("layout.resize", { id: "spaces", px: compactPx });
     } else {
@@ -622,6 +622,7 @@ export default class Spaces extends View {
       } catch {}
       run("layout.resize", { id: "spaces", px: restorePx });
     }
+    try { localStorage.setItem("pixel-mine.spaces-expanded.v1", String(!expanded)); } catch {}
   }
 
   render() {
@@ -640,6 +641,13 @@ export default class Spaces extends View {
     }
     if (changed) setShared("space.colors", kept);
     const list = this.grouped(t, collapsed);
+    const expanded = localStorage.getItem("pixel-mine.spaces-expanded.v1") === 'true';
+    const desiredHeight = spacesPanelHeight(list.length, expanded,
+      Number(localStorage.getItem("pixel-mine.spaces-expanded-height.v1")) || 184);
+    if (!checking() && this.requestedHeight !== desiredHeight) {
+      this.requestedHeight = desiredHeight;
+      run("layout.resize", { id: "spaces", px: desiredHeight });
+    }
     // Bring the active space into view when it, or its place in the list, changes; a row already in view stays put.
     const active = sp.find(p => p.active)?.id;
     if (active !== this.revealed || this.activeAt !== this.revealedAt) {
@@ -649,7 +657,7 @@ export default class Spaces extends View {
     }
     const spacesPx = find(layout(), "spaces")?.size?.px ?? 184;
     const compactTargetPx = Math.max(84, Math.min(156, 31 + Math.max(1, sp.length) * 30 + 12));
-    const spacesIsCompact = spacesPx <= compactTargetPx + 4;
+    const spacesIsCompact = !expanded;
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
       .child(h_flex().h(31).pl(16).pr(10).items_center().justify_between().text_size(11.5).text_color(t.dim)
         .when(collapsed, el => el.pl(0).pr(0).justify_center())

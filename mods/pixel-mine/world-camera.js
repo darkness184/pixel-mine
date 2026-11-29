@@ -13,6 +13,25 @@ export const MIN_ZOOM = 0.5;
 export const MAX_ZOOM = 1.5;
 export const MIN_FIT_ZOOM = 0.25;
 export const WORLD_STAGE_ZOOM_KEY = 'pixel-mine.world-stage-zoom.v1';
+export const WORLD_STAGE_VIEWPORT_KEY = 'pixel-mine.world-stage-viewport.v1';
+
+export function cameraSnapshot(stage, space) {
+  return { space, mode: stage.mode, zoom: stage.zoom,
+    centerX: Math.round(stage.focusX * 1000) / 1000,
+    centerY: Math.round(stage.focusY * 1000) / 1000, followedKey: stage.followedKey };
+}
+
+export function restoreCameraSnapshot(stage, snapshot, space) {
+  if (!snapshot || snapshot.space !== space || !normalizeCameraMode(snapshot.mode) ||
+      !Number.isFinite(snapshot.centerX) || !Number.isFinite(snapshot.centerY) ||
+      !Number.isFinite(snapshot.zoom) || snapshot.zoom < MIN_FIT_ZOOM || snapshot.zoom > MAX_ZOOM) return false;
+  stage.setZoom(snapshot.zoom, { allowFitRange: true });
+  stage.setMode(snapshot.mode, { explicit: true, targetKey: snapshot.followedKey });
+  stage.focusX = snapshot.centerX;
+  stage.focusY = snapshot.centerY;
+  stage.cam.recompute();
+  return true;
+}
 export const DRAG_THRESHOLD_PX = 4;
 export const WHEEL_STEP_PX = 24;
 export const WHEEL_COOLDOWN_MS = 90;
@@ -51,7 +70,7 @@ export function computeFitIslandZoom({
   mapHeight = MAP_HEIGHT,
 } = {}) {
   const vw = Math.max(120, Math.round(Number.isFinite(viewWidth) ? viewWidth : 377));
-  const vh = Math.max(160, Math.round(Number.isFinite(viewHeight) ? viewHeight : 400));
+  const vh = Math.max(120, Math.round(Number.isFinite(viewHeight) ? viewHeight : 400));
   const aspect = mapWidth / mapHeight;
   const targetH = Math.max(vh, Math.round(vw / aspect));
   const baseH = targetH * 1.15;
@@ -115,7 +134,7 @@ export function computeCameraTransform({
   zoom = DEFAULT_ZOOM,
 }) {
   const vw = Math.max(120, Math.round(viewWidth));
-  const vh = Math.max(160, Math.round(viewHeight));
+  const vh = Math.max(120, Math.round(viewHeight));
   const aspect = mapWidth / mapHeight;
 
   if (mode === 'overview') {
@@ -190,7 +209,7 @@ export function computeCameraTransform({
 export class IslandCamera {
   constructor({ width = 377, height = 400, mode = 'explore', zoom = DEFAULT_ZOOM } = {}) {
     this.width = Math.max(120, Math.round(width));
-    this.height = Math.max(160, Math.round(height));
+    this.height = Math.max(120, Math.round(height));
     this.mode = normalizeCameraMode(mode) ?? 'explore';
     this.zoom = clampZoom(zoom, { min: MIN_FIT_ZOOM, max: MAX_ZOOM });
     this.fitActive = false;
@@ -241,7 +260,7 @@ export class IslandCamera {
 
   resize(width, height) {
     const nextW = Number.isFinite(width) ? Math.max(120, Math.round(width)) : this.width;
-    const nextH = Number.isFinite(height) ? Math.max(160, Math.round(height)) : this.height;
+    const nextH = Number.isFinite(height) ? Math.max(120, Math.round(height)) : this.height;
     if (nextW === this.width && nextH === this.height) return false;
     this.width = nextW;
     this.height = nextH;

@@ -180,7 +180,7 @@ test('Fix C: extended zoom presets, Fit Island scale, saved zoom restoration, tr
   ]);
   const lowLabels = layoutStageLabels(denseProj, denseWorkers, { stageWidth: 381, stageHeight: 400, spriteSize: 31, zoom: 0.5 });
   assert.equal(lowLabels.get('busy')?.mode, 'full', 'busy focused label stays full at low zoom');
-  assert.equal(lowLabels.get('idleFar')?.mode, 'mini', 'uncollided idle label uses mini badge at low zoom');
+  assert.equal(lowLabels.get('idleFar')?.mode, 'compact', 'uncollided idle label retains its short name at low zoom');
   // Every retained label at low zoom must have zero overlap with the busy label
   for (const [k, placed] of lowLabels) {
     if (k !== 'busy') assert.equal(placed.overlapped, false, `low-zoom idle label ${k} must not overlap`);

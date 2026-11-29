@@ -111,6 +111,41 @@ const { default: Mine, readEffectPreference } = await import('../mods/pixel-mine
 const { default: EffectsPanel } = await import('../mods/pixel-mine-effects/main.js');
 hook.deregister();
 
+test('20B.2 theme appearance changes never suspend an island or reset live state in Cards or World', async () => {
+  for (const mode of ['cards','world']) {
+    resetEnv();
+    const { mine, cx } = mountMine();
+    mine.viewMode=mode;
+    mine.worldStage.sync({space:'s1',keys:['w1'],width:395,height:400});
+    mine.worldStage.setZoom(.65);mine.worldStage.panBy(120,50);
+    mine.worldMotion2D.reservations.set('anchor',{owner:'w1'});
+    mine.animation.applyStatus('w1','working');
+    const stage=mine.worldStage, clock=mine.clock, animation=mine.animation;
+    const before={x:stage.focusX,y:stage.focusY,zoom:stage.zoom,reservations:[...mine.worldMotion2D.reservations]};
+    let suspends=0;mine.suspendIslandStage=()=>{suspends++;};
+    for (const t of [{chrome:'#ffffff',accent:'#0055bb'},{chrome:'#171326',accent:'#B77BEE'},{chrome:'#151515',accent:'#777777'}]) {
+      mine.syncAmbientAppearance(t,true,Date.now());
+      assert.equal(mine.isExperimentalStage(t),true);
+      assert.equal(mine.viewMode,mode);assert.equal(mine.clock,clock);assert.equal(mine.animation,animation);
+      assert.deepEqual({x:stage.focusX,y:stage.focusY,zoom:stage.zoom,reservations:[...mine.worldMotion2D.reservations]},before);
+    }
+    assert.equal(suspends,0);assert.equal(cx.pending.size,0);
+    await mine.close();
+  }
+});
+
+test('20B.2 Cards suspension re-arms per-Space camera restoration before World resumes', async () => {
+  resetEnv();
+  const { mine }=mountMine();
+  mine.worldStage.sync({space:'b',keys:['w1'],width:395,height:400});
+  mine.worldStage.setZoom(.65);mine.worldStage.panBy(100,60);
+  mine._stageCameraInitialized=true;mine._restoredCameraSpace='b';
+  assert.equal(mine.suspendIslandStage('view-hidden',Date.now()),true);
+  assert.equal(mine._stageCameraInitialized,false);
+  assert.equal(mine._restoredCameraSpace,undefined);
+  await mine.close();
+});
+
 const AMBIENT_KEY = 'pixel-mine.ambient.enabled';
 const INTERACTION_KEY = 'pixel-mine.interactions.enabled';
 const SKILL_VFX_KEY = 'pixel-mine.skill-vfx.enabled';

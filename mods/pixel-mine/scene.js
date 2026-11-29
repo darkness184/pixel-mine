@@ -540,7 +540,7 @@ function bindCharacterPress(el, worker, trackWorker, focusWorker, onMouseUp) {
     });
 }
 
-function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMouseUp) {
+function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMouseUp, onHover) {
   const { character, status, active } = worker;
   const badgeColor = active && status.color === t.dim
     ? (t.muted && t.muted !== t.dim ? t.muted : t.foreground) : status.color;
@@ -560,7 +560,7 @@ function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMou
       .child(div().min_w(0).overflow_hidden().whitespace_nowrap().text_ellipsis_middle().child(placed.shortText));
   } else {
     labelEl = v_flex().max_w_full().min_w(0).items_center().px(5).py(2).rounded(4)
-      .bg(active ? t.selected : t.chrome).opacity(0.96)
+      .bg(t.chrome).opacity(0.96)
       .border_1().border_color(active || pos.isFollowed ? t.accent : status.color).hover(s => s.border_color(t.accent))
       .overflow_hidden().whitespace_nowrap().truncate().text_size(10)
       .child(div().min_w(0).overflow_hidden().whitespace_nowrap().text_ellipsis_middle()
@@ -572,6 +572,7 @@ function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMou
 
   const label = v_flex().id('world-label-' + pos.key).absolute()
     .left(placed.left).top(placed.top).w(placed.width).items_center()
+    .on_hover((hovered, cx) => onHover?.(pos.key, hovered, cx))
     .cursor_pointer().tooltip(workerNameTooltip(worker, worker.displayName ?? character.name, status.label))
     .accessibility_label(`${worker.name}, ${worker.displayName ?? character.name}, ${status.label}`)
     .child(labelEl);
@@ -793,11 +794,12 @@ function buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, 
   return { sprite, effect, footShift };
 }
 
-function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp) {
+function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover) {
   const { character, status } = worker;
   const { sprite, effect, footShift } = buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, groupAura);
   // No hover background, ring, or opacity shift on the sprite wrapper: preserves crisp pixel silhouette.
   const tile = div().id('world-worker-' + pos.key).absolute()
+    .on_hover((hovered, cx) => onHover?.(pos.key, hovered, cx))
     .left(Math.round(pos.screenX - spriteSize / 2))
     .top(Math.round(pos.screenY - spriteSize + footShift))
     .size(spriteSize).cursor_pointer()
@@ -842,6 +844,9 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   onStageResize = null,
   clickReactionFor = null,
   onCharacterMouseUp = null,
+  onCharacterHover = null,
+  previousLabels = null,
+  onLabelLayout = null,
   onCameraAction = () => {},
   isDraggingMap = false,
   onStageMouseDown = null,
@@ -912,7 +917,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
           const shadow = groundContactShadow(item.pos, spriteSize, cam);
           if (shadow) worldLayers.push(shadow);
         }
-        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp));
+        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover));
       }
     }
     // Layer 1.5: Smart per-actor visibility pass above foreground occluders ONLY for priority workers
@@ -946,7 +951,9 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
       zoom: stage.zoom,
       occupiedRects,
       hudBounds,
+      previousLabels,
     });
+    onLabelLayout?.(placedLabels);
     // Render low-priority labels first so higher-priority focused/busy labels paint on top if dense.
     const orderedForPaint = [...visibleProjected].sort((a, b) =>
       ((placedLabels.get(a.key)?.priority ?? 0) - (placedLabels.get(b.key)?.priority ?? 0)) || a.key.localeCompare(b.key)
@@ -954,7 +961,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
     labelLayers = orderedForPaint.map(pos => {
       const worker = workers.get(pos.key);
       const placed = placedLabels.get(pos.key);
-      return worker && placed ? stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onCharacterMouseUp) : null;
+      return worker && placed ? stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover) : null;
     }).filter(Boolean);
   }
 
@@ -1023,7 +1030,8 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         })));
 
   return v_flex().id('pixel-mine-world-stage').flex_1().min_h(0).gap(4).overflow_hidden()
-    .when(!compactShelf, el => el.child(entrance(t, ambient, WORLD_SHELF_HEIGHT).children(objects)))
+    .when(!compactShelf, el => el.child(div().w_full().h(50).flex_none().flex().justify_center()
+      .child(entrance(t, ambient, 50).w(50 * 576 / 141).children(objects))))
     .child(stageHost);
 }
 

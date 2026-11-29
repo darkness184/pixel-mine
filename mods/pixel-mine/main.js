@@ -7,7 +7,7 @@ import { cart, focusDial, minerPortrait, sakuraBackdrop, stageFootOffset, worldS
 import { EnvironmentController } from './environment.js';
 import { EnvironmentVisit } from './environment-visit.js';
 import { environmentObject } from './environment-view.js';
-import { WORLD_VIEW_KEY, worldMode, worldRows, worldSlots } from './world.js';
+import { WORLD_VIEW_KEY, resolveWorldView, worldRows, worldSlots } from './world.js';
 import { WalkController, worldLaneBounds } from './world-movement.js';
 import { WorldMotion2D } from './world-motion-2d.js';
 import { WorldSocialController } from './world-social.js';
@@ -19,7 +19,7 @@ import { cardStatus, characterNameEditor, createNameInput, premiumCard, premiumC
 import { resolveCharacterName, submitCharacterName } from './character-names.js';
 import { recoverIslandAssets, windowsWorldDigestCommand } from './world-asset-digests.js';
 import { ISLAND_BACKGROUND_ASSETS, loadBackgroundAssets } from './world-background.js';
-import { MapPointerController, WORLD_STAGE_ZOOM_KEY, ZOOM_LEVELS, resolveSavedStageZoom } from './world-camera.js';
+import { MapPointerController, WORLD_STAGE_VIEWPORT_KEY, WORLD_STAGE_ZOOM_KEY, ZOOM_LEVELS, cameraSnapshot, restoreCameraSnapshot, resolveSavedStageZoom } from './world-camera.js';
 import { STAGE_SPRITE_SIZE, WORLD_STAGE_CAMERA_KEY, WorldStageController, isExperimentalStageEnabled, isStageDebugEnabled, resolveExplicitStageCameraMode } from './world-stage.js';
 import {
   WORLD_SHELF_COMPACT_KEY,
@@ -139,8 +139,7 @@ export default class Mine extends View {
     if (part === 'mine') {
       this._closed = false;
       this.mineOptions = options;
-      this.viewMode = 'cards';
-      try { this.viewMode = worldMode(localStorage.getItem(WORLD_VIEW_KEY)); } catch {}
+      this.viewMode = resolveWorldView({ readShared: shared, readLocal: key => localStorage.getItem(key) });
       this.worldPositions = new Map();
       this.worldMovement = new WalkController({ wander: true, repeat: true });
       this.worldMotion2D = new WorldMotion2D();
@@ -219,9 +218,6 @@ export default class Mine extends View {
     const visibilityChanged = this.syncAmbientVisibility(active, now, t);
     const themeChanged = this.ambient?.setSakura(isSakuraTheme(t));
     if (themeChanged) this.ambientTime = now;
-    if (!this.isExperimentalStage(t)) {
-      this.suspendIslandStage('theme-fallback', now);
-    }
     return visibilityChanged || themeChanged;
   }
 
@@ -247,17 +243,21 @@ export default class Mine extends View {
     return readEffectPreference(SKILL_VFX_KEY, true);
   }
 
-  isExperimentalStage(t = undefined) {
-    let resolvedTheme = t;
-    if (resolvedTheme === undefined) {
-      try { resolvedTheme = theme(); } catch { resolvedTheme = null; }
-    }
+  isExperimentalStage() {
     return isExperimentalStageEnabled({
       options: this.mineOptions,
       readShared: shared,
       readLocal: key => (typeof localStorage !== 'undefined' ? localStorage.getItem(key) : undefined),
-      sakuraTheme: isSakuraTheme(resolvedTheme),
     });
+  }
+
+  saveCameraPreference(space = this.worldStage?.space) {
+    if (!space || !this.worldStage || checking()) return;
+    const key = WORLD_STAGE_VIEWPORT_KEY + '.' + space;
+    const snapshot = cameraSnapshot(this.worldStage, space);
+    try {
+      if (JSON.stringify(shared(key)) !== JSON.stringify(snapshot)) setShared(key, snapshot);
+    } catch {}
   }
 
   // Unconditionally verify and clean up Island controllers (does not depend solely on visible flag)
@@ -291,6 +291,7 @@ export default class Mine extends View {
     );
     const hasStageState = !!this.worldStage?.cam?.visible;
     if (!hasActivityState && !hasSocialState && !hasMotionState && !hasStageState) return false;
+    this.saveCameraPreference();
     this.worldActivities?.cancelAll(reason, now, this.worldMotion2D, { interrupted: false, social: this.worldSocial });
     if (this.worldActivities) this.worldActivities.visible = false;
     this.worldSocial?.cancelActive(reason, now, this.worldMotion2D, { interrupted: false });
@@ -299,6 +300,7 @@ export default class Mine extends View {
     this.worldStage?.setVisible?.(false);
     this.mapPointer?.cancel?.();
     this._stageCameraInitialized = false;
+    this._restoredCameraSpace = undefined;
     this.worldMotionTime = undefined;
     return true;
   }
@@ -926,7 +928,8 @@ export default class Mine extends View {
     return h_flex().size_full().overflow_hidden().px(12).gap(10).items_center().bg(t.chrome).font_family(mono).text_size(11).text_color(t.muted)
       .child(div().font_bold().text_color(t.foreground).child('PIXEL MINE'))
       .child(div().min_w(0).truncate().text_color(t.dim).child(cur?.name ?? ''))
-      .child(div().text_color(t.dim).child(`${list.length} miners`))
+      .child(div().text_color(t.dim).tooltip('All workers across all Spaces; World shows the current Space and camera viewport only')
+        .child(`${list.length} total · ${list.filter(worker => worker.space === cur?.id).length} in Space`))
       .when(working > 0, el => el.child(pill(t.working, `${working} mining`)))
       .when(blocked > 0, el => el.child(pill(t.blocked, `${blocked} needs you`)))
       .when(done > 0, el => el.child(pill(t.done, `${done} shipped`)))
@@ -1028,20 +1031,23 @@ export default class Mine extends View {
         .overflow_y_scrollbar().children(choices));
   }
 
-  mineHeading(name, t, width) {
+  mineHeading(name, t, width, spaceWorkerCount = 0) {
     const toggle = mode => {
       const selected = this.viewMode === mode;
       const label = mode === 'world' ? 'World' : 'Cards';
       return div().id('mine-mode-' + mode).flex_none().px(width < 140 ? 3 : 7).py(3)
         .rounded(4).text_size(10).font_semibold().cursor_pointer()
         .bg(selected ? t.selected : t.surface).text_color(selected ? t.foreground : t.dim)
-        .hover(s => s.bg(t.hover)).tooltip(label + ' view')
+        .hover(s => s.bg(t.hover)).tooltip(mode === 'world'
+          ? `${spaceWorkerCount} workers in this Space · ${this.worldVisibleCount ?? 0} in the camera viewport. World registers all Space workers; spawn points may be shared.`
+          : label + ' view')
         .accessibility_label(selected ? `${label} view, selected` : `${label} view`)
         .on_click((_event, cx) => {
           if (this.viewMode === mode) return;
           this.cameraMenuOpen = false;
           this.interactions.onSpaceSwitch(Date.now());
           this.viewMode = mode;
+          try { setShared(WORLD_VIEW_KEY, mode); } catch {}
           if (mode === 'world') this.prepareWalkAssets(cx);
           else {
             this.refreshSelectedModels(cx);
@@ -1077,7 +1083,7 @@ export default class Mine extends View {
       return [key, {
         ...worker, character, displayName: resolveCharacterName(worker, character, shared), walk: this.walkAssets?.get(character.id), agentStatus: kind,
         visitStatus: agentAnimationStatus(worker.status, outcomes.get(worker.address)),
-        status: cardStatus(kind, t), active: focusedPanes.has(worker.pane),
+        status: cardStatus(kind, t), active: focusedPanes.has(worker.pane), hovered: this.hoveredWorldWorker === key,
         decoration: experimentalStage && rawDecoration?.kind !== 'celebration' ? null : rawDecoration,
         effect: this.skillVFX.sample(key, this.animation),
       }];
@@ -1087,7 +1093,7 @@ export default class Mine extends View {
       if (!openSpaces.has(id)) this.worldPositions.delete(id);
     }
     const objects = this.environment.objects.map(object => environmentObject(object, {
-      width,
+      width: experimentalStage ? 50 * 576 / 141 + 18 : width,
       lit: this.environment.isLit(object.id),
       petals: this.environment.particles(object.id, now),
       focus: !experimentalStage && this.environment.visible && (!object.animation || !this.animation.reducedMotion)
@@ -1204,7 +1210,7 @@ export default class Mine extends View {
         fallbackWidth: width,
         spacesH,
         toolbarH: 0,
-        shelfH: compactShelf ? 0 : 68,
+        shelfH: compactShelf ? 0 : 50,
         mode: this.worldStage.mode,
       });
       const stageWidth = stageDims.width;
@@ -1234,6 +1240,14 @@ export default class Mine extends View {
         activities: this.worldActivities,
         savedPreference: savedPref,
       });
+      if (this._restoredCameraSpace !== spaceId) {
+        this._restoredCameraSpace = spaceId;
+        try {
+          if (restoreCameraSnapshot(this.worldStage, shared(WORLD_STAGE_VIEWPORT_KEY + '.' + spaceId), spaceId)) {
+            projected = this.worldStage.projected();
+          }
+        } catch {}
+      }
       // Advance Follow camera using the exact same shared animation tick cursor (no extra timer).
       const nextCamDelay = this.worldStage.cameraNextFrameDelay();
       const postMotionDelay = this.worldMotion2D.nextFrameDelay(now);
@@ -1318,6 +1332,7 @@ export default class Mine extends View {
         } catch {}
       }
       this.scheduleAnimation(cx);
+      this.worldVisibleCount = projected.filter(pos => pos.visible).length;
       const shelfControls = this.environment.objects.map(object => ({
         id: object.id,
         type: object.type,
@@ -1348,6 +1363,14 @@ export default class Mine extends View {
           coopDebug: debug ? this.worldActivities?.coopDebugSnapshot() : null,
           coopCue,
           compactShelf,
+          previousLabels: this.worldLabelLayout,
+          onLabelLayout: labels => { this.worldLabelLayout = labels; },
+          onCharacterHover: (key, hovered, ctx) => {
+            const next = hovered ? key : (this.hoveredWorldWorker === key ? null : this.hoveredWorldWorker);
+            if (next === this.hoveredWorldWorker) return;
+            this.hoveredWorldWorker = next;
+            ctx.notify();
+          },
           shelfControls,
           menuOpen: this.cameraMenuOpen,
           setMenuOpen: open => { this.cameraMenuOpen = open; },
@@ -1402,6 +1425,7 @@ export default class Mine extends View {
                 try { setShared(WORLD_STAGE_CAMERA_KEY, this.worldStage.mode); } catch {}
               }
             }
+            this.saveCameraPreference(spaceId);
           },
           isDraggingMap: !!this.mapPointer?.isDragging(),
           onStageMouseDown: (event, cx2) => {
@@ -1440,7 +1464,7 @@ export default class Mine extends View {
             else this.characterClickPress.cancel();
             if (!this.mapPointer?.isActive()) return;
             const { wasDragging } = this.mapPointer.endDrag();
-            if (wasDragging) cx2.notify();
+            if (wasDragging) { this.saveCameraPreference(spaceId); cx2.notify(); }
           },
           onStageWheel: (event, cx2) => {
             this.characterClickPress.cancel();
@@ -1460,6 +1484,7 @@ export default class Mine extends View {
             if (changed) {
               try { setShared(WORLD_STAGE_CAMERA_KEY, this.worldStage.mode); } catch {}
               try { setShared(WORLD_STAGE_ZOOM_KEY, this.worldStage.zoom); } catch {}
+              this.saveCameraPreference(spaceId);
               cx2.notify();
             }
           },
@@ -1531,7 +1556,7 @@ export default class Mine extends View {
     }) : null;
     const content = v_flex().relative().size_full().min_h(0).gap(world && !legacyWorld ? 5 : 8)
       .p(world && !legacyWorld ? 6 : CARD_PADDING).text_color(t.foreground)
-      .child(this.mineHeading(name, t, width));
+      .child(this.mineHeading(name, t, width, crew.length));
     const root = div().relative().size_full().min_h(0).overflow_hidden().bg(t.chrome)
       .when(legacyWorld, el => el.child(sakuraBackdrop()))
       .when(!!moonAndPetals, el => el.child(moonAndPetals));

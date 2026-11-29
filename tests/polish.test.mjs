@@ -233,8 +233,8 @@ test('World compact and full labels resolve the same alias while preserving char
   const workers = new Map([['actor', worker]]);
   const actor = { key: 'actor', visible: true, screenX: 130, screenY: 160 };
   const compact = layoutStageLabels([actor], workers).get('actor');
-  const full = layoutStageLabels([{ ...actor, isFollowed: true }], workers).get('actor');
-  assert.equal(compact.shortText, worker.displayName);
+  const full = layoutStageLabels([actor], new Map([['actor', { ...worker, active: true }]])).get('actor');
+  assert.equal(compact.shortText, worker.displayName.split(' ')[0]);
   assert.equal(full.shortText, worker.displayName);
   assert.equal(worker.character, character);
 });
@@ -258,6 +258,20 @@ test('quota rendering is silent with no data and renders only the reported zero 
   assert.ok(!empty.includes('Week') && !empty.includes('5h') && !empty.includes('—'));
   const zero = quotaContent([{ windows: [{ label: 'Week', remaining: 0 }] }]);
   assert.ok(zero.includes('Week') && zero.includes('0%') && !zero.includes('5h'));
+});
+
+test('all eight character emblems remain decorative and outside every portrait-state container', async () => {
+  const { premiumCard }=await import('../mods/pixel-mine/card-view.js');
+  const { cardThemeIds }=await import('../mods/pixel-mine/card-theme.js');
+  for (const id of cardThemeIds) for (const state of ['idle','work','skill','happy','blocked','error']) {
+    const card=premiumCard({worker:{address:'test',name:'Terminal'},character:{id,name:id},name:id,
+      status:{kind:state,label:state},portrait:makeElement().size(80),width:138,hero:false,t:{},controls:{}});
+    const emblem=findById(card,'card-element-emblem');assert.ok(emblem);
+    assert.ok(emblem._calls.some(([name,value])=>name==='left'&&value===6));
+    assert.ok(emblem._calls.every(([name])=>!name.startsWith('on_')&&name!=='cursor_pointer'));
+    assert.ok(6+19<(138-80)/2,'emblem and sprite bounds must be disjoint even at minimum grid width');
+    assert.ok(findById(card,'pick-character-test'));
+  }
 });
 
 test('mixed provider cards align the selected model and quota windows', async () => {

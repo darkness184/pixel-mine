@@ -162,13 +162,13 @@ test('slot assignment is deterministic, survives redraws, and recycles freed slo
   assert.equal(stage.position('d').y, b0.y);
 });
 
-test('stage, camera mode, and debug overlay flags default safely and honor options, shared, localStorage, and theme fallback', () => {
-  // Phase 3 default on Sakura Night: enabled when unset; explicit opt-out preserved; non-Sakura always falls back.
+test('stage, camera mode, and debug flags honor preferences independently of theme', () => {
+  // Island is the default for every theme; explicit legacy opt-out is preserved.
   assert.equal(isExperimentalStageEnabled({}), true);
   assert.equal(isExperimentalStageEnabled({ sakuraTheme: true }), true);
-  assert.equal(isExperimentalStageEnabled({ sakuraTheme: false }), false);
-  assert.equal(isExperimentalStageEnabled({ options: { experimentalStage: true }, sakuraTheme: false }), false);
-  assert.equal(isExperimentalStageEnabled({ readShared: k => (k === WORLD_STAGE_KEY ? true : undefined), sakuraTheme: false }), false);
+  assert.equal(isExperimentalStageEnabled({ sakuraTheme: false }), true);
+  assert.equal(isExperimentalStageEnabled({ options: { experimentalStage: true }, sakuraTheme: false }), true);
+  assert.equal(isExperimentalStageEnabled({ readShared: k => (k === WORLD_STAGE_KEY ? true : undefined), sakuraTheme: false }), true);
 
   // Precedence: 1. layout option > 2. shared > 3. localStorage > 4. Sakura Night default
   assert.equal(isExperimentalStageEnabled({ options: { experimentalStage: false }, readShared: () => true, readLocal: () => '1' }), false);

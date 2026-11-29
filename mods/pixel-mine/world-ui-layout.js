@@ -175,13 +175,13 @@ export function computeStageDimensions({
   if (mode === 'overview') {
     // Contain-fit panel sized sensibly around the 3:2 island so Overview avoids giant vertical letterbox bars
     const idealOverviewH = Math.max(168, Math.round((width * 2) / 3) + 16);
-    const height = Math.max(160, Math.min(availH, idealOverviewH));
+    const height = Math.max(120, Math.min(availH, idealOverviewH));
     return { width, height, availableHeight: availH, measured: measuredW !== null && measuredH !== null };
   }
 
   return {
     width,
-    height: Math.max(180, availH),
+    height: Math.max(120, availH),
     availableHeight: availH,
     measured: measuredW !== null && measuredH !== null,
   };
@@ -233,13 +233,12 @@ function rectOverlapArea(a, b, pad = 2) {
 }
 
 function labelPriority(pos, worker) {
-  const isBusy = worker.status?.label && worker.status.label !== 'Idle';
-  if (worker.active && isBusy) return 5;
-  if (isBusy) return 4;
-  if (worker.active) return 3;
-  if (pos.isFollowed) return 2;
-  if (pos.social || pos.activity) return 1;
-  return 0;
+  const kind = (worker.status?.kind ?? worker.status?.label ?? '').toLowerCase();
+  if (kind === 'error' || kind === 'blocked') return 5;
+  if (worker.active) return 4;
+  if (worker.hovered) return 3;
+  if (kind === 'working') return 2;
+  return 1;
 }
 
 function estimateLabelBox(mode, characterName, statusLabel, maxTileW, customName) {
@@ -248,19 +247,19 @@ function estimateLabelBox(mode, characterName, statusLabel, maxTileW, customName
     return { w: 28, h: 17, text: Array.from(firstName)[0].toUpperCase() };
   }
   if (mode === 'compact') {
-    const text = customName ?? firstName;
+    const text = firstName;
     const estW = clamp(20 + text.length * 6, 48, Math.min(82, maxTileW));
     return { w: estW, h: 18, text };
   }
-  // Full 2-line pill for focused, followed, or real non-idle status
+  // Full two-line details are reserved for selected or hovered characters.
   const line1 = 16 + (characterName || '').length * 6;
   const line2 = 22 + (statusLabel || '').length * 6;
-  const estW = clamp(Math.max(line1, line2), 68, Math.max(88, Math.min(116, maxTileW + 16)));
+  const estW = clamp(Math.max(line1, line2), 68, Math.max(88, Math.min(148, maxTileW + 52)));
   return { w: estW, h: 32, text: characterName || firstName };
 }
 
 // Deterministic bounded screen-space label placement.
-// Keeps focused & real busy statuses readable, clamps all labels inside stage bounds,
+// Keeps warnings and selected/hovered details readable, clamps labels inside stage bounds,
 // avoids active cues and higher-priority nameplates, and never mutates canonical actor coords.
 export function layoutStageLabels(projected, workers, {
   stageWidth = 377,
@@ -270,8 +269,8 @@ export function layoutStageLabels(projected, workers, {
   zoom = 1.0,
   occupiedRects = [],
   hudBounds = [],
+  previousLabels = null,
 } = {}) {
-  const lowZoom = Number.isFinite(zoom) && zoom <= 0.65;
   const margin = 4;
   const items = [];
   for (const pos of projected) {
@@ -279,11 +278,11 @@ export function layoutStageLabels(projected, workers, {
     const worker = workers.get(pos.key);
     if (!worker) continue;
     const prio = labelPriority(pos, worker);
-    const fullRequired = prio >= 2;
+    const fullRequired = !!worker.active || !!worker.hovered;
     items.push({ pos, worker, prio, fullRequired });
   }
 
-  // Place highest-priority labels first (real work & focused before idle), deterministic tie-break by key
+  // Warnings, selection, hover, work, idle; deterministic tie-break by key.
   items.sort((a, b) => (b.prio - a.prio) || a.pos.key.localeCompare(b.pos.key));
 
   const placedRects = occupiedRects
@@ -308,6 +307,10 @@ export function layoutStageLabels(projected, workers, {
       { x: baseX + 36, y: baseY + 16, penalty: 14 },
       { x: baseX, y: baseY + 34, penalty: 18 },
     ];
+    const previous = previousLabels?.get(pos.key);
+    if (previous && Math.abs(pos.screenX - previous.anchorX) < 8 && Math.abs(pos.screenY - previous.anchorY) < 8) {
+      candidates.unshift({ x: previous.left, y: previous.top, penalty: -2 });
+    }
     let best = null;
     for (const c of candidates) {
       const rect = avoidWorldHud({ x: clamp(c.x, margin, maxX), y: clamp(c.y, margin, maxY), w, h },
@@ -330,20 +333,40 @@ export function layoutStageLabels(projected, workers, {
       }
       if (overlap === 0 && c.penalty === 0 && edgeShift === 0) break;
     }
+    // Bounded fallback in screen space; canonical actor and navigation coordinates stay untouched.
+    if (best?.overlap > 0) {
+      let attempts = 0;
+      let nearest = null;
+      for (let y = margin; y <= maxY && attempts < 96; y += h + 4) {
+        for (let x = margin; x <= maxX && attempts < 96; x += w + 4) {
+          attempts++;
+          const rect = { x, y, w, h };
+          if (hudBounds.some(b => rectOverlapArea(rect, b, 2)) || avoidRects.some(b => rectOverlapArea(rect, b, 2))) continue;
+          const distance = (x - baseX) ** 2 + (y - baseY) ** 2;
+          if (!nearest || distance < nearest.score) nearest = { ...rect, overlap: 0, hitsHighPrio: false, score: distance };
+        }
+      }
+      if (nearest) return nearest;
+    }
     return best;
   };
 
   for (const item of items) {
     const { pos, worker, prio, fullRequired } = item;
-    let mode = fullRequired ? 'full' : (lowZoom ? 'mini' : 'compact');
+    let mode = fullRequired ? 'full' : 'compact';
     const name = worker.displayName ?? worker.character?.name;
     const customName = name === worker.character?.name ? undefined : worker.displayName;
     let box = estimateLabelBox(mode, name, worker.status?.label, tileW, customName);
     let chosen = tryPlace(pos, box.w, box.h, placedRects);
 
-    // If an ordinary idle label still collides with a focused/busy label or cue, degrade to mini badge
+    // Dense areas use compact or semantic mini fallbacks before omitting ordinary labels.
     if (!chosen) continue;
-    if (!fullRequired && mode !== 'mini' && chosen.hitsHighPrio) {
+    if (chosen.overlap > 0 && mode === 'full') {
+      mode = 'compact';
+      box = estimateLabelBox(mode, name, worker.status?.label, tileW);
+      chosen = tryPlace(pos, box.w, box.h, placedRects);
+    }
+    if (mode !== 'mini' && chosen.overlap > 0) {
       const miniBox = estimateLabelBox('mini', name, worker.status?.label, tileW);
       const miniChosen = tryPlace(pos, miniBox.w, miniBox.h, placedRects);
       if (miniChosen && miniChosen.overlap < chosen.overlap) {
@@ -353,12 +376,15 @@ export function layoutStageLabels(projected, workers, {
       }
     }
 
-    // At low zoom (<= 65% or Fit Island), gracefully omit colliding decorative idle labels
-    // rather than cluttering the widened map; focused, followed, and busy labels always stay visible.
-    if (lowZoom && !fullRequired && chosen.overlap > 0) {
+    // Critical warnings remain visible even when a physically overfull viewport
+    // cannot accommodate every label. Ordinary labels yield to higher priorities.
+    if (prio < 5 && chosen.overlap > 0) {
       continue;
     }
 
+    const previous = previousLabels?.get(pos.key);
+    const retained = previous && previous.left === chosen.x && previous.top === chosen.y &&
+      previous.width === chosen.w && previous.height === chosen.h;
     placedRects.push({ x: chosen.x, y: chosen.y, w: chosen.w, h: chosen.h, prio });
     results.set(pos.key, {
       key: pos.key,
@@ -367,9 +393,13 @@ export function layoutStageLabels(projected, workers, {
       top: chosen.y,
       width: chosen.w,
       height: chosen.h,
-      shortText: box.text,
+      shortText: prio === 5 && mode !== 'full'
+        ? (mode === 'mini' ? ((worker.status?.kind ?? worker.status?.label ?? '').toLowerCase() === 'error' ? '!E' : '!B') : '! ' + box.text)
+        : box.text,
       overlapped: chosen.overlap > 0,
       priority: prio,
+      anchorX: retained ? previous.anchorX : pos.screenX,
+      anchorY: retained ? previous.anchorY : pos.screenY,
     });
   }
 

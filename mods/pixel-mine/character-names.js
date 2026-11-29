@@ -53,5 +53,5 @@ export function submitCharacterName(action, raw, worker, write) {
 }
 
 export function workerNameTooltip(worker, displayName, status) {
-  return displayName + ' · ' + worker.name + ' · ' + status;
+  return [displayName, worker.name, worker.address, status].filter(Boolean).join(' · ');
 }

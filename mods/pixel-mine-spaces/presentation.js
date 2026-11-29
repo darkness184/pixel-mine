@@ -4,6 +4,11 @@ function nameFromFolder(folder) {
   return folder?.split(/[\\/]/).filter(Boolean).at(-1) ?? '';
 }
 
+export function spacesPanelHeight(rowCount, expanded = false, expandedHeight = 184) {
+  if (expanded) return Math.max(84, Math.min(360, expandedHeight));
+  return Math.max(84, Math.min(184, 31 + Math.max(1, rowCount) * 30 + 8));
+}
+
 export function describeSpaces(spaces, repoNames = new Map()) {
   const result = new Map();
   const groups = new Map();

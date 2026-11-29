@@ -4,7 +4,7 @@
   "divider": { "width": 0, "color": "#00000000" }, "titlebar": "none", "traffic_lights": [12, 16],
   "children": [
     {
-      "id": "sidebar", "type": "column", "size": { "px": 395 }, "min": 44, "max": 520, "background": "chrome",
+      "id": "sidebar", "type": "column", "size": { "px": 395 }, "min": 44, "max": 680, "background": "chrome",
       "border": { "width": 1, "color": "border" }, "radius": 14, "shadow": "md",
       "divider": { "width": 1, "color": "border" },
       "children": [
