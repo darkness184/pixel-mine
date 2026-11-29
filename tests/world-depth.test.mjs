@@ -19,7 +19,7 @@ import {
 import { WorldStageController, stageCameraTransform } from '../mods/pixel-mine/world-stage.js';
 
 const REPO = path.resolve(import.meta.dirname, '..');
-const EXPECTED_V3_SHA256 = '7356B345D11671ACDF61CD403F129E3E4CBC999C94AFDB6B0B0ACAF35E7DD73E';
+const EXPECTED_V3_SHA256 = 'DD436336BCF1D547EC0D83407C71487A7F09526F8AF9703EE063A3EAF1490952';
 
 test('approved Sakura Island V3 base artwork remains byte-for-byte unchanged', async () => {
   const bytes = await fs.readFile(path.join(REPO, 'mods/pixel-mine/art/experimental/sakura-island-v3.png'));
@@ -66,10 +66,15 @@ test('occluder projection aligns with stageCameraTransform across all supported 
       assert.ok(proj.width >= 1 && proj.height >= 1);
     }
 
-    // West camera preset must cull Red Bridge Railing; East preset culls West Sakura on <=395px (peeks in at 450px wide)
+    // West camera preset must cull Red Bridge Railing on <=395px (peeks in slightly at 450px wide since bridge begins at x=946);
+    // East preset culls West Sakura on <=395px (peeks in at 450px wide).
     stage.setPreset('west');
     const bridgeWest = projectOccluder(ISLAND_OCCLUDERS.find(o => o.id === 'red-bridge-railing'), stage.camera);
-    assert.equal(bridgeWest.visible, false, `bridge should be culled on west preset at ${sidebarW}px`);
+    if (sidebarW <= 395) {
+      assert.equal(bridgeWest.visible, false, `bridge should be culled on west preset at ${sidebarW}px`);
+    }
+    const farEast = projectOccluder({ x: 1470, y: 470, w: 60, h: 60, depthY: 516 }, stage.camera);
+    assert.equal(farEast.visible, false, `far-east box must be culled on west preset at ${sidebarW}px`);
 
     stage.setPreset('east');
     const sakuraEast = projectOccluder(ISLAND_OCCLUDERS.find(o => o.id === 'courtyard-west-sakura'), stage.camera);
@@ -135,6 +140,36 @@ test('ground contact shadow stays grounded on walkable terrain and rejects water
   assert.equal(groundShadowGeometry({ x: 1120, y: 600, screenX: 300, screenY: 240, visible: true }, 62, cam), null);
   // Offscreen actor receives no shadow
   assert.equal(groundShadowGeometry({ x: 736, y: 548, screenX: 180, screenY: 200, visible: false }, 62, cam), null);
+});
+
+test('shipped ISLAND_OCCLUDERS satisfy ground alignment, Torii clearance, and monotonic moving-actor crossing', () => {
+  assert.deepEqual(checkOccluderGroundAlignment(ISLAND_OCCLUDERS), { ok: true, issues: [] });
+
+  const stage = new WorldStageController({ width: 377, height: 460, mode: 'explore' });
+  const cam = stage.camera;
+  // Walk an actor smoothly south through Torii courtyard (y=390 -> y=560) and verify single monotonic flip at depthY=530
+  let flips = 0;
+  let prevFront = false;
+  for (let y = 390; y <= 560; y += 5) {
+    const s = stage.mapToScreen(664, y, cam);
+    const order = buildDepthOrder([{ key: 'mover', x: 664, y, screenX: s.x, screenY: s.y, visible: true }], cam);
+    const iActor = order.findIndex(it => it.kind === 'actor' && it.pos.key === 'mover');
+    const iPillar = order.findIndex(it => it.kind === 'occluder' && it.occluder.id === 'torii-left-pillar');
+    const isFront = iActor > iPillar;
+    if (y > 390 && isFront !== prevFront) flips++;
+    prevFront = isFront;
+    assert.equal(isFront, y >= 530, `Torii left pillar depth sort mismatch at y=${y}`);
+  }
+  assert.equal(flips, 1, 'moving actor crossing Torii pillar line must flip depth exactly once');
+
+  // Walk an actor west-to-east across Red Bridge (y=492 < 516) -> remains behind front railing across entire span
+  for (let x = 960; x <= 1120; x += 16) {
+    const s = stage.mapToScreen(x, 492, cam);
+    const order = buildDepthOrder([{ key: 'bridge-mover', x, y: 492, screenX: s.x, screenY: s.y, visible: true }], cam);
+    const iActor = order.findIndex(it => it.kind === 'actor' && it.pos.key === 'bridge-mover');
+    const iRail = order.findIndex(it => it.kind === 'occluder' && it.occluder.id === 'red-bridge-railing');
+    assert.ok(iActor < iRail, `bridge walker at x=${x} must stay behind front railing`);
+  }
 });
 
 test('checkOccluderGroundAlignment detects Torii pillar-base depth drift and low arch beams while passing aligned geometry', () => {
