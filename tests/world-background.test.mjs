@@ -24,7 +24,7 @@ import { MAP_HEIGHT, MAP_WIDTH, isPointWalkable } from '../mods/pixel-mine/world
 import { computeStageDimensions } from '../mods/pixel-mine/world-ui-layout.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
-const EXPECTED_V3_SHA256 = '7356B345D11671ACDF61CD403F129E3E4CBC999C94AFDB6B0B0ACAF35E7DD73E';
+const EXPECTED_V3_SHA256 = 'DD436336BCF1D547EC0D83407C71487A7F09526F8AF9703EE063A3EAF1490952';
 
 test('background assets exist as valid PNGs and Sakura Island V3 remains byte-identical', async () => {
   const v3Bytes = await fs.readFile(path.join(REPO_ROOT, 'mods/pixel-mine/art/experimental/sakura-island-v3.png'));

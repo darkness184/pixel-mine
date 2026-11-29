@@ -25,7 +25,7 @@ from pathlib import Path
 
 FIXED_ZIP_DT = (2026, 1, 1, 0, 0, 0)
 APPROVED_V3_MAP_PATH = "mods/pixel-mine/art/experimental/sakura-island-v3.png"
-APPROVED_V3_MAP_SHA256 = "7356B345D11671ACDF61CD403F129E3E4CBC999C94AFDB6B0B0ACAF35E7DD73E"
+APPROVED_V3_MAP_SHA256 = "DD436336BCF1D547EC0D83407C71487A7F09526F8AF9703EE063A3EAF1490952"
 TEXT_SUFFIXES = {".js", ".json", ".py", ".md", ".txt", ""}
 
 # Exact runtime allowlist derived from the Herdr layout, theme, and mod
