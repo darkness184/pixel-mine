@@ -195,7 +195,7 @@ test('Task 18B: deterministic nameplate layout clamps edge labels, resolves over
   const idle1 = placed.get('w-idle1');
   const idle2 = placed.get('w-idle2');
   assert.equal(luna.mode, 'full');
-  assert.equal(work.mode, 'compact');
+  assert.equal(work.mode, 'warning');
   // Idle neighbors must not overlap the Blocked worker's full nameplate
   const intersects = (a, b) => !(a.left + a.width <= b.left || b.left + b.width <= a.left || a.top + a.height <= b.top || b.top + b.height <= a.top);
   assert.equal(intersects(work, idle1), false, 'Idle1 should not overlap Blocked worker label');

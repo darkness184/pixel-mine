@@ -542,39 +542,53 @@ function bindCharacterPress(el, worker, trackWorker, focusWorker, onMouseUp) {
 
 function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMouseUp, onHover) {
   const { character, status, active } = worker;
+  const statusKind = placed.statusKind ?? (status.kind ?? status.label ?? '').toLowerCase();
+  const isError = statusKind === 'error';
+  const isBlocked = statusKind === 'blocked';
+  const isWorking = statusKind === 'working';
   const badgeColor = active && status.color === t.dim
     ? (t.muted && t.muted !== t.dim ? t.muted : t.foreground) : status.color;
   const mode = placed.mode;
   let labelEl;
-  if (mode === 'mini') {
-    labelEl = h_flex().max_w_full().min_w(0).items_center().justify_center().gap(3).px(4).py(1).rounded(4)
-      .bg(t.chrome).opacity(0.92).border_1().border_color(t.border).hover(s => s.border_color(t.accent))
-      .overflow_hidden().whitespace_nowrap().text_size(9).font_semibold().text_color(t.muted ?? t.foreground)
-      .child(div().size(4).flex_none().rounded_full().bg(badgeColor))
-      .child(div().child(placed.shortText));
+  if (mode === 'indicator') {
+    const dotColor = isWorking ? (status.color ?? t.accent ?? '#B88CFF') : (t.muted ?? t.dim ?? '#9E93B8');
+    const ringColor = isWorking ? (status.color ?? t.accent ?? '#B88CFF') : (t.border ?? '#4A3F66');
+    labelEl = div().size(14).rounded_full().flex().items_center().justify_center()
+      .bg(t.chrome).opacity(0.92).border_1().border_color(ringColor).hover(s => s.border_color(t.accent))
+      .child(div().size(6).flex_none().rounded_full().bg(dotColor));
+  } else if (mode === 'warning' || mode === 'warning-compact') {
+    const warnColor = isError ? (status.color ?? '#FF6B8B') : (status.color ?? '#FFBE73');
+    const warnBg = isError ? '#331221' : '#312110';
+    labelEl = h_flex().max_w_full().min_w(0).items_center().justify_center().gap(4).px(6).py(1).rounded(5)
+      .bg(warnBg).opacity(0.96).border_1().border_color(warnColor).hover(s => s.border_color(t.foreground))
+      .overflow_hidden().whitespace_nowrap().text_size(9).font_semibold().text_color(warnColor)
+      .child(div().size(5).flex_none().rounded_full().bg(warnColor))
+      .child(div().min_w(0).overflow_hidden().whitespace_nowrap().truncate().child(placed.shortText));
   } else if (mode === 'compact') {
     labelEl = h_flex().max_w_full().min_w(0).items_center().gap(4).px(5).py(1).rounded(4)
       .bg(t.chrome).opacity(0.92).border_1().border_color(t.border).hover(s => s.border_color(t.accent))
-      .overflow_hidden().whitespace_nowrap().truncate().text_size(9).text_color(t.muted ?? t.foreground)
+      .overflow_hidden().whitespace_nowrap().text_size(9).text_color(t.muted ?? t.foreground)
       .child(div().size(4).flex_none().rounded_full().bg(badgeColor))
-      .child(div().min_w(0).overflow_hidden().whitespace_nowrap().text_ellipsis_middle().child(placed.shortText));
+      .child(div().min_w(0).overflow_hidden().whitespace_nowrap().truncate().child(placed.shortText));
   } else {
-    labelEl = v_flex().max_w_full().min_w(0).items_center().px(5).py(2).rounded(4)
-      .bg(t.chrome).opacity(0.96)
-      .border_1().border_color(active || pos.isFollowed ? t.accent : status.color).hover(s => s.border_color(t.accent))
-      .overflow_hidden().whitespace_nowrap().truncate().text_size(10)
-      .child(div().min_w(0).overflow_hidden().whitespace_nowrap().text_ellipsis_middle()
-        .font_semibold().text_color(t.foreground).child(worker.displayName ?? character.name))
+    const fullName = placed.displayName ?? worker.displayName ?? character.name;
+    const borderCol = isError || isBlocked ? status.color : (active || pos.isFollowed ? t.accent : status.color);
+    labelEl = v_flex().max_w_full().min_w(0).items_center().px(6).py(2).rounded(5)
+      .bg(t.chrome).opacity(0.97)
+      .border_1().border_color(borderCol).hover(s => s.border_color(t.accent))
+      .overflow_hidden().whitespace_nowrap().text_size(10)
+      .child(div().min_w(0).overflow_hidden().whitespace_nowrap().truncate()
+        .font_semibold().text_color(t.foreground).child(fullName))
       .child(h_flex().min_w(0).gap(4).items_center().text_color(badgeColor)
-        .child(div().size(5).flex_none().bg(badgeColor))
+        .child(div().size(5).flex_none().rounded_full().bg(badgeColor))
         .child(div().min_w(0).truncate().child(status.label)));
   }
 
   const label = v_flex().id('world-label-' + pos.key).absolute()
     .left(placed.left).top(placed.top).w(placed.width).items_center()
     .on_hover((hovered, cx) => onHover?.(pos.key, hovered, cx))
-    .cursor_pointer().tooltip(workerNameTooltip(worker, worker.displayName ?? character.name, status.label))
-    .accessibility_label(`${worker.name}, ${worker.displayName ?? character.name}, ${status.label}`)
+    .cursor_pointer().tooltip(workerNameTooltip(worker, placed.displayName ?? worker.displayName ?? character.name, status.label))
+    .accessibility_label(`${worker.name}, ${placed.displayName ?? worker.displayName ?? character.name}, ${status.label}`)
     .child(labelEl);
   return bindCharacterPress(label, worker, trackWorker, focusWorker, onMouseUp);
 }
