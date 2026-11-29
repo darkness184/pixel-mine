@@ -21,6 +21,7 @@ Use `.agents/skills/pixel-mine-character-creator/SKILL.md` for creating new orig
 ## Governance & License Separation
 
 - **Maintainer:** `@darkness184` (see [.github/OWNER.md](.github/OWNER.md) and [.github/CODEOWNERS](.github/CODEOWNERS)).
+- **Project Status & Handover:** Read [docs/PROJECT-STATUS.md](docs/PROJECT-STATUS.md) for current branch, completed tasks, accepted design decisions, test baselines, known limitations, and publication restrictions before starting work.
 - **Software Licenses:** Original Pixel Mine software uses `MIT` ([LICENSE](LICENSE)); `mods/pixel-mine-spaces/` preserves `Apache-2.0` ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - **Artwork Separation:** Visual assets are governed separately in [ASSET_LICENSES.md](ASSET_LICENSES.md) — never apply software licenses (`MIT`) or unauthorized blanket licenses (`CC BY 4.0`) to visual artwork.
 - **Verification:** Run `node --test tests/*.test.mjs`, `node --check` across `mods/`, `herdr-app check` on `mods/pixel-mine`, `mods/pixel-mine-spaces`, and `mods/pixel-mine-effects`, and `python scripts/validate-character.py --all` before submitting changes.

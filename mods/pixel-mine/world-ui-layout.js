@@ -232,8 +232,25 @@ function rectOverlapArea(a, b, pad = 2) {
   return ix * iy;
 }
 
+export const LABEL_MAX_DISPLACEMENT = Object.freeze({
+  indicator: 68,
+  compact: 52,
+  warning: 72,
+  full: 80,
+  hudEscape: 84,
+});
+
+function statusKindOf(worker) {
+  const raw = (worker?.status?.kind ?? worker?.status?.label ?? '').toLowerCase();
+  if (raw === 'error') return 'error';
+  if (raw === 'blocked' || raw === 'needs you') return 'blocked';
+  if (raw === 'working' || raw === 'mining') return 'working';
+  if (raw === 'done' || raw === 'completed' || raw === 'finished') return 'done';
+  return 'idle';
+}
+
 function labelPriority(pos, worker) {
-  const kind = (worker.status?.kind ?? worker.status?.label ?? '').toLowerCase();
+  const kind = statusKindOf(worker);
   if (kind === 'error' || kind === 'blocked') return 5;
   if (worker.active) return 4;
   if (worker.hovered) return 3;
@@ -241,26 +258,80 @@ function labelPriority(pos, worker) {
   return 1;
 }
 
-function estimateLabelBox(mode, characterName, statusLabel, maxTileW, customName) {
-  const firstName = (characterName || 'Miner').split(' ')[0];
-  if (mode === 'mini') {
-    return { w: 28, h: 17, text: Array.from(firstName)[0].toUpperCase() };
-  }
-  if (mode === 'compact') {
-    const text = firstName;
-    const estW = clamp(20 + text.length * 6, 48, Math.min(82, maxTileW));
-    return { w: estW, h: 18, text };
-  }
-  // Full two-line details are reserved for selected or hovered characters.
-  const line1 = 16 + (characterName || '').length * 6;
-  const line2 = 22 + (statusLabel || '').length * 6;
-  const estW = clamp(Math.max(line1, line2), 68, Math.max(88, Math.min(148, maxTileW + 52)));
-  return { w: estW, h: 32, text: characterName || firstName };
+function cleanTruncate(text, maxChars) {
+  const chars = Array.from(String(text || ''));
+  if (chars.length <= maxChars) return chars.join('');
+  return chars.slice(0, Math.max(1, maxChars - 1)).join('') + '…';
 }
 
-// Deterministic bounded screen-space label placement.
-// Keeps warnings and selected/hovered details readable, clamps labels inside stage bounds,
-// avoids active cues and higher-priority nameplates, and never mutates canonical actor coords.
+function buildDuplicateDisambiguators(items) {
+  const groups = new Map();
+  for (const item of items) {
+    const base = (item.worker.displayName ?? item.worker.character?.name ?? 'Miner').trim() || 'Miner';
+    const norm = base.toLowerCase();
+    if (!groups.has(norm)) groups.set(norm, []);
+    groups.get(norm).push(item);
+  }
+  const map = new Map();
+  for (const group of groups.values()) {
+    if (group.length <= 1) continue;
+    const sorted = [...group].sort((a, b) => a.pos.key.localeCompare(b.pos.key));
+    sorted.forEach((item, idx) => {
+      map.set(item.pos.key, idx + 1);
+    });
+  }
+  return map;
+}
+
+function resolveNames(worker, duplicateIndex) {
+  const rawFull = (worker.displayName ?? worker.character?.name ?? 'Miner').trim() || 'Miner';
+  const words = rawFull.split(/\s+/);
+  const rawFirst = (words[0].length <= 2 && words.length > 1) ? `${words[0]} ${words[1]}` : (words[0] || rawFull);
+  const suffix = duplicateIndex ? ` #${duplicateIndex}` : '';
+  const fullName = rawFull + suffix;
+  const shortName = rawFirst + suffix;
+  return { rawFull, fullName, shortName };
+}
+
+function estimateLabelBox(mode, names, statusKind, statusLabel, maxTileW) {
+  if (mode === 'indicator') {
+    return { w: 14, h: 14, text: '' };
+  }
+  if (mode === 'warning-compact') {
+    const text = statusKind === 'error' ? '! Error' : '! Blocked';
+    const estW = clamp(18 + text.length * 6.5, 56, 78);
+    return { w: Math.round(estW), h: 19, text };
+  }
+  if (mode === 'warning') {
+    const tag = statusKind === 'error' ? 'Error' : 'Blocked';
+    const shortPart = cleanTruncate(names.shortName, 11);
+    const text = `! ${tag} · ${shortPart}`;
+    const estW = clamp(20 + text.length * 6.0, 82, Math.max(104, Math.min(148, maxTileW + 46)));
+    return { w: Math.round(estW), h: 20, text };
+  }
+  if (mode === 'compact') {
+    const text = cleanTruncate(names.shortName, 12);
+    const estW = clamp(20 + text.length * 6.3, 46, Math.max(76, Math.min(96, maxTileW)));
+    return { w: Math.round(estW), h: 18, text };
+  }
+  // Full two-line details are reserved for selected or hovered characters.
+  const display = cleanTruncate(names.fullName, 22);
+  const line1 = 18 + display.length * 6.3;
+  const line2 = 24 + (statusLabel || '').length * 6.2;
+  const estW = clamp(Math.max(line1, line2), 72, Math.max(94, Math.min(156, maxTileW + 58)));
+  return { w: Math.round(estW), h: 32, text: display };
+}
+
+function anchorDistanceOf(rect, pos) {
+  const cx = rect.x + rect.w / 2;
+  const cy = rect.y + rect.h / 2;
+  return Math.hypot(cx - pos.screenX, cy - pos.screenY);
+}
+
+// Deterministic bounded screen-space label placement with adaptive density.
+// Sparse scenes retain readable names; crowded screen regions degrade ordinary Idle/Working
+// labels to tight status indicators while preserving clear amber/red warnings and full
+// details on selected or hovered characters. Never mutates canonical actor coords.
 export function layoutStageLabels(projected, workers, {
   stageWidth = 377,
   stageHeight = 400,
@@ -274,15 +345,44 @@ export function layoutStageLabels(projected, workers, {
   const margin = 4;
   const items = [];
   for (const pos of projected) {
-    if (!pos.visible) continue;
+    if (!pos?.visible) continue;
+    if (!Number.isFinite(pos.screenX) || !Number.isFinite(pos.screenY)) continue;
+    // Never render floating labels for actors whose projected anchor is outside the viewport.
+    if (pos.screenX < -spriteSize * 0.5 || pos.screenX > stageWidth + spriteSize * 0.5 ||
+        pos.screenY < -4 || pos.screenY > stageHeight + spriteSize * 0.6) {
+      continue;
+    }
     const worker = workers.get(pos.key);
     if (!worker) continue;
+    const kind = statusKindOf(worker);
     const prio = labelPriority(pos, worker);
     const fullRequired = !!worker.active || !!worker.hovered;
-    items.push({ pos, worker, prio, fullRequired });
+    const isWarning = kind === 'error' || kind === 'blocked';
+    items.push({ pos, worker, kind, prio, fullRequired, isWarning, localNeighbors: 0 });
   }
 
-  // Warnings, selection, hover, work, idle; deterministic tie-break by key.
+  // Measure actual screen-space congestion rather than total registered worker count alone.
+  const crowdRadiusX = Math.max(66, Math.round(spriteSize * 1.45));
+  const crowdRadiusY = Math.max(46, Math.round(spriteSize * 1.05));
+  for (let i = 0; i < items.length; i++) {
+    let neighbors = 0;
+    const a = items[i].pos;
+    for (let j = 0; j < items.length; j++) {
+      if (i === j) continue;
+      const b = items[j].pos;
+      if (Math.abs(a.screenX - b.screenX) <= crowdRadiusX && Math.abs(a.screenY - b.screenY) <= crowdRadiusY) {
+        neighbors++;
+      }
+    }
+    items[i].localNeighbors = neighbors;
+  }
+
+  const stageArea = Math.max(1, stageWidth * stageHeight);
+  const labelFootprintRatio = (items.length * 68 * 24) / stageArea;
+  const denseViewport = items.length >= 7 && labelFootprintRatio >= 0.08;
+  const duplicateIndexByKey = buildDuplicateDisambiguators(items);
+
+  // Warnings, selected, hovered, working, idle; deterministic tie-break by key.
   items.sort((a, b) => (b.prio - a.prio) || a.pos.key.localeCompare(b.pos.key));
 
   const placedRects = occupiedRects
@@ -291,32 +391,72 @@ export function layoutStageLabels(projected, workers, {
 
   const results = new Map();
 
-  const tryPlace = (pos, w, h, avoidRects) => {
+  const tryPlace = (item, mode, w, h, avoidRects) => {
+    const { pos, worker } = item;
     const maxX = Math.max(margin, stageWidth - w - margin);
     const maxY = Math.max(margin, stageHeight - h - margin);
+    const isIndicator = mode === 'indicator';
     const baseX = Math.round(pos.screenX - w / 2);
-    const baseY = Math.round(pos.screenY + 2);
+    const baseY = isIndicator ? Math.round(pos.screenY + 1) : Math.round(pos.screenY + 2);
     const aboveY = Math.round(pos.screenY - spriteSize - h - 2);
-    const candidates = [
+    const shoulderY = Math.round(pos.screenY - Math.round(spriteSize * 0.55) - h / 2);
+
+    const hudAtAnchor = hudBounds.some(b => rectOverlapArea({ x: clamp(baseX, margin, maxX), y: clamp(baseY, margin, maxY), w, h }, b, 2) > 0);
+    const baseLimit = mode === 'indicator'
+      ? LABEL_MAX_DISPLACEMENT.indicator
+      : mode === 'compact'
+        ? LABEL_MAX_DISPLACEMENT.compact
+        : (mode === 'warning' || mode === 'warning-compact')
+          ? LABEL_MAX_DISPLACEMENT.warning
+          : LABEL_MAX_DISPLACEMENT.full;
+    const maxDist = hudAtAnchor ? Math.max(baseLimit, LABEL_MAX_DISPLACEMENT.hudEscape) : baseLimit;
+
+    const candidates = isIndicator ? [
       { x: baseX, y: baseY, penalty: 0 },
+      { x: baseX + 16, y: baseY, penalty: 3 },
+      { x: baseX - 16, y: baseY, penalty: 3 },
+      { x: baseX, y: baseY + 14, penalty: 5 },
+      { x: baseX + 18, y: shoulderY, penalty: 6 },
+      { x: baseX - 18, y: shoulderY, penalty: 6 },
+      { x: baseX, y: aboveY, penalty: 8 },
+      { x: baseX + 26, y: baseY + 10, penalty: 10 },
+      { x: baseX - 26, y: baseY + 10, penalty: 10 },
+    ] : [
+      { x: baseX, y: baseY, penalty: 0 },
+      { x: baseX, y: aboveY, penalty: 5 },
       { x: baseX, y: baseY + 18, penalty: 6 },
-      { x: baseX - 24, y: baseY, penalty: 8 },
-      { x: baseX + 24, y: baseY, penalty: 8 },
-      { x: baseX, y: aboveY, penalty: 12 },
-      { x: baseX - 36, y: baseY + 16, penalty: 14 },
-      { x: baseX + 36, y: baseY + 16, penalty: 14 },
-      { x: baseX, y: baseY + 34, penalty: 18 },
+      { x: baseX - 22, y: baseY, penalty: 7 },
+      { x: baseX + 22, y: baseY, penalty: 7 },
+      { x: baseX - 26, y: aboveY, penalty: 10 },
+      { x: baseX + 26, y: aboveY, penalty: 10 },
+      { x: baseX - 32, y: baseY + 14, penalty: 12 },
+      { x: baseX + 32, y: baseY + 14, penalty: 12 },
+      { x: baseX, y: baseY + 30, penalty: 15 },
     ];
+
     const previous = previousLabels?.get(pos.key);
-    if (previous && Math.abs(pos.screenX - previous.anchorX) < 8 && Math.abs(pos.screenY - previous.anchorY) < 8) {
-      candidates.unshift({ x: previous.left, y: previous.top, penalty: -2 });
+    const prevNear = previous && Math.abs(pos.screenX - previous.anchorX) < 8 && Math.abs(pos.screenY - previous.anchorY) < 8;
+    if (prevNear) {
+      if (worker.hovered && previous.mode !== 'full' && mode === 'full') {
+        // Keep the expanded hover card centered directly over the hovered compact/indicator label
+        // so the pointer never slips off the target during expansion.
+        const pcx = previous.left + previous.width / 2;
+        const pcy = previous.top + previous.height / 2;
+        candidates.unshift({ x: Math.round(pcx - w / 2), y: Math.round(pcy - h / 2), penalty: -4, keepUnderPointer: true });
+      } else if (previous.mode === mode) {
+        candidates.unshift({ x: previous.left, y: previous.top, penalty: -3, isPrevious: true });
+      }
     }
+
     let best = null;
     for (const c of candidates) {
-      const rect = avoidWorldHud({ x: clamp(c.x, margin, maxX), y: clamp(c.y, margin, maxY), w, h },
-        hudBounds, stageWidth, stageHeight);
+      const clamped = { x: clamp(c.x, margin, maxX), y: clamp(c.y, margin, maxY), w, h };
+      const rect = avoidWorldHud(clamped, hudBounds, stageWidth, stageHeight);
       if (!rect) continue;
-      const { x: cx, y: cy } = rect;
+      const dist = anchorDistanceOf(rect, pos);
+      const limit = c.isPrevious ? maxDist + 8 : maxDist;
+      if (dist > limit && !c.keepUnderPointer) continue;
+
       let overlap = 0;
       let hitsHighPrio = false;
       for (const other of avoidRects) {
@@ -326,76 +466,109 @@ export function layoutStageLabels(projected, workers, {
           if (other.prio >= 2) hitsHighPrio = true;
         }
       }
-      const edgeShift = Math.abs(cx - c.x) + Math.abs(cy - c.y);
-      const score = overlap * 10 + c.penalty + edgeShift * 0.25;
+      const edgeShift = Math.abs(rect.x - c.x) + Math.abs(rect.y - c.y);
+      const score = overlap * 12 + c.penalty + dist * 0.22 + edgeShift * 0.2;
       if (!best || score < best.score) {
-        best = { x: cx, y: cy, w, h, overlap, hitsHighPrio, score };
+        best = { x: rect.x, y: rect.y, w, h, overlap, hitsHighPrio, dist, score };
       }
-      if (overlap === 0 && c.penalty === 0 && edgeShift === 0) break;
+      if (overlap === 0 && c.penalty <= 0 && edgeShift === 0) break;
     }
-    // Bounded fallback in screen space; canonical actor and navigation coordinates stay untouched.
-    if (best?.overlap > 0) {
-      let attempts = 0;
-      let nearest = null;
-      for (let y = margin; y <= maxY && attempts < 96; y += h + 4) {
-        for (let x = margin; x <= maxX && attempts < 96; x += w + 4) {
-          attempts++;
+
+    // Tight local radial search strictly within maxDist (NEVER scans across the viewport or ocean).
+    if (!best || best.overlap > 0) {
+      const stepX = isIndicator ? 6 : 12;
+      const stepY = isIndicator ? 6 : 12;
+      const minX = clamp(Math.floor(pos.screenX - maxDist - w / 2), margin, maxX);
+      const endX = clamp(Math.ceil(pos.screenX + maxDist - w / 2), margin, maxX);
+      const minY = clamp(Math.floor(pos.screenY - maxDist - h / 2), margin, maxY);
+      const endY = clamp(Math.ceil(pos.screenY + maxDist - h / 2), margin, maxY);
+      let localFree = null;
+      for (let y = minY; y <= endY; y += stepY) {
+        for (let x = minX; x <= endX; x += stepX) {
           const rect = { x, y, w, h };
-          if (hudBounds.some(b => rectOverlapArea(rect, b, 2)) || avoidRects.some(b => rectOverlapArea(rect, b, 2))) continue;
-          const distance = (x - baseX) ** 2 + (y - baseY) ** 2;
-          if (!nearest || distance < nearest.score) nearest = { ...rect, overlap: 0, hitsHighPrio: false, score: distance };
+          const dist = anchorDistanceOf(rect, pos);
+          if (dist > maxDist) continue;
+          if (hudBounds.some(b => rectOverlapArea(rect, b, 2) > 0)) continue;
+          if (avoidRects.some(b => rectOverlapArea(rect, b, 2) > 0)) continue;
+          if (!localFree || dist < localFree.dist) {
+            localFree = { x, y, w, h, overlap: 0, hitsHighPrio: false, dist, score: dist };
+          }
         }
       }
-      if (nearest) return nearest;
+      if (localFree) return localFree;
     }
+
     return best;
   };
 
   for (const item of items) {
-    const { pos, worker, prio, fullRequired } = item;
-    let mode = fullRequired ? 'full' : 'compact';
-    const name = worker.displayName ?? worker.character?.name;
-    const customName = name === worker.character?.name ? undefined : worker.displayName;
-    let box = estimateLabelBox(mode, name, worker.status?.label, tileW, customName);
-    let chosen = tryPlace(pos, box.w, box.h, placedRects);
+    const { pos, worker, kind, prio, fullRequired, isWarning, localNeighbors } = item;
+    const dupIdx = duplicateIndexByKey.get(pos.key) ?? null;
+    const names = resolveNames(worker, dupIdx);
+    const crowded = denseViewport || localNeighbors >= 1;
 
-    // Dense areas use compact or semantic mini fallbacks before omitting ordinary labels.
-    if (!chosen) continue;
-    if (chosen.overlap > 0 && mode === 'full') {
-      mode = 'compact';
-      box = estimateLabelBox(mode, name, worker.status?.label, tileW);
-      chosen = tryPlace(pos, box.w, box.h, placedRects);
+    // Choose desired mode sequence based on priority + actual screen-space congestion:
+    // - Selected / Hovered: full name + status (degrades only if physically impossible)
+    // - Blocked / Error: clear amber/red warning (degrades to warning-compact "! Blocked" / "! Error", never "! A...er")
+    // - Crowded Idle / Working: compact status indicator directly beside actor (neutral for Idle, purple for Working)
+    // - Sparse Idle / Working: readable short name pill (degrades to indicator on local collision)
+    let modeOrder;
+    if (fullRequired) {
+      modeOrder = isWarning ? ['full', 'warning', 'warning-compact'] : ['full', 'compact', 'indicator'];
+    } else if (isWarning) {
+      modeOrder = crowded ? ['warning', 'warning-compact'] : ['warning', 'warning-compact'];
+    } else if (crowded) {
+      modeOrder = ['indicator'];
+    } else {
+      modeOrder = ['compact', 'indicator'];
     }
-    if (mode !== 'mini' && chosen.overlap > 0) {
-      const miniBox = estimateLabelBox('mini', name, worker.status?.label, tileW);
-      const miniChosen = tryPlace(pos, miniBox.w, miniBox.h, placedRects);
-      if (miniChosen && miniChosen.overlap < chosen.overlap) {
-        mode = 'mini';
-        box = miniBox;
-        chosen = miniChosen;
+
+    let chosenMode = modeOrder[0];
+    let chosenBox = null;
+    let chosen = null;
+
+    for (const candidateMode of modeOrder) {
+      const box = estimateLabelBox(candidateMode, names, kind, worker.status?.label, tileW);
+      const placed = tryPlace(item, candidateMode, box.w, box.h, placedRects);
+      if (!placed) continue;
+      if (!chosen || (chosen.overlap > 0 && placed.overlap < chosen.overlap)) {
+        chosenMode = candidateMode;
+        chosenBox = box;
+        chosen = placed;
+      }
+      if (placed.overlap === 0) {
+        chosenMode = candidateMode;
+        chosenBox = box;
+        chosen = placed;
+        break;
       }
     }
 
-    // Critical warnings remain visible even when a physically overfull viewport
-    // cannot accommodate every label. Ordinary labels yield to higher priorities.
-    if (prio < 5 && chosen.overlap > 0) {
+    // Critical warnings & active/hovered labels must always stay visible near their actor even if
+    // a physically packed cluster causes minor overlap; ordinary labels yield cleanly instead of colliding.
+    if (!chosen) continue;
+    if (!isWarning && !fullRequired && chosen.overlap > 0) {
       continue;
     }
 
     const previous = previousLabels?.get(pos.key);
     const retained = previous && previous.left === chosen.x && previous.top === chosen.y &&
-      previous.width === chosen.w && previous.height === chosen.h;
+      previous.width === chosen.w && previous.height === chosen.h && previous.mode === chosenMode;
+
     placedRects.push({ x: chosen.x, y: chosen.y, w: chosen.w, h: chosen.h, prio });
     results.set(pos.key, {
       key: pos.key,
-      mode,
+      mode: chosenMode,
       left: chosen.x,
       top: chosen.y,
       width: chosen.w,
       height: chosen.h,
-      shortText: prio === 5 && mode !== 'full'
-        ? (mode === 'mini' ? ((worker.status?.kind ?? worker.status?.label ?? '').toLowerCase() === 'error' ? '!E' : '!B') : '! ' + box.text)
-        : box.text,
+      shortText: chosenBox.text,
+      displayName: names.fullName,
+      duplicateIndex: dupIdx,
+      statusKind: kind,
+      crowded,
+      anchorDistance: Math.round(chosen.dist * 10) / 10,
       overlapped: chosen.overlap > 0,
       priority: prio,
       anchorX: retained ? previous.anchorX : pos.screenX,
