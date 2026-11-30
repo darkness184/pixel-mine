@@ -1,14 +1,15 @@
 // Adapted from the Spaces mod shipped with Herdr Desktop 0.1.16 (Apache-2.0).
-// Pixel Mine changes the row presentation and adds keyboard navigation. See LICENSE.
-// Workspace spaces: stable colored avatars, worktrees under their checkout,
+// Pixel Mine changes the row presentation, adds keyboard navigation, and supports custom per-Space material icons. See LICENSE.
+// Workspace spaces: stable colored avatars (or custom material icons), worktrees under their checkout,
 // grouped by machine when more than one is known. After a space's name, the repo
 // its first terminal is in now, only where unusual: branch, ahead/behind. Agent state lives in the agents list, not here. Click to
 // switch, right-click for its menu, drag to reorder.
 
-import { View, div, svg } from "gpui-kit";
+import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, nextCommand } from "herdr";
+import { spaces, machines, panes, run, openOverlay, closeOverlay, props, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, nextCommand } from "herdr";
 import { describeSpaces, navigationTarget, spacesPanelHeight } from "./presentation.js";
+import { groupedSpaceMaterials, resolveSpaceMaterial, setSpaceMaterial, resetSpaceMaterial } from "./space-icons.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -64,6 +65,19 @@ export function tone(t, status) {
 
 export default class Spaces extends View {
   init(_props, cx) {
+    this.isMaterialPicker = props()?.part === "material-picker";
+    if (this.isMaterialPicker) {
+      this.pickerFocus = cx.focus_handle();
+      this.pickerResetFocus = cx.focus_handle();
+      this.pickerCancelFocus = cx.focus_handle();
+      this.pickerItemFocus = new Map();
+      for (const group of groupedSpaceMaterials()) {
+        for (const item of group.materials) {
+          this.pickerItemFocus.set(item.id, cx.focus_handle());
+        }
+      }
+      return;
+    }
     this.git = {}; // where() -> { name, branch, ahead, behind, repo, linked }, null: not a repo
     this.checked = {}; // where() -> when it was last looked at
     this.unsure = new Set(); // where()s git couldn't answer for (a machine away)
@@ -512,6 +526,240 @@ export default class Spaces extends View {
       .when(g?.behind > 0, (el) => el.child(div().flex_none().text_color(t.ansi1).child(`\u2193${g.behind}`)));
   }
 
+  iconStore() {
+    return {
+      readShared: shared,
+      writeShared: setShared,
+      readLocal: key => (typeof localStorage !== "undefined" ? localStorage.getItem(key) : null),
+      writeLocal: (key, value) => {
+        if (typeof localStorage !== "undefined") localStorage.setItem(key, value);
+      },
+    };
+  }
+
+  openMaterialPicker(w, entry, fill) {
+    openOverlay({
+      mod: "pixel-mine-spaces",
+      kind: "popup",
+      width: 348,
+      height: 432,
+      props: {
+        part: "material-picker",
+        spaceId: w.id,
+        machine: w.machine ?? null,
+        spaceName: entry?.fullName || entry?.label || w.name || "Space",
+        initial: ([...(entry?.label || w.name || "?")][0]?.toUpperCase() ?? "?"),
+        fill,
+      },
+    });
+  }
+
+  spaceIconBadge(w, entry, fill, t) {
+    const material = resolveSpaceMaterial(w, this.iconStore());
+    const initial = [...entry.label][0]?.toUpperCase() ?? "?";
+    const tip = material
+      ? `${material.name} · Click to change Space icon`
+      : "Click to choose Space material icon";
+    return h_flex()
+      .id(`space-icon-${w.id}`)
+      .size(22)
+      .flex_none()
+      .rounded(5)
+      .items_center()
+      .justify_center()
+      .cursor_pointer()
+      .role("button")
+      .tooltip(tip)
+      .accessibility_label(tip)
+      .hover((s) => s.bg(t.hover))
+      .on_mouse_down("left", (_e, cx) => {
+        cx.stop_propagation();
+        this.pressed = null;
+        this.over = null;
+      })
+      .on_mouse_up("left", (_e, cx) => {
+        cx.stop_propagation();
+        this.pressed = null;
+        this.over = null;
+      })
+      .on_mouse_down("right", (_e, cx) => {
+        cx.stop_propagation();
+        this.menu(w);
+      })
+      .on_click((_e, cx) => {
+        cx.stop_propagation();
+        this.openMaterialPicker(w, entry, fill);
+      })
+      .when(Boolean(material), (el) => el.child(image(material.rowAsset).size(20).flex_none()))
+      .when(!material, (el) => el.child(
+        h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center()
+          .text_size(10.5).font_bold().text_color("#ffffff").child(initial),
+      ));
+  }
+
+  materialPickerView() {
+    const p = props() ?? {};
+    const t = theme();
+    const sp = spaces();
+    const live = sp.find(s => s.id === p.spaceId && (s.machine ?? null) === (p.machine ?? null))
+      ?? sp.find(s => s.id === p.spaceId)
+      ?? (p.spaceId ? { id: p.spaceId, machine: p.machine ?? null, name: p.spaceName } : (sp.find(s => s.active) ?? sp[0] ?? null));
+    const colors = shared("space.colors") ?? {};
+    const color = colors[live?.id] ?? "ansi6";
+    const fill = p.fill || (color.startsWith("#") ? color : (MARK[color] ?? t[color]));
+    const spaceName = live?.name || p.spaceName || "Space";
+    const initial = p.initial || ([...spaceName][0]?.toUpperCase() ?? "?");
+    const store = this.iconStore();
+    const selected = live ? resolveSpaceMaterial(live, store) : null;
+    const close = () => { if (p.overlay) closeOverlay(p.overlay); };
+    const applyMaterial = (materialId) => {
+      if (live) setSpaceMaterial(live, materialId, store);
+      close();
+    };
+    const applyReset = () => {
+      if (live) resetSpaceMaterial(live, store);
+      close();
+    };
+
+    const groups = groupedSpaceMaterials().map((group) => v_flex()
+      .id(`space-material-group-${group.id}`)
+      .flex_none()
+      .gap(4)
+      .child(div().text_size(10.5).font_semibold().text_color(t.dim).child(group.label))
+      .child(h_flex().gap(6).w_full().children(group.materials.map((item) => {
+        const active = selected?.id === item.id;
+        const focus = this.pickerItemFocus?.get(item.id);
+        let tile = h_flex()
+          .id(`space-material-${item.id}`)
+          .w(48)
+          .h(46)
+          .flex_none()
+          .rounded(7)
+          .items_center()
+          .justify_center()
+          .cursor_pointer()
+          .role("button")
+          .tooltip(item.name)
+          .accessibility_label(active ? `${item.name}, selected` : item.name)
+          .bg(active ? t.selected : t.surface)
+          .border_1()
+          .border_color(active ? t.accent : t.border)
+          .hover((s) => s.bg(active ? t.raised : t.hover).border_color(active ? t.accent : t.dim))
+          .on_click((_e, cx) => {
+            cx.stop_propagation();
+            applyMaterial(item.id);
+          })
+          .on_key_down((event, cx) => {
+            if (event.keystroke === "enter" || event.keystroke === "space") {
+              cx.stop_propagation();
+              applyMaterial(item.id);
+            } else if (event.keystroke === "escape") {
+              cx.stop_propagation();
+              close();
+            }
+          })
+          .child(image(item.pickerAsset).size(32).flex_none());
+        if (focus) tile = tile.track_focus(focus).tab_stop(true).focus((s) => s.border_color(t.accent));
+        return tile;
+      }))));
+
+    let resetBtn = h_flex()
+      .id("space-material-reset")
+      .flex_1()
+      .h(32)
+      .px(8)
+      .gap(7)
+      .rounded(6)
+      .items_center()
+      .cursor_pointer()
+      .role("button")
+      .tooltip("Reset to default initial badge")
+      .accessibility_label(selected ? "Default / Initial badge" : "Default / Initial badge, selected")
+      .bg(!selected ? t.selected : t.surface)
+      .border_1()
+      .border_color(!selected ? t.accent : t.border)
+      .hover((s) => s.bg(!selected ? t.raised : t.hover))
+      .on_click((_e, cx) => {
+        cx.stop_propagation();
+        applyReset();
+      })
+      .on_key_down((event, cx) => {
+        if (event.keystroke === "enter" || event.keystroke === "space") {
+          cx.stop_propagation();
+          applyReset();
+        } else if (event.keystroke === "escape") {
+          cx.stop_propagation();
+          close();
+        }
+      })
+      .child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center()
+        .text_size(10.5).font_bold().text_color("#ffffff").child(initial))
+      .child(div().flex_1().min_w(0).truncate().text_size(11.5).font_semibold().text_color(t.foreground).child("Default / Initial"))
+      .when(!selected, (el) => el.child(div().flex_none().text_size(10).text_color(t.dim).child("Active")));
+    if (this.pickerResetFocus) resetBtn = resetBtn.track_focus(this.pickerResetFocus).tab_stop(true).focus((s) => s.border_color(t.accent));
+
+    let cancelBtn = h_flex()
+      .id("space-material-cancel")
+      .flex_none()
+      .h(32)
+      .px(10)
+      .rounded(6)
+      .items_center()
+      .justify_center()
+      .cursor_pointer()
+      .role("button")
+      .tooltip("Cancel")
+      .accessibility_label("Cancel")
+      .bg(t.surface)
+      .border_1()
+      .border_color(t.border)
+      .text_size(11.5)
+      .text_color(t.muted)
+      .hover((s) => s.bg(t.hover).text_color(t.foreground))
+      .on_click((_e, cx) => {
+        cx.stop_propagation();
+        close();
+      })
+      .on_key_down((event, cx) => {
+        if (event.keystroke === "enter" || event.keystroke === "space" || event.keystroke === "escape") {
+          cx.stop_propagation();
+          close();
+        }
+      })
+      .child("Cancel");
+    if (this.pickerCancelFocus) cancelBtn = cancelBtn.track_focus(this.pickerCancelFocus).tab_stop(true).focus((s) => s.border_color(t.accent));
+
+    return v_flex()
+      .id("space-material-picker")
+      .w(348)
+      .h(432)
+      .p(12)
+      .gap(10)
+      .rounded(8)
+      .border_1()
+      .border_color(t.border)
+      .bg(t.chrome)
+      .text_color(t.foreground)
+      .on_key_down((event, cx) => {
+        if (event.keystroke === "escape") {
+          cx.stop_propagation();
+          close();
+        }
+      })
+      .child(h_flex().flex_none().items_center().justify_between().gap(8)
+        .child(v_flex().flex_1().min_w(0).gap(1)
+          .child(div().text_size(13).font_semibold().text_color(t.foreground).child("Choose Space Icon"))
+          .child(div().min_w(0).truncate().text_size(11).text_color(t.muted)
+            .child(`${spaceName} · ${selected ? selected.name : "Initial badge"}`)))
+        .child(h_flex().id("space-material-close").size(24).flex_none().rounded(5).items_center().justify_center()
+          .cursor_pointer().role("button").tooltip("Close").accessibility_label("Close")
+          .text_size(12).text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.foreground))
+          .on_click((_e, cx) => { cx.stop_propagation(); close(); })
+          .child("✕")))
+      .child(v_flex().id("space-material-groups").w_full().flex_1().min_h(0).h(306).gap(10).overflow_y_scrollbar().children(groups))
+      .child(h_flex().flex_none().gap(8).items_center().child(resetBtn).child(cancelBtn));
+  }
+
   row({ w, i, g, tree }, t, entry) {
     const on = w.active;
     const tooltip = this.spaceTooltip(w, entry);
@@ -570,7 +818,7 @@ export default class Spaces extends View {
           .min_w(0)
           .items_center()
           .when(Boolean(tree), el => el.pl(10).child(svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.dim)))
-          .when(!tree, el => el.child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child([...entry.label][0]?.toUpperCase() ?? "?")))
+          .when(!tree, el => el.child(this.spaceIconBadge(w, entry, fill, t)))
           .child(div().flex_1().min_w(0).overflow_hidden().whitespace_nowrap().text_ellipsis_middle()
             .text_color(t.foreground).when(on, el => el.font_semibold()).child(entry.label))
           .when(Boolean(entry.suffix), el => el.child(div().max_w(64).flex_none().truncate()
@@ -589,6 +837,7 @@ export default class Spaces extends View {
 
   compact({ w, i }, t, entry) {
     const tooltip = this.spaceTooltip(w, entry);
+    const material = resolveSpaceMaterial(w, this.iconStore());
     const row = h_flex()
       .id(`space-${w.id}`)
       .relative()
@@ -602,7 +851,8 @@ export default class Spaces extends View {
       .when(w.active, (el) => el.bg(t.selected))
       .when(!w.active, (el) => el.hover((s) => s.bg(t.hover)))
       .on_click(() => run("space.select", { id: w.id }))
-      .child(div().text_color(w.active ? t.foreground : t.muted).child(String(i + 1)))
+      .when(Boolean(material), (el) => el.child(image(material.rowAsset).size(18).flex_none()))
+      .when(!material, (el) => el.child(div().text_color(w.active ? t.foreground : t.muted).child(String(i + 1))))
       .child(div().absolute().right(5).text_color(tone(t, w.status)).child(glyph(w.status)));
     return railCell(this.keyboardTarget(row, w.id, t));
   }
@@ -626,6 +876,7 @@ export default class Spaces extends View {
   }
 
   render() {
+    if (this.isMaterialPicker) return this.materialPickerView();
     const t = theme();
     const collapsed = narrow();
     const palette = ["ansi6", "ansi3", "ansi4", "ansi5", "ansi2", "ansi1"];

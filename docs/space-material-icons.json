@@ -1,0 +1,382 @@
+{
+  "pack": "Pixel Mine Space Material Icons",
+  "version": "1.0",
+  "generatedDate": "2026-11-30",
+  "sourceSheet": {
+    "sha256": "A246A5120BA2129937D35B093CC25DC069E9EC122B02A5AB0080BDB9474E031B",
+    "generation": "ChatGPT image generation, 2026-11-30; new original fantasy material sheet; no third-party image assets supplied for this sheet.",
+    "processing": "Alpha threshold 128; isolate 24 primary connected components and assign detached accents to nearest primary center; crop, center, preserve aspect ratio, nearest-neighbor resampling. No redrawing.",
+    "bundledInRuntimeZip": false
+  },
+  "license": "Pixel Mine Artwork License (LICENSES/ARTWORK-LICENSE.txt)",
+  "ownerRedistributionApprovalRequested": true,
+  "legalClearanceNote": "AI generation alone does not prove legal clearance or exclusive copyright. Explicit owner approval is requested for redistribution of these 24 new material icons under the existing Pixel Mine Artwork License before public release.",
+  "bundledSizes": [
+    24,
+    48
+  ],
+  "materialCount": 24,
+  "runtimeFileCount": 48,
+  "materials": [
+    {
+      "id": "copper",
+      "name": "Copper Ore",
+      "category": "ores",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/copper.png",
+          "sha256": "CD31F246C7E3E53989386F7EEEF4A42A1B35E0286DB4CD60B729A74DEC84293C"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/copper.png",
+          "sha256": "FD2D87593BE2A72690286BC641D36A453BBAD3583B13494C6759F9F20841A94E"
+        }
+      }
+    },
+    {
+      "id": "iron",
+      "name": "Iron Ore",
+      "category": "ores",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/iron.png",
+          "sha256": "B929F42CF5D64C67B5907677CE82B9EA4F553E55B765F2A9DBF981184372438D"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/iron.png",
+          "sha256": "97D8B47E7F7EF3ACD7A7524DF59E00B0A29C6A235AEFBEC9CA203180F1B0C3E2"
+        }
+      }
+    },
+    {
+      "id": "silver",
+      "name": "Silver Ore",
+      "category": "ores",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/silver.png",
+          "sha256": "9D0AE3C1A0006F77D85A137796D8DB91A8A2830E1CAE08C6F479AB1FE64EDEEA"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/silver.png",
+          "sha256": "78FA6228637B1B8323AB74BE18905C9AA7FF0DDD0BD8DF0676F68644016A6570"
+        }
+      }
+    },
+    {
+      "id": "gold",
+      "name": "Gold Ore",
+      "category": "ores",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/gold.png",
+          "sha256": "AFC1187ECA383423AA942F03464ACAFC67B903F1698C8B7321B9E840AF0B7E46"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/gold.png",
+          "sha256": "D01173079BFF9840437E161BFE3705BD56BC67B5A17477F8EF34857B44915CD4"
+        }
+      }
+    },
+    {
+      "id": "mithril",
+      "name": "Mithril Ore",
+      "category": "ores",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/mithril.png",
+          "sha256": "FF353A378357AEB0583015F06EB95BBD2DC3CB5B31804246BFA84B0258F7370F"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/mithril.png",
+          "sha256": "43327233E38F1BE50800597CEE225D79A550C97EA883DE9627BF34689FB8693B"
+        }
+      }
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "category": "ores",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/obsidian.png",
+          "sha256": "5644750FD62A0DD2D556EE4F6783F99608B9C70860818F62C4C12C254D20D208"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/obsidian.png",
+          "sha256": "CD1CE6D6EB8BF63E0F138A331D01DF514F5438600B087CB2F5345EAA4F62705D"
+        }
+      }
+    },
+    {
+      "id": "frost",
+      "name": "Frost Crystal",
+      "category": "crystals",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/frost.png",
+          "sha256": "70964E287734C199FDD9EF5D328128AD91730C09ADAD50CA7B2E9CB5BF41EAD3"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/frost.png",
+          "sha256": "9F56506EC515D52619A1B45C08911AB1E4F0CEB87CEFB26C2367E09B1E7A337A"
+        }
+      }
+    },
+    {
+      "id": "amethyst",
+      "name": "Amethyst Geode",
+      "category": "crystals",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/amethyst.png",
+          "sha256": "FA2F137D51E32B6EEF2FA950758C9BCC1B26CCF84AA12EEA33E07E7F3E4AF87E"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/amethyst.png",
+          "sha256": "1058DE5928B9D479A9BF64D279A447A1E778F6D262B6FD001FA4AC7BDC37DFBB"
+        }
+      }
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby Heart",
+      "category": "crystals",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/ruby.png",
+          "sha256": "74F006FEE5BC854ECF436BB1BFFB78DCEC97B8A75FDF126DFF32B2C98C30D0DD"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/ruby.png",
+          "sha256": "D82FE0439EE052593FE7B00FC727248DCE1D16A0ACA09DD9C67A9F5943D05678"
+        }
+      }
+    },
+    {
+      "id": "sapphire",
+      "name": "Sapphire",
+      "category": "crystals",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/sapphire.png",
+          "sha256": "6F40BD60295A1ACE4C549D01DCC41C4D5C5C7A9D53DECA956CD7CB18F64DD4AF"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/sapphire.png",
+          "sha256": "661BDB39182C1DC9AE362A17362CAD9E14F08278D0A9845874A552943CB508FB"
+        }
+      }
+    },
+    {
+      "id": "emerald",
+      "name": "Emerald",
+      "category": "crystals",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/emerald.png",
+          "sha256": "D6B0E3448FADB0E2AFBA23D092D223D9A8EFB10515A1A9107329454E1A480EAC"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/emerald.png",
+          "sha256": "978BCA8DC5FF10911F71EB35B9FA66E4F5FFC695B8755516A528BBC6880314F2"
+        }
+      }
+    },
+    {
+      "id": "topaz",
+      "name": "Topaz",
+      "category": "crystals",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/topaz.png",
+          "sha256": "148B9923F2DC1BA732EAEA4231B812B19862D6C663EDC32FFC2F67997EB4882E"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/topaz.png",
+          "sha256": "D0A0A073FD546548B0A6424CF0FEF42767197EC4180A27F1D6772C0D9DE14554"
+        }
+      }
+    },
+    {
+      "id": "pearl",
+      "name": "Luminous Pearl",
+      "category": "celestial",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/pearl.png",
+          "sha256": "500CF21B820A86050F9A1E4CB49F9FDF4C390DCA07D3F939B0D06485566772AD"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/pearl.png",
+          "sha256": "6A07808A3B355DC919BD4072054978AF85E3B1AD52DB700D986141C180A3BEF0"
+        }
+      }
+    },
+    {
+      "id": "moonstone",
+      "name": "Moonstone",
+      "category": "celestial",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/moonstone.png",
+          "sha256": "FBE8AEB10A621EA3ED97883421A73CD36372F78D138F78998CF6E72918476EC4"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/moonstone.png",
+          "sha256": "A7EABE0824410F625E58CDE3F9DAAA74FA4CBFB195D641E00BB720953E62181A"
+        }
+      }
+    },
+    {
+      "id": "sunstone",
+      "name": "Sunstone",
+      "category": "celestial",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/sunstone.png",
+          "sha256": "C54FDAA3DADA2441C51C1D036A0C4ED66CED90DD9E21743D3C6E7AB901235040"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/sunstone.png",
+          "sha256": "92BF72A1C3748C26E2CEE381A11BCF2108D453F7F490BB0BEFD704085499D22D"
+        }
+      }
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust Core",
+      "category": "celestial",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/stardust.png",
+          "sha256": "F445E14B5671AC4816BD77E63D2DF7F58AC7E2EF90B0DD6F48DF4C0C06D74559"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/stardust.png",
+          "sha256": "8400A3C79BB3B54611017745C25C945E9263EC0DA91651D2696385948B6ACBE0"
+        }
+      }
+    },
+    {
+      "id": "void",
+      "name": "Void Core",
+      "category": "celestial",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/void.png",
+          "sha256": "544AABA20A5C1C4247B7ED75BD8AF397DAEABE2019EB3CEAA15FD5FEA1510E36"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/void.png",
+          "sha256": "048BA68892AD3CA4C59A1068AE9F77E3D57E22E19DC7501ACADF0F9B73A7445E"
+        }
+      }
+    },
+    {
+      "id": "aether",
+      "name": "Aether Crystal",
+      "category": "celestial",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/aether.png",
+          "sha256": "7F81DB288AED234C9F9D9A800D74A28297783246AE9B3B4712F667366944684C"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/aether.png",
+          "sha256": "8B32C5E7B3B15ED2FFC5838341DA53243355D7636D278168AFB4C42B9806FED4"
+        }
+      }
+    },
+    {
+      "id": "spirit-bloom",
+      "name": "Spirit Bloom",
+      "category": "relics",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/spirit-bloom.png",
+          "sha256": "9E7EF2E918CCEF0AB6B52D8AE1C0E3AEF57C79FB7B9008416C13E180E459B567"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/spirit-bloom.png",
+          "sha256": "03B25694EAB57840BD74E017AE385E20CEE88338E6158A299CFDDE32C4636F82"
+        }
+      }
+    },
+    {
+      "id": "bamboo-jade",
+      "name": "Bamboo Jade",
+      "category": "relics",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/bamboo-jade.png",
+          "sha256": "0B63DB17A8D83D823B69024411606D9A441BD09C31939624FA4C371C0A99243E"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/bamboo-jade.png",
+          "sha256": "B74BF18CB4B901E6EFF66D3BD0007F338B495093CDAA5613277D034385C7FD09"
+        }
+      }
+    },
+    {
+      "id": "dragon-scale",
+      "name": "Dragon Scale",
+      "category": "relics",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/dragon-scale.png",
+          "sha256": "2E67C0A27FF03E48582ED0FDF5E1447CE5CFCF0DE596AF1B9C7E3A965C15E4FC"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/dragon-scale.png",
+          "sha256": "8CF19002B6695454749933634E956614167CB743C081D6EF71ADB799915E49BE"
+        }
+      }
+    },
+    {
+      "id": "phoenix-ember",
+      "name": "Phoenix Ember",
+      "category": "relics",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/phoenix-ember.png",
+          "sha256": "A359CF8470B683464C27E00D9F0121EB419615728DFFE247E3811AAECD65E177"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/phoenix-ember.png",
+          "sha256": "4F1B5BC40D1D6424808ED0225492D9B8E723017BA47EB5AE6A37F517AE91AC3E"
+        }
+      }
+    },
+    {
+      "id": "leviathan-shell",
+      "name": "Leviathan Shell",
+      "category": "relics",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/leviathan-shell.png",
+          "sha256": "800EA8361C1462B73972E283F8290E1EEF0DE6E720264CC998E9078CA3EED09B"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/leviathan-shell.png",
+          "sha256": "CBC6E61D70AF1C7C8B4CA63CA750D7E301C3C97CB6542258A66D11580DCF578C"
+        }
+      }
+    },
+    {
+      "id": "terra-relic",
+      "name": "Terra Relic",
+      "category": "relics",
+      "files": {
+        "24": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/24/terra-relic.png",
+          "sha256": "4DFA277A57855A8BF4055CFFBE99576B4E854DB58FF1C606B9A143B59C08558C"
+        },
+        "48": {
+          "path": "mods/pixel-mine-spaces/art/space-materials/48/terra-relic.png",
+          "sha256": "3894606DDEA9EBB89F9E323938EA5DA224552DB9AD7167AF1E75CF1F5C980B64"
+        }
+      }
+    }
+  ]
+}
