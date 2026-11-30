@@ -64,6 +64,7 @@ const modules = {
   `,
   'gpui-base': `
     export const v_flex = () => globalThis.__testMakeElement();
+    export const ScrollHandle = { new: () => ({ scroll_to_item() {} }) };
     export const h_flex = () => globalThis.__testMakeElement();
     export const Popup = { new: () => globalThis.__testMakeElement() };
   `,
@@ -83,6 +84,7 @@ const modules = {
     export const appHome = () => '';
     export const checking = () => globalThis.__testChecking();
     export const exec = async () => ({ code: 1, stdout: '', stderr: '' });
+    export const writeTextFile = async () => null;
     export const readTextFile = async () => null;
     export const shared = key => globalThis.__testShared.get(key);
     export const setShared = (key, value) => {

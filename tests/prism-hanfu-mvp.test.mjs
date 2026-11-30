@@ -37,7 +37,7 @@ const hook = registerHooks({
     }
     if (specifier === 'gpui-base') {
       return {
-        url: 'data:text/javascript,export const v_flex = () => globalThis.__mvpNode("v_flex"); export const h_flex = () => globalThis.__mvpNode("h_flex"); export const InputState = { new: () => ({}) }; export const Input = { new: () => globalThis.__mvpNode("input") };',
+        url: 'data:text/javascript,export const ScrollHandle = { new: () => ({ scroll_to_item() {} }) }; export const v_flex = () => globalThis.__mvpNode("v_flex"); export const h_flex = () => globalThis.__mvpNode("h_flex"); export const InputState = { new: () => ({}) }; export const Input = { new: () => globalThis.__mvpNode("input") };',
         shortCircuit: true,
       };
     }

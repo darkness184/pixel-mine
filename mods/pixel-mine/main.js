@@ -1,7 +1,7 @@
 import { View, div } from 'gpui-kit';
-import { v_flex, h_flex } from 'gpui-base';
+import { v_flex, h_flex, ScrollHandle } from 'gpui-base';
 import { readFile } from 'fs/promises';
-import { agents, spaces, panes, terminals, machines, run, theme, props, openOverlay, closeOverlay, layout, keys, appHome, checking, exec, readTextFile, shared, setShared } from 'herdr';
+import { agents, spaces, panes, terminals, machines, run, theme, props, openOverlay, closeOverlay, layout, keys, appHome, checking, exec, readTextFile, writeTextFile, shared, setShared } from 'herdr';
 import { crewFor, focusTarget } from './crew.js';
 import { cart, focusDial, minerPortrait, sakuraBackdrop, stageFootOffset, worldScene, worldStageScene } from './scene.js';
 import { EnvironmentController } from './environment.js';
@@ -15,7 +15,7 @@ import { WorldActivityController } from './world-activities.js';
 import { computeActivityCueLayout, computeCooperativeCueLayout, computeSocialExpressionLayout } from './world-expressions.js';
 import { ISLAND_OCCLUDERS, isStageDepthEnabled, loadOcclusionAssets } from './world-depth.js';
 import { CARD_PADDING, cardLayout } from './card-theme.js';
-import { PIXEL_MINE_THEMES, detectActivePixelMineTheme, selectPixelMineTheme } from './character-themes.js';
+import { PIXEL_MINE_THEMES, detectActivePixelMineTheme, applyPixelMineTheme } from './character-themes.js';
 import { cardStatus, characterNameEditor, createNameInput, premiumCard, premiumCardGrid, statusColor } from './card-view.js';
 import { resolveCharacterName, submitCharacterName } from './character-names.js';
 import { recoverIslandAssets, windowsWorldDigestCommand } from './world-asset-digests.js';
@@ -116,6 +116,7 @@ export default class Mine extends View {
       this.desktopSettingsFocus = cx.focus_handle();
     }
     if (part === 'theme-picker') {
+      this.themePickerScroll = ScrollHandle.new();
       this.themePickerFocus = new Map(PIXEL_MINE_THEMES.map(entry => [entry.id, cx.focus_handle()]));
       this.themeSettingsFocus = cx.focus_handle();
       this.themeCloseFocus = cx.focus_handle();
@@ -1030,16 +1031,33 @@ export default class Mine extends View {
     const t = theme();
     const activeId = detectActivePixelMineTheme(t);
     const close = () => { if (overlay) closeOverlay(overlay); };
-    const choose = id => {
-      selectPixelMineTheme(id, run);
-      close();
+    const choose = (id, cx) => {
+      if (this.themeApplying) return;
+      this.themeApplying = true;
+      this.themeError = null;
+      cx.spawn(async cx => {
+        try {
+          const file = `${appHome()}/settings.json`;
+          await applyPixelMineTheme(id, {
+            read: () => readTextFile(file),
+            write: (next, raw) => writeTextFile(file, next, raw),
+            run,
+          });
+          close();
+        } catch {
+          this.themeError = 'Could not apply theme. Please try again.';
+        } finally {
+          this.themeApplying = false;
+          cx.notify();
+        }
+      });
     };
     const openHostThemes = () => {
       close();
       run('app.settings', { section: 'look' });
     };
 
-    const rows = PIXEL_MINE_THEMES.map(entry => {
+    const rows = PIXEL_MINE_THEMES.map((entry, index) => {
       const selected = entry.id === activeId;
       const focus = this.themePickerFocus?.get(entry.id);
       const thumb = entry.characterId
@@ -1070,11 +1088,21 @@ export default class Mine extends View {
         .border_1()
         .border_color(selected ? t.accent : t.border)
         .hover(s => s.bg(selected ? t.raised : t.hover).border_color(selected ? t.accent : t.dim))
-        .on_click((_e, cx) => { cx.stop_propagation(); choose(entry.id); })
+        .on_click((_e, cx) => { cx.stop_propagation(); choose(entry.id, cx); })
         .on_key_down((event, cx) => {
           if (event.keystroke === 'enter' || event.keystroke === 'space') {
             cx.stop_propagation();
-            choose(entry.id);
+            choose(entry.id, cx);
+          } else if (['tab', 'shift-tab', 'down', 'up', 'home', 'end'].includes(event.keystroke)) {
+            cx.stop_propagation();
+            const key = event.keystroke;
+            const next = key === 'home' ? 0 : key === 'end' ? 8
+              : index + (key === 'up' || key === 'shift-tab' ? -1 : 1);
+            if (next >= 0 && next < PIXEL_MINE_THEMES.length) {
+              this.themePickerFocus?.get(PIXEL_MINE_THEMES[next].id)?.focus();
+              this.themePickerScroll?.scroll_to_item(next);
+            } else this.themeSettingsFocus?.focus();
+            cx.notify();
           } else if (event.keystroke === 'escape') {
             cx.stop_propagation();
             close();
@@ -1122,6 +1150,12 @@ export default class Mine extends View {
         if (event.keystroke === 'enter' || event.keystroke === 'space') {
           cx.stop_propagation();
           openHostThemes();
+        } else if (event.keystroke === 'tab' || event.keystroke === 'shift-tab') {
+          cx.stop_propagation();
+          const index = event.keystroke === 'shift-tab' ? PIXEL_MINE_THEMES.length - 1 : 0;
+          this.themePickerFocus?.get(PIXEL_MINE_THEMES[index].id)?.focus();
+          this.themePickerScroll?.scroll_to_item(index);
+          cx.notify();
         } else if (event.keystroke === 'escape') {
           cx.stop_propagation();
           close();
@@ -1157,7 +1191,8 @@ export default class Mine extends View {
           .text_size(12).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
           .on_click((_e, cx) => { cx.stop_propagation(); close(); })
           .child('✕')))
-      .child(v_flex().id('theme-picker-list').w_full().flex_1().min_h(0).h(410).gap(4).overflow_y_scrollbar().children(rows))
+      .child(v_flex().id('theme-picker-list').w_full().flex_1().min_h(0).h(410).gap(4).overflow_y_scrollbar().track_scroll(this.themePickerScroll).children(rows))
+      .when(Boolean(this.themeError), el => el.child(div().text_size(10).text_color(t.error).child(this.themeError)))
       .child(h_flex().flex_none().gap(6).items_center().child(moreBtn));
   }
 

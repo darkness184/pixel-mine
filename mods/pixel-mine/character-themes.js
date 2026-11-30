@@ -167,3 +167,26 @@ export function selectPixelMineTheme(id, runCommand) {
   runCommand('app.theme', { name: entry.id });
   return true;
 }
+
+// app.theme selects an appearance-specific slot; it does not change a pinned
+// appearance. Match an explicit picker choice using the native settings API.
+export async function applyPixelMineTheme(id, { read, write, run }) {
+  const entry = getPixelMineTheme(id);
+  if (!entry) return false;
+  const appearance = entry.light ? 'light' : 'dark';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const raw = await read();
+    const person = raw === null ? {} : JSON.parse(raw);
+    if (!person || typeof person !== 'object' || Array.isArray(person)) throw Error('Invalid appearance settings');
+    if (person.appearance !== appearance) {
+      try {
+        await write(JSON.stringify({ ...person, appearance }, null, 2) + '\n', raw);
+      } catch (error) {
+        if (attempt < 2) continue;
+        throw error;
+      }
+    }
+    return selectPixelMineTheme(id, run);
+  }
+  return false;
+}

@@ -43,6 +43,7 @@ const modules = {
   `,
   'gpui-base': `
     export function v_flex() { return globalThis.__polishMakeEl(); }
+    export const ScrollHandle = { new: () => ({ scroll_to_item() {} }) };
     export function h_flex() { return globalThis.__polishMakeEl(); }
     export const Popup = { new: () => globalThis.__polishMakeEl() };
   `,
@@ -62,6 +63,7 @@ const modules = {
     export const appHome = () => '';
     export const checking = () => true;
     export const exec = async () => ({ code: 1, stdout: '' });
+    export const writeTextFile = async () => null;
     export const readTextFile = async () => '';
     export const shared = () => undefined;
     export const setShared = () => {};
@@ -298,4 +300,28 @@ test('mixed provider cards align the selected model and quota windows', async ()
     assert.equal(headings.length, provider === 'none' ? 0 : 1);
     assert.deepEqual(labels, { agy: ['Gemini 4 Neon', '5h', 'Week'], codex: ['5h', 'Week'], none: [] }[provider]);
   }
+});
+
+
+test('theme picker keyboard navigation reveals Prismatic Harmony and returns through host themes', async () => {
+  const { default: Mine } = await import('../mods/pixel-mine/main.js');
+  const mine = new Mine();
+  const ids = ['pixel-mine', 'pixel-mine-thunder', 'pixel-mine-golden', 'pixel-mine-amber', 'pixel-mine-lavender', 'pixel-mine-sakura', 'pixel-mine-nao-star', 'pixel-mine-luna-moon', 'pixel-mine-prism-hanfu'];
+  const focused = [], revealed = [];
+  mine.themePickerFocus = new Map(ids.map(id => [id, { focus: () => focused.push(id) }]));
+  mine.themeSettingsFocus = { focus: () => focused.push('host') };
+  mine.themePickerScroll = { scroll_to_item: index => revealed.push(index) };
+  const view = mine.themePickerView();
+  const list = findById(view, 'theme-picker-list');
+  assert.ok(list._calls.some(c => c[0] === 'track_scroll' && c[1] === mine.themePickerScroll));
+  const cx = { stop_propagation() {}, notify() {} };
+  const send = (id, keystroke) => findById(view, id)._calls.find(c => c[0] === 'on_key_down')[1]({ keystroke }, cx);
+  send('theme-choice-pixel-mine', 'end');
+  assert.equal(focused.at(-1), 'pixel-mine-prism-hanfu');
+  assert.equal(revealed.at(-1), 8);
+  send('theme-choice-pixel-mine-prism-hanfu', 'tab');
+  assert.equal(focused.at(-1), 'host');
+  send('theme-picker-host-settings', 'shift-tab');
+  assert.equal(focused.at(-1), 'pixel-mine-prism-hanfu');
+  assert.equal(revealed.at(-1), 8);
 });

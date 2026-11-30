@@ -10,6 +10,7 @@ import {
   getPixelMineTheme,
   isPixelMineThemeId,
   selectPixelMineTheme,
+  applyPixelMineTheme,
 } from '../mods/pixel-mine/character-themes.js';
 import { isExperimentalStageEnabled } from '../mods/pixel-mine/world-stage.js';
 import {
@@ -184,4 +185,40 @@ test('Character Theme Picker reuses existing character sprites, keeps host setti
   // Theme picker returns before timer creation in init() (3 pre-existing timers, zero new)
   const timerCalls = mainSrc.match(/cx\.timer\.every\(/g) ?? [];
   assert.equal(timerCalls.length, 3, 'must not add any new periodic timers to mods/pixel-mine/main.js');
+});
+
+
+test('explicit theme selection applies matching appearance without losing personal settings', async () => {
+  let raw = JSON.stringify({ appearance: 'dark', sounds: { enabled: true }, font_size: 13 });
+  const calls = [];
+  const host = {
+    read: async () => raw,
+    write: async (next, expected) => { assert.equal(expected, raw); raw = next; },
+    run: (cmd, args) => calls.push([cmd, args]),
+  };
+  await applyPixelMineTheme('pixel-mine-sakura', host);
+  assert.equal(JSON.parse(raw).appearance, 'light');
+  assert.deepEqual(JSON.parse(raw).sounds, { enabled: true });
+  await applyPixelMineTheme('pixel-mine-prism-hanfu', host);
+  assert.equal(JSON.parse(raw).appearance, 'dark');
+  assert.equal(JSON.parse(raw).font_size, 13);
+  assert.deepEqual(calls.map(c => c[1].name), ['pixel-mine-sakura', 'pixel-mine-prism-hanfu']);
+});
+
+test('theme application retries concurrent settings edits and fails safely on invalid settings', async () => {
+  let writes = 0;
+  let raw = '{}';
+  const calls = [];
+  await applyPixelMineTheme('pixel-mine-sakura', {
+    read: async () => raw,
+    write: async next => { if (++writes === 1) { raw = '{"font_size":15}'; throw Error('stale'); } raw = next; },
+    run: (...args) => calls.push(args),
+  });
+  assert.equal(JSON.parse(raw).font_size, 15);
+  assert.equal(JSON.parse(raw).appearance, 'light');
+  assert.equal(writes, 2);
+  await assert.rejects(() => applyPixelMineTheme('pixel-mine-sakura', {
+    read: async () => '{bad', write: async () => assert.fail(), run: () => assert.fail(),
+  }));
+  assert.equal(calls.length, 1);
 });
