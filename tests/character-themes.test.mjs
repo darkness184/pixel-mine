@@ -24,10 +24,10 @@ const THEMES_DIR = path.join(REPO_ROOT, 'themes');
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 
 const EXPECTED_ANCHORS = {
-  'pixel-mine-thunder': { background: '#151020', surface: '#241831', accent: '#B184F5', foreground: '#F2E8FF', light: false },
+  'pixel-mine-thunder': { background: '#0D0C14', surface: '#1C1728', accent: '#A06BFF', foreground: '#F4F2FA', light: false },
   'pixel-mine-golden': { background: '#1C170F', surface: '#302619', accent: '#F4C568', foreground: '#FFF1D4', light: false },
   'pixel-mine-amber': { background: '#201310', surface: '#35201B', accent: '#FF985B', foreground: '#FFE9DB', light: false },
-  'pixel-mine-lavender': { background: '#141323', surface: '#24213A', accent: '#B8A0F8', foreground: '#EDE8FF', light: false },
+  'pixel-mine-lavender': { background: '#141323', surface: '#24213A', accent: '#7FE7F2', foreground: '#EDE8FF', light: false },
   'pixel-mine-sakura': { background: '#FCF2F6', surface: '#F2E1EA', accent: '#AC4878', foreground: '#492B40', light: true },
   'pixel-mine-nao-star': { background: '#10152B', surface: '#202B48', accent: '#FFDA83', foreground: '#EEF1FF', light: false },
   'pixel-mine-luna-moon': { background: '#0E1C2B', surface: '#1D3043', accent: '#A3E4FA', foreground: '#E9F8FF', light: false },
@@ -56,11 +56,11 @@ function loadThemeJson(id) {
   return JSON.parse(fs.readFileSync(full, 'utf-8'));
 }
 
-test('all 9 Pixel Mine themes have unique stable IDs, valid native schema, and complete 16-color ANSI palettes', () => {
-  assert.equal(PIXEL_MINE_THEMES.length, 9);
+test('all 16 Pixel Mine variants have unique stable IDs, valid native schema, and complete 16-color ANSI palettes', () => {
+  assert.equal(PIXEL_MINE_THEMES.length, 16);
   const ids = PIXEL_MINE_THEMES.map(entry => entry.id);
-  assert.equal(new Set(ids).size, 9);
-  assert.equal(ids[0], 'pixel-mine');
+  assert.equal(new Set(ids).size, 16);
+  assert.ok(ids.includes('pixel-mine'));
 
   // Verify no extra layouts were created
   const layoutFiles = fs.readdirSync(path.join(REPO_ROOT, 'layouts')).filter(f => f.endsWith('.json'));
@@ -94,7 +94,7 @@ test('all 9 Pixel Mine themes have unique stable IDs, valid native schema, and c
       for (const tok of extraCharacterTokens) {
         assert.match(json.colors?.[tok] ?? '', HEX_RE, `${entry.id} colors.${tok}`);
       }
-      const anchor = EXPECTED_ANCHORS[entry.id];
+      const anchor = EXPECTED_ANCHORS[entry.id] ?? entry;
       assert.equal(json.background.toUpperCase(), anchor.background);
       assert.equal(json.colors.surface.toUpperCase(), anchor.surface);
       assert.equal(json.colors.accent.toUpperCase(), anchor.accent);
@@ -113,7 +113,7 @@ test('all 9 Pixel Mine themes have unique stable IDs, valid native schema, and c
   }
 });
 
-test('all 9 Pixel Mine themes meet text, muted, accent, and semantic status contrast requirements', () => {
+test('all 16 Pixel Mine variants meet text, muted, accent, and semantic status contrast requirements', () => {
   for (const entry of PIXEL_MINE_THEMES) {
     const json = loadThemeJson(entry.id);
     const c = json.colors;
@@ -140,7 +140,7 @@ test('all 9 Pixel Mine themes meet text, muted, accent, and semantic status cont
   }
 });
 
-test('theme discovery, selection, active detection, and World/Space independence work across all 9 themes', () => {
+test('theme discovery, selection, active detection, and World/Space independence work across all 16 variants', () => {
   for (const entry of PIXEL_MINE_THEMES) {
     const json = loadThemeJson(entry.id);
     assert.equal(detectActivePixelMineTheme(json.colors), entry.id);
@@ -178,7 +178,7 @@ test('Character Theme Picker reuses existing character sprites, keeps host setti
   const mainSrc = fs.readFileSync(path.join(REPO_ROOT, 'mods', 'pixel-mine', 'main.js'), 'utf-8');
   assert.match(mainSrc, /part === 'theme-picker'/);
   assert.match(mainSrc, /themePickerView\(\)/);
-  assert.match(mainSrc, /chibiSprite\(entry\.characterId, 'idle', 0, 26\)/);
+  assert.match(mainSrc, /chibiSprite\(family\.characterId, 'idle', 0, 28\)/);
   assert.match(mainSrc, /All Herdr Themes \(Settings → Look\)/);
   assert.match(mainSrc, /run\('app\.settings', \{ section: 'look' \}\)/);
 
@@ -202,7 +202,7 @@ test('explicit theme selection applies matching appearance without losing person
   await applyPixelMineTheme('pixel-mine-prism-hanfu', host);
   assert.equal(JSON.parse(raw).appearance, 'dark');
   assert.equal(JSON.parse(raw).font_size, 13);
-  assert.deepEqual(calls.map(c => c[1].name), ['pixel-mine-sakura', 'pixel-mine-prism-hanfu']);
+  assert.deepEqual(calls.map(c => c[1].name), ['pixel-mine-sakura', 'pixel-mine', 'pixel-mine-prism-hanfu-light', 'pixel-mine-prism-hanfu']);
 });
 
 test('theme application retries concurrent settings edits and fails safely on invalid settings', async () => {
@@ -220,5 +220,17 @@ test('theme application retries concurrent settings edits and fails safely on in
   await assert.rejects(() => applyPixelMineTheme('pixel-mine-sakura', {
     read: async () => '{bad', write: async () => assert.fail(), run: () => assert.fail(),
   }));
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2);
+});
+
+
+test('terminal foregrounds and semantic ANSI colors stay readable in every native variant', () => {
+  for (const entry of PIXEL_MINE_THEMES) {
+    const json = loadThemeJson(entry.id);
+    assert.ok(contrastRatio(json.foreground, json.background) >= 7, entry.id);
+    for (const index of [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15]) {
+      assert.ok(contrastRatio(json.ansi[index], json.background) >= 4.5, `${entry.id} ANSI ${index}`);
+    }
+    assert.ok(contrastRatio(json.foreground, json.selection) >= 4.5, `${entry.id} selection`);
+  }
 });

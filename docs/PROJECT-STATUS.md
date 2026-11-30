@@ -11,7 +11,7 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 - **Previous Accepted Checkpoints:**
   - `2eef5ec` — Public `v0.1.0-rc.2` release (`Task 20C.2`)
   - `f86cffb` — Universal theme compatibility fixes (`Task 21A`, personal runtime upgrade accepted in `Task 21B`)
-- **Active Task:** `Task 21C` — Custom Space Material Icons (local candidate pending owner visual/interactive acceptance and pre-release artwork redistribution confirmation)
+- **Active Task:** `Task 21D.4` — Eight adaptive character theme families; local rc.3 candidate and personal runtime upgrade, pending owner acceptance (not published).
 - **Repository Separation:** The public `pixel-mine` repository remains independent from the private development repository (`PUBLIC_RELEASE_BUILD = true`).
 
 ---
@@ -58,15 +58,14 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
-## 4. Verification Baseline (Post-Task 20C.1)
+## 4. Current Verification
 
-- **Automated Node Test Suite:** `408 / 408` passing (`0` failed, `0` skipped)
-- **Strict Character Validation (`scripts/validate-character.py --all`):** `8 / 8` passing (`0` errors, `0` warnings)
-- **Herdr Mod Checks (`herdr-app check`):** `3 / 3` passing on checkout and on clean extracted `pixel-mine-v0.1.0-rc.2.zip` (`mods/pixel-mine`, `mods/pixel-mine-spaces`, `mods/pixel-mine-effects`)
-- **Production JS Syntax (`node --check`):** `40 / 40` passing
-- **Artwork Integrity:** All `44 / 44` runtime PNG SHA-256 digests unchanged from `87c255e`
-- **Strict Public Packaging (`scripts/package-release.py --profile public`):** `pixel-mine-v0.1.0-rc.2.zip` (`98` runtime files, `9,037,685` bytes, SHA-256 `AEAB2A8AFF4CFD6FC9B887BC23C0B5A5977B3A64088CBDBBB54F5C6852E5B881`, deterministic double-build and clean extraction verified)
-- **Native Runtime Checks:** Isolated Herdr Desktop `0.1.18` media captures completed with `0` reported host errors (`errors: []`)
+- Task 21D.3 checkpoint: `471f5cb`; 431 automated tests, 8 strict characters, 3 installed mod checks and 92 PNG digests verified.
+- Task 21D.4 adds sixteen native appearance variants across eight visible families. Existing IDs remain valid; `pixel-mine` is Sakura Dark and `pixel-mine-sakura` is Sakura Light, both palette files unchanged.
+- Family selection configures both native per-layout slots without changing appearance. Light/Dark/System controls use guarded native settings APIs; System remains host-managed. Native Settings IDs determine Active, including built-in/third-party theme changes.
+- Thunder uses `#0D0C14` / `#1C1728` / `#A06BFF` with silver-white highlights; Lavender uses cyan accents. Remaining approved Dark palettes and all artwork are preserved.
+- Current validation: **440/440** automated tests; **8/8** strict characters; **42** production JS syntax checks; **3/3** source Herdr mod checks; **92/92** PNG digests unchanged. Strict public packaging double-build/extraction verification passes with **164 files**.
+- Final verification, native captures, personal backup/install manifest and local commit are recorded under `scratch/task21d4/`; deterministic strict public candidate is `dist/pixel-mine-adaptive-themes-local.zip` (local only).
 
 ---
 
@@ -77,12 +76,12 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
-## 6. Next Tasks & Publication Restrictions
+## 6. Roadmap and Publication Restrictions
 
-**Pre-Publication Gates (Pending Explicit Owner Confirmation):**
-1. **Manual Owner Interaction Acceptance:** Confirm real pointer hover, click-selection, wheel zoom, and pan drag in the isolated interactive test profile (do not assume passed from automated tests).
-2. **Final Artwork Rights Sign-Off:** Confirm owner satisfaction with the recorded targeted provenance review for **Thunder Kimono** and the five other restored ChatGPT-generated characters in [ASSET_LICENSES.md](../ASSET_LICENSES.md) and [docs/artwork-recovery.json](artwork-recovery.json).
-3. **Explicit Publication Authorization (`Task 20C.2`):** Only after explicit owner approval, merge `fix/original-artwork-recovery` into `main`, tag `v0.1.0-rc.2`, push to `darkness184/pixel-mine`, publish the GitHub pre-release with verified ZIP/manifest/checksum/notes, upload `docs/media/github-social-preview.png` to GitHub Social Preview, and verify Herdr Gallery refresh.
-
-**Restrictions:**
-- Do **not** push to GitHub, modify `main` branches, create/move/replace release tags, publish `v0.1.0-rc.2`, regenerate approved artwork, or modify the user's regular Herdr installation without explicit owner instruction.
+- **Phase 21:** Complete adaptive themes, owner acceptance and explicitly authorized rc.3 release.
+- **Phase 22:** Global Agent Monitor across Spaces.
+- **Phase 23:** Interactive Characters and Environment.
+- **Phase 24:** Performance Benchmark, Rendering Optimization and Scalability Validation.
+- Phase 22–24 are roadmap items only; Task 21D.4 implements none of them.
+- Do not push, publish, modify main branches or release tags without explicit authorization. rc.2 remains published; rc.3 remains a local candidate.
+- Task 21D.4 authorizes a checksum-backed minimal personal runtime upgrade preserving provider overrides and terminals, with no regular Herdr restart. It does not authorize artwork regeneration or broader personal configuration changes.
