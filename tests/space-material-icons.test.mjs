@@ -7,11 +7,17 @@ import test from 'node:test';
 import {
   SPACE_MATERIALS,
   SPACE_MATERIAL_CATEGORIES,
+  SPACE_MATERIAL_DEFAULT,
   SPACE_MATERIAL_ICONS_KEY,
+  assignRandomSpaceMaterial,
+  ensureSpaceMaterials,
   getSpaceMaterial,
   groupedSpaceMaterials,
+  isExplicitDefaultMaterial,
   isValidSpaceMaterialId,
+  pickRandomSpaceMaterial,
   readSpaceMaterialMap,
+  readSpaceMaterialState,
   resetSpaceMaterial,
   resolveSpaceMaterial,
   setSpaceMaterial,
@@ -238,4 +244,148 @@ test('Space icon tooltip is suppressed immediately when opening the Material Pic
   assert.match(spacesSrc, /\.when\(Boolean\(tip\),\s*\(el\)\s*=>\s*el\.tooltip\(tip\)\)/);
   assert.match(spacesSrc, /\.when\(shouldShowSpaceIconTooltip\(w\.id,\s*this\.suppressedTooltipSpaceId\),\s*\(el\)\s*=>\s*el\.tooltip\(tooltip\)\)/);
   assert.match(spacesSrc, /on_hover\(\(hovered,\s*cx\)\s*=>\s*\{[\s\S]*?if\s*\(!hovered\s*&&\s*this\.suppressedTooltipSpaceId\s*===\s*w\.id\)/);
+});
+
+test('automatic Space material migration prefers unused materials, supports local/remote Spaces, and handles >24 Spaces', () => {
+  const { store } = makeMemoryStorage();
+  const spaces24 = Array.from({ length: 24 }, (_, idx) => ({
+    id: `sp-${idx + 1}`,
+    machine: idx >= 20 ? 'build-srv' : null,
+    name: `Space ${idx + 1}`,
+  }));
+
+  const firstRun = ensureSpaceMaterials(spaces24, store, { random: () => 0 });
+  assert.equal(firstRun.changed, true);
+  assert.equal(firstRun.assigned.length, 24);
+
+  // All 24 Spaces must receive 24 distinct materials when <= 24 Spaces exist
+  const assignedIds = spaces24.map((s) => resolveSpaceMaterial(s, store)?.id);
+  assert.equal(new Set(assignedIds).size, 24, 'unused materials must be preferred until all 24 are used');
+
+  // Adding a 25th and 26th Space (all 24 already in use) allows duplicates cleanly
+  const extraSpaces = [
+    ...spaces24,
+    { id: 'sp-25', name: 'Space 25' },
+    { id: 'sp-26', machine: 'gpu-node', name: 'Space 26' },
+  ];
+  const overflowRun = ensureSpaceMaterials(extraSpaces, store, { random: () => 0.5 });
+  assert.equal(overflowRun.changed, true);
+  assert.equal(overflowRun.assigned.length, 2);
+  assert.ok(isValidSpaceMaterialId(resolveSpaceMaterial(extraSpaces[24], store)?.id));
+  assert.ok(isValidSpaceMaterialId(resolveSpaceMaterial(extraSpaces[25], store)?.id));
+  // Original 24 assignments must remain completely unchanged
+  assert.deepEqual(
+    spaces24.map((s) => resolveSpaceMaterial(s, store)?.id),
+    assignedIds,
+  );
+});
+
+test('explicit Default / Initial and manual overrides are never overwritten by migration, restart, or hot reload', () => {
+  let writeCount = 0;
+  const mem = makeMemoryStorage({
+    'sp-manual': 'amethyst',
+  });
+  const trackedStore = {
+    ...mem.store,
+    writeShared: (k, v) => {
+      writeCount += 1;
+      mem.store.writeShared(k, v);
+    },
+  };
+
+  const manual = { id: 'sp-manual', name: 'Manual' };
+  const uninit = { id: 'sp-uninit', name: 'Uninitialized' };
+  const explicitDefault = { id: 'sp-default', name: 'Explicit Default' };
+
+  assert.equal(readSpaceMaterialState(manual, trackedStore).kind, 'assigned');
+  assert.equal(readSpaceMaterialState(uninit, trackedStore).kind, 'uninitialized');
+  assert.equal(readSpaceMaterialState(explicitDefault, trackedStore).kind, 'uninitialized');
+
+  // User explicitly resets sp-default to Default / Initial
+  const resetRes = resetSpaceMaterial(explicitDefault, trackedStore);
+  assert.equal(resetRes.ok, true);
+  assert.equal(isExplicitDefaultMaterial(mem.sharedMap.get(SPACE_MATERIAL_ICONS_KEY)['sp-default']), true);
+  assert.equal(readSpaceMaterialState(explicitDefault, trackedStore).kind, 'default');
+  assert.equal(resolveSpaceMaterial(explicitDefault, trackedStore), null);
+  assert.equal(SPACE_MATERIAL_DEFAULT, 'default');
+
+  const writesBeforeMigration = writeCount;
+  // One-time migration assigns ONLY uninitialized sp-uninit
+  const mig = ensureSpaceMaterials([manual, uninit, explicitDefault], trackedStore, { random: () => 0 });
+  assert.equal(mig.changed, true);
+  assert.equal(mig.assigned.length, 1);
+  assert.equal(mig.assigned[0].key, 'sp-uninit');
+  assert.equal(resolveSpaceMaterial(manual, trackedStore)?.id, 'amethyst', 'manual override preserved');
+  assert.equal(resolveSpaceMaterial(explicitDefault, trackedStore), null, 'explicit Default / Initial never auto-reassigned');
+  assert.equal(readSpaceMaterialState(explicitDefault, trackedStore).kind, 'default');
+  assert.equal(writeCount, writesBeforeMigration + 1);
+
+  const assignedForUninit = resolveSpaceMaterial(uninit, trackedStore)?.id;
+  assert.ok(isValidSpaceMaterialId(assignedForUninit));
+
+  // Simulated hot-reload + restart + rename + reorder + branch change: ZERO writes & ZERO re-randomization!
+  const reloadedSpaces = [
+    { id: 'sp-default', name: 'Renamed Default', branch: 'feat/new' },
+    { id: 'sp-uninit', name: 'Renamed Auto', branch: 'hotfix/1' },
+    { id: 'sp-manual', name: 'Renamed Manual', branch: 'release' },
+  ];
+  const afterReload = ensureSpaceMaterials(reloadedSpaces, trackedStore, { random: () => 0.99 });
+  assert.equal(afterReload.changed, false);
+  assert.equal(afterReload.assigned.length, 0);
+  assert.equal(writeCount, writesBeforeMigration + 1, 'hot reload must not rewrite or re-randomize');
+  assert.equal(resolveSpaceMaterial(reloadedSpaces[0], trackedStore), null);
+  assert.equal(resolveSpaceMaterial(reloadedSpaces[1], trackedStore)?.id, assignedForUninit);
+  assert.equal(resolveSpaceMaterial(reloadedSpaces[2], trackedStore)?.id, 'amethyst');
+});
+
+test('Random picker button avoids current material, prefers unused materials, and persists immediately', () => {
+  const { store } = makeMemoryStorage();
+  const s1 = { id: 'sp-1', name: 'One' };
+  const s2 = { id: 'sp-2', name: 'Two' };
+  setSpaceMaterial(s1, 'copper', store);
+  setSpaceMaterial(s2, 'iron', store);
+
+  // Pick random for s1: must avoid 'copper' AND prefer unused (also avoiding 'iron')
+  const firstPick = assignRandomSpaceMaterial(s1, [s1, s2], store, { random: () => 0 });
+  assert.equal(firstPick.ok, true);
+  assert.notEqual(firstPick.material.id, 'copper');
+  assert.notEqual(firstPick.material.id, 'iron');
+  assert.equal(resolveSpaceMaterial(s1, store)?.id, firstPick.material.id);
+
+  // When all 24 materials are used, Random still avoids the current material
+  const fullSpaces = SPACE_MATERIALS.map((m, idx) => ({ id: `full-${idx}`, name: m.name }));
+  const fullMem = makeMemoryStorage();
+  fullSpaces.forEach((sp, idx) => setSpaceMaterial(sp, SPACE_MATERIALS[idx].id, fullMem.store));
+  const currentId = resolveSpaceMaterial(fullSpaces[0], fullMem.store)?.id;
+  for (const rVal of [0, 0.25, 0.5, 0.99]) {
+    const candidate = pickRandomSpaceMaterial({
+      spaces: fullSpaces,
+      currentMaterialId: currentId,
+      storage: fullMem.store,
+      random: () => rVal,
+    });
+    assert.notEqual(candidate.id, currentId, 'Random must never select the current material even when all 24 are used');
+  }
+  const appliedFull = assignRandomSpaceMaterial(fullSpaces[0], fullSpaces, fullMem.store, { random: () => 0 });
+  assert.equal(appliedFull.ok, true);
+  assert.notEqual(appliedFull.material.id, currentId);
+  assert.equal(resolveSpaceMaterial(fullSpaces[0], fullMem.store)?.id, appliedFull.material.id);
+});
+
+test('Spaces mod initializes auto-materials outside render(), adds Random button, and adds zero timers', () => {
+  const spacesSrc = fs.readFileSync(path.join(REPO_ROOT, 'mods', 'pixel-mine-spaces', 'main.js'), 'utf-8');
+  assert.match(spacesSrc, /id\("space-material-random"\)/);
+  assert.match(spacesSrc, /shuffleIcon\(/);
+  assert.match(spacesSrc, /assignRandomSpaceMaterial\(/);
+  assert.match(spacesSrc, /this\.ensureMaterialsForSpaces\(spaces\(\)\)/);
+
+  // Ensure render() itself never calls ensureMaterialsForSpaces or ensureSpaceMaterials or Math.random
+  const renderIdx = spacesSrc.lastIndexOf('\n  render() {');
+  assert.ok(renderIdx > 0, 'render() method exists');
+  const renderBody = spacesSrc.slice(renderIdx);
+  assert.doesNotMatch(renderBody, /ensureMaterialsForSpaces|ensureSpaceMaterials|Math\.random/);
+
+  // Timer count remains strictly 2 (zero new periodic timers)
+  const timerCalls = spacesSrc.match(/cx\.timer\.every\(/g) ?? [];
+  assert.equal(timerCalls.length, 2);
 });
