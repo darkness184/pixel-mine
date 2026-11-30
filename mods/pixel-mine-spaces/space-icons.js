@@ -54,6 +54,18 @@ export function getSpaceMaterial(id) {
   return isValidSpaceMaterialId(id) ? MATERIAL_BY_ID.get(id) : null;
 }
 
+export function shouldShowSpaceIconTooltip(spaceId, suppressedSpaceId) {
+  if (!spaceId) return false;
+  return suppressedSpaceId !== spaceId;
+}
+
+export function spaceIconTooltip(material, spaceId, suppressedSpaceId) {
+  if (!shouldShowSpaceIconTooltip(spaceId, suppressedSpaceId)) return null;
+  return material
+    ? `${material.name} · Click to change Space icon`
+    : "Click to choose Space material icon";
+}
+
 export function groupedSpaceMaterials() {
   return SPACE_MATERIAL_CATEGORIES.map((category) => ({
     ...category,

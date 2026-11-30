@@ -9,7 +9,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, closeOverlay, props, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, nextCommand } from "herdr";
 import { describeSpaces, navigationTarget, spacesPanelHeight } from "./presentation.js";
-import { groupedSpaceMaterials, resolveSpaceMaterial, setSpaceMaterial, resetSpaceMaterial } from "./space-icons.js";
+import { groupedSpaceMaterials, resolveSpaceMaterial, setSpaceMaterial, resetSpaceMaterial, shouldShowSpaceIconTooltip, spaceIconTooltip } from "./space-icons.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -92,6 +92,7 @@ export default class Spaces extends View {
     this.born = {};
     this.pressed = null;
     this.over = null;
+    this.suppressedTooltipSpaceId = null;
     this.scroll = ScrollHandle.new(); // the list's position: the active space is brought into view through it
     this.rowFocus = new Map();
     this.rowIndexes = new Map();
@@ -557,9 +558,10 @@ export default class Spaces extends View {
   spaceIconBadge(w, entry, fill, t) {
     const material = resolveSpaceMaterial(w, this.iconStore());
     const initial = [...entry.label][0]?.toUpperCase() ?? "?";
-    const tip = material
+    const a11yLabel = material
       ? `${material.name} · Click to change Space icon`
       : "Click to choose Space material icon";
+    const tip = spaceIconTooltip(material, w.id, this.suppressedTooltipSpaceId);
     return h_flex()
       .id(`space-icon-${w.id}`)
       .size(22)
@@ -569,13 +571,23 @@ export default class Spaces extends View {
       .justify_center()
       .cursor_pointer()
       .role("button")
-      .tooltip(tip)
-      .accessibility_label(tip)
+      .when(Boolean(tip), (el) => el.tooltip(tip))
+      .accessibility_label(a11yLabel)
       .hover((s) => s.bg(t.hover))
+      .on_hover((hovered, cx) => {
+        if (!hovered && this.suppressedTooltipSpaceId === w.id) {
+          this.suppressedTooltipSpaceId = null;
+          cx.notify();
+        }
+      })
       .on_mouse_down("left", (_e, cx) => {
         cx.stop_propagation();
         this.pressed = null;
         this.over = null;
+        if (this.suppressedTooltipSpaceId !== w.id) {
+          this.suppressedTooltipSpaceId = w.id;
+          cx.notify();
+        }
       })
       .on_mouse_up("left", (_e, cx) => {
         cx.stop_propagation();
@@ -588,6 +600,8 @@ export default class Spaces extends View {
       })
       .on_click((_e, cx) => {
         cx.stop_propagation();
+        this.suppressedTooltipSpaceId = w.id;
+        cx.notify();
         this.openMaterialPicker(w, entry, fill);
       })
       .when(Boolean(material), (el) => el.child(image(material.rowAsset).size(20).flex_none()))
@@ -777,7 +791,7 @@ export default class Spaces extends View {
       .justify_center()
       .rounded(6)
       .cursor_pointer()
-      .tooltip(tooltip)
+      .when(shouldShowSpaceIconTooltip(w.id, this.suppressedTooltipSpaceId), (el) => el.tooltip(tooltip))
       .accessibility_label(tooltip)
       .when(on, (el) => el.bg(t.selected))
       .hover((s) => s.bg(on ? t.raised : t.hover))

@@ -15,7 +15,9 @@ import {
   resetSpaceMaterial,
   resolveSpaceMaterial,
   setSpaceMaterial,
+  shouldShowSpaceIconTooltip,
   spaceIconStorageKey,
+  spaceIconTooltip,
 } from '../mods/pixel-mine-spaces/space-icons.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
@@ -199,7 +201,7 @@ test('Spaces mod isolates icon clicks, uses no new periodic timers, and keeps pu
   assert.match(spacesSrc, /id\(`space-icon-\$\{w\.id\}`\)/);
   assert.match(spacesSrc, /on_mouse_down\("left",\s*\(_e,\s*cx\)\s*=>\s*\{\s*cx\.stop_propagation\(\)/);
   assert.match(spacesSrc, /on_mouse_up\("left",\s*\(_e,\s*cx\)\s*=>\s*\{\s*cx\.stop_propagation\(\)/);
-  assert.match(spacesSrc, /on_click\(\(_e,\s*cx\)\s*=>\s*\{\s*cx\.stop_propagation\(\);\s*this\.openMaterialPicker/);
+  assert.match(spacesSrc, /on_click\(\(_e,\s*cx\)\s*=>\s*\{[\s\S]*?cx\.stop_propagation\(\);[\s\S]*?this\.openMaterialPicker/);
   assert.match(spacesSrc, /this\.isMaterialPicker\s*=\s*props\(\)\?\.part\s*===\s*"material-picker"/);
   assert.match(spacesSrc, /Default \/ Initial/);
   assert.match(spacesSrc, /Cancel/);
@@ -217,4 +219,23 @@ test('Spaces mod isolates icon clicks, uses no new periodic timers, and keeps pu
   assert.doesNotMatch(pkgSrc, /material-sprite-sheet\.png/);
   assert.doesNotMatch(pkgSrc, /space-materials\/32\//);
   assert.doesNotMatch(pkgSrc, /space-materials\/64\//);
+});
+
+test('Space icon tooltip is suppressed immediately when opening the Material Picker and restored on hover exit', () => {
+  const copper = getSpaceMaterial('copper');
+  assert.equal(shouldShowSpaceIconTooltip('sp-1', null), true);
+  assert.equal(shouldShowSpaceIconTooltip('sp-1', 'sp-2'), true);
+  assert.equal(shouldShowSpaceIconTooltip('sp-1', 'sp-1'), false);
+  assert.equal(shouldShowSpaceIconTooltip('', null), false);
+
+  assert.equal(spaceIconTooltip(null, 'sp-1', null), 'Click to choose Space material icon');
+  assert.equal(spaceIconTooltip(copper, 'sp-1', null), 'Copper Ore · Click to change Space icon');
+  assert.equal(spaceIconTooltip(null, 'sp-1', 'sp-1'), null);
+  assert.equal(spaceIconTooltip(copper, 'sp-1', 'sp-1'), null);
+
+  const spacesSrc = fs.readFileSync(path.join(REPO_ROOT, 'mods', 'pixel-mine-spaces', 'main.js'), 'utf-8');
+  assert.match(spacesSrc, /this\.suppressedTooltipSpaceId\s*=\s*w\.id;/);
+  assert.match(spacesSrc, /\.when\(Boolean\(tip\),\s*\(el\)\s*=>\s*el\.tooltip\(tip\)\)/);
+  assert.match(spacesSrc, /\.when\(shouldShowSpaceIconTooltip\(w\.id,\s*this\.suppressedTooltipSpaceId\),\s*\(el\)\s*=>\s*el\.tooltip\(tooltip\)\)/);
+  assert.match(spacesSrc, /on_hover\(\(hovered,\s*cx\)\s*=>\s*\{[\s\S]*?if\s*\(!hovered\s*&&\s*this\.suppressedTooltipSpaceId\s*===\s*w\.id\)/);
 });
