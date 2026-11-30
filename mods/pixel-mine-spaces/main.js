@@ -9,7 +9,17 @@ import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, closeOverlay, props, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, nextCommand } from "herdr";
 import { describeSpaces, navigationTarget, spacesPanelHeight } from "./presentation.js";
-import { groupedSpaceMaterials, resolveSpaceMaterial, setSpaceMaterial, resetSpaceMaterial, shouldShowSpaceIconTooltip, spaceIconTooltip } from "./space-icons.js";
+import {
+  assignRandomSpaceMaterial,
+  ensureSpaceMaterials,
+  groupedSpaceMaterials,
+  resetSpaceMaterial,
+  resolveSpaceMaterial,
+  setSpaceMaterial,
+  shouldShowSpaceIconTooltip,
+  spaceIconStorageKey,
+  spaceIconTooltip,
+} from "./space-icons.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -63,12 +73,31 @@ export function tone(t, status) {
   return t[status] ?? t.unknown;
 }
 
+function shuffleIcon(color) {
+  const px = (x, y, w = 2, h = 2) => div().absolute().left(x).top(y).w(w).h(h).bg(color);
+  return div().relative().w(12).h(11).flex_none()
+    .child(px(0, 2, 3, 2))
+    .child(px(3, 4, 2, 2))
+    .child(px(5, 6, 2, 2))
+    .child(px(7, 7, 3, 2))
+    .child(px(9, 6, 1, 1))
+    .child(px(10, 7, 2, 2))
+    .child(px(9, 9, 1, 1))
+    .child(px(0, 7, 3, 2))
+    .child(px(3, 6, 2, 1))
+    .child(px(7, 2, 3, 2))
+    .child(px(9, 1, 1, 1))
+    .child(px(10, 2, 2, 2))
+    .child(px(9, 4, 1, 1));
+}
+
 export default class Spaces extends View {
   init(_props, cx) {
     this.isMaterialPicker = props()?.part === "material-picker";
     if (this.isMaterialPicker) {
       this.pickerFocus = cx.focus_handle();
       this.pickerResetFocus = cx.focus_handle();
+      this.pickerRandomFocus = cx.focus_handle();
       this.pickerCancelFocus = cx.focus_handle();
       this.pickerItemFocus = new Map();
       for (const group of groupedSpaceMaterials()) {
@@ -93,6 +122,7 @@ export default class Spaces extends View {
     this.pressed = null;
     this.over = null;
     this.suppressedTooltipSpaceId = null;
+    this.knownIconSpaceKeys = new Set();
     this.scroll = ScrollHandle.new(); // the list's position: the active space is brought into view through it
     this.rowFocus = new Map();
     this.rowIndexes = new Map();
@@ -108,6 +138,7 @@ export default class Spaces extends View {
     } catch { this.reconnecting = {}; }
     try { this.folded = new Set(JSON.parse(localStorage.getItem("machines.folded") ?? "[]")); } catch { this.folded = new Set(); }
     if (checking()) return;
+    this.ensureMaterialsForSpaces(spaces());
     cx.spawn(async cx => {
       for (;;) {
         if (await nextCommand() !== "focus") continue;
@@ -171,10 +202,11 @@ export default class Spaces extends View {
   checkNew(cx) {
     const now = Date.now();
     const sp = spaces();
+    const assignedMaterials = this.ensureMaterialsForSpaces(sp);
     for (const s of sp) if (!this.shown.has(s.id)) this.born[s.id] ??= now;
     const due = this.due(now, sp, panes());
     if (due.size) this.refreshGit(due, cx);
-    if (this.syncRowFocus(sp, cx) || sp.some((s) => !this.shown.has(s.id)) || this.orderingDue(now)) cx.notify();
+    if (assignedMaterials || this.syncRowFocus(sp, cx) || sp.some((s) => !this.shown.has(s.id)) || this.orderingDue(now)) cx.notify();
   }
 
   // Places whose git could have changed: new ones (a new space, a cd), where a
@@ -538,6 +570,25 @@ export default class Spaces extends View {
     };
   }
 
+  ensureMaterialsForSpaces(sp) {
+    if (checking()) return false;
+    let hasNew = false;
+    for (const s of sp) {
+      const key = spaceIconStorageKey(s);
+      if (key && !this.knownIconSpaceKeys.has(key)) {
+        hasNew = true;
+        break;
+      }
+    }
+    if (!hasNew) return false;
+    const res = ensureSpaceMaterials(sp, this.iconStore());
+    for (const s of sp) {
+      const key = spaceIconStorageKey(s);
+      if (key) this.knownIconSpaceKeys.add(key);
+    }
+    return res.changed;
+  }
+
   openMaterialPicker(w, entry, fill) {
     openOverlay({
       mod: "pixel-mine-spaces",
@@ -634,6 +685,10 @@ export default class Spaces extends View {
       if (live) resetSpaceMaterial(live, store);
       close();
     };
+    const applyRandom = () => {
+      if (live) assignRandomSpaceMaterial(live, sp, store);
+      close();
+    };
 
     const groups = groupedSpaceMaterials().map((group) => v_flex()
       .id(`space-material-group-${group.id}`)
@@ -712,11 +767,48 @@ export default class Spaces extends View {
       .when(!selected, (el) => el.child(div().flex_none().text_size(10).text_color(t.dim).child("Active")));
     if (this.pickerResetFocus) resetBtn = resetBtn.track_focus(this.pickerResetFocus).tab_stop(true).focus((s) => s.border_color(t.accent));
 
+    let randomBtn = h_flex()
+      .id("space-material-random")
+      .flex_none()
+      .h(32)
+      .px(9)
+      .gap(5)
+      .rounded(6)
+      .items_center()
+      .justify_center()
+      .cursor_pointer()
+      .role("button")
+      .tooltip("Assign a random material")
+      .accessibility_label("Random material")
+      .bg(t.surface)
+      .border_1()
+      .border_color(t.border)
+      .text_size(11.5)
+      .font_semibold()
+      .text_color(t.foreground)
+      .hover((s) => s.bg(t.hover).border_color(t.dim))
+      .on_click((_e, cx) => {
+        cx.stop_propagation();
+        applyRandom();
+      })
+      .on_key_down((event, cx) => {
+        if (event.keystroke === "enter" || event.keystroke === "space") {
+          cx.stop_propagation();
+          applyRandom();
+        } else if (event.keystroke === "escape") {
+          cx.stop_propagation();
+          close();
+        }
+      })
+      .child(shuffleIcon(t.foreground))
+      .child("Random");
+    if (this.pickerRandomFocus) randomBtn = randomBtn.track_focus(this.pickerRandomFocus).tab_stop(true).focus((s) => s.border_color(t.accent));
+
     let cancelBtn = h_flex()
       .id("space-material-cancel")
       .flex_none()
       .h(32)
-      .px(10)
+      .px(9)
       .rounded(6)
       .items_center()
       .justify_center()
@@ -771,7 +863,7 @@ export default class Spaces extends View {
           .on_click((_e, cx) => { cx.stop_propagation(); close(); })
           .child("✕")))
       .child(v_flex().id("space-material-groups").w_full().flex_1().min_h(0).h(306).gap(10).overflow_y_scrollbar().children(groups))
-      .child(h_flex().flex_none().gap(8).items_center().child(resetBtn).child(cancelBtn));
+      .child(h_flex().flex_none().gap(6).items_center().child(resetBtn).child(randomBtn).child(cancelBtn));
   }
 
   row({ w, i, g, tree }, t, entry) {

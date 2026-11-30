@@ -1,6 +1,7 @@
 // Custom per-Space material icon registry and persistence helpers for Pixel Mine Spaces.
 
 export const SPACE_MATERIAL_ICONS_KEY = "pixel-mine.space-material-icons.v1";
+export const SPACE_MATERIAL_DEFAULT = "default";
 
 export const SPACE_MATERIAL_CATEGORIES = Object.freeze([
   Object.freeze({ id: "ores", label: "Ores" }),
@@ -48,6 +49,10 @@ const MATERIAL_BY_ID = new Map(SPACE_MATERIALS.map((item) => [item.id, item]));
 
 export function isValidSpaceMaterialId(id) {
   return typeof id === "string" && MATERIAL_BY_ID.has(id);
+}
+
+export function isExplicitDefaultMaterial(value) {
+  return value === SPACE_MATERIAL_DEFAULT;
 }
 
 export function getSpaceMaterial(id) {
@@ -127,12 +132,20 @@ export function readSpaceMaterialMap(storage = {}) {
   return valid;
 }
 
-export function resolveSpaceMaterial(space, storage = {}) {
+export function readSpaceMaterialState(space, storage = {}) {
   const key = spaceIconStorageKey(space);
-  if (!key) return null;
+  if (!key) return { kind: "uninitialized", key: null, material: null };
   const raw = readRawSpaceMaterialMap(storage);
-  if (!Object.hasOwn(raw, key)) return null;
-  return getSpaceMaterial(raw[key]);
+  if (!Object.hasOwn(raw, key)) return { kind: "uninitialized", key, material: null };
+  const value = raw[key];
+  if (isExplicitDefaultMaterial(value)) return { kind: "default", key, material: null };
+  const material = getSpaceMaterial(value);
+  if (material) return { kind: "assigned", key, material };
+  return { kind: "invalid", key, material: null };
+}
+
+export function resolveSpaceMaterial(space, storage = {}) {
+  return readSpaceMaterialState(space, storage).material;
 }
 
 function persistSpaceMaterialMap(next, { writeShared, writeLocal } = {}) {
@@ -151,7 +164,7 @@ function persistSpaceMaterialMap(next, { writeShared, writeLocal } = {}) {
 export function setSpaceMaterial(space, materialId, storage = {}) {
   const key = spaceIconStorageKey(space);
   if (!key) return { ok: false, changed: false, key: null, material: null };
-  if (materialId === null || materialId === undefined || materialId === "") {
+  if (materialId === null || materialId === undefined || materialId === "" || isExplicitDefaultMaterial(materialId)) {
     return resetSpaceMaterial(space, storage);
   }
   const material = getSpaceMaterial(materialId);
@@ -164,14 +177,83 @@ export function setSpaceMaterial(space, materialId, storage = {}) {
   return { ok: true, changed, key, material, map: next };
 }
 
+// Explicit Default / Initial selection persists the SPACE_MATERIAL_DEFAULT sentinel
+// so automatic random assignment never overrides an intentional reset.
 export function resetSpaceMaterial(space, storage = {}) {
   const key = spaceIconStorageKey(space);
   if (!key) return { ok: false, changed: false, key: null, material: null };
 
   const current = readRawSpaceMaterialMap(storage);
-  const changed = Object.hasOwn(current, key);
-  const next = { ...current };
-  delete next[key];
+  const changed = current[key] !== SPACE_MATERIAL_DEFAULT;
+  const next = { ...current, [key]: SPACE_MATERIAL_DEFAULT };
   if (changed) persistSpaceMaterialMap(next, storage);
   return { ok: true, changed, key, material: null, map: next };
+}
+
+function usedMaterialIds(spaceList, rawMap) {
+  const used = new Set();
+  for (const space of spaceList ?? []) {
+    const key = spaceIconStorageKey(space);
+    if (!key || !Object.hasOwn(rawMap, key)) continue;
+    const val = rawMap[key];
+    if (isValidSpaceMaterialId(val)) used.add(val);
+  }
+  return used;
+}
+
+// Pick one of the 24 materials, preferring ones not currently used by other
+// Spaces and avoiding currentMaterialId when specified. Allows duplicates once
+// all 24 materials are in use.
+export function pickRandomSpaceMaterial({
+  spaces = [],
+  currentMaterialId = null,
+  storage = {},
+  map = null,
+  random = Math.random,
+} = {}) {
+  const raw = map ?? readRawSpaceMaterialMap(storage);
+  const used = usedMaterialIds(spaces, raw);
+  const pool = isValidSpaceMaterialId(currentMaterialId)
+    ? SPACE_MATERIALS.filter((item) => item.id !== currentMaterialId)
+    : SPACE_MATERIALS;
+  const unused = pool.filter((item) => !used.has(item.id));
+  const choices = unused.length > 0 ? unused : pool;
+  const r = Number(random());
+  const normalized = Number.isFinite(r) ? Math.min(0.9999999999, Math.max(0, r)) : 0;
+  return choices[Math.floor(normalized * choices.length)];
+}
+
+// Non-destructive one-time initialization for newly created or uninitialized
+// Spaces. Never overwrites existing assigned materials or explicit Default / Initial.
+export function ensureSpaceMaterials(spaceList, storage = {}, { random = Math.random } = {}) {
+  const list = Array.isArray(spaceList) ? spaceList : [];
+  const current = readRawSpaceMaterialMap(storage);
+  const next = { ...current };
+  const assigned = [];
+
+  for (const space of list) {
+    const key = spaceIconStorageKey(space);
+    if (!key || Object.hasOwn(next, key)) continue;
+    const chosen = pickRandomSpaceMaterial({ spaces: list, map: next, random });
+    next[key] = chosen.id;
+    assigned.push({ key, material: chosen });
+  }
+
+  if (assigned.length > 0) {
+    persistSpaceMaterialMap(next, storage);
+  }
+  return { changed: assigned.length > 0, assigned, map: next };
+}
+
+export function assignRandomSpaceMaterial(space, spaceList = [], storage = {}, { random = Math.random } = {}) {
+  const key = spaceIconStorageKey(space);
+  if (!key) return { ok: false, changed: false, key: null, material: null };
+  const current = resolveSpaceMaterial(space, storage);
+  const chosen = pickRandomSpaceMaterial({
+    spaces: spaceList,
+    currentMaterialId: current?.id ?? null,
+    storage,
+    random,
+  });
+  return setSpaceMaterial(space, chosen.id, storage);
 }
