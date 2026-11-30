@@ -6,14 +6,13 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ## 1. Current Branch & Baseline
 
-- **Target Release:** `v0.1.0-rc.2` (published pre-release remains `v0.1.0-rc.1`)
-- **Active Development Branch:** `fix/original-artwork-recovery`
+- **Published Pre-Release:** `v0.1.0-rc.2` (`main` at `2eef5ec`, Herdr Gallery verified)
+- **Active Feature Branch:** `feat/space-material-icons` (branched from `fix/universal-theme-compatibility` at `f86cffb`)
 - **Previous Accepted Checkpoints:**
-  - `87c255e` — Original artwork recovery (`Task 20B`)
-  - `206de1e` — UI/UX polish & theme consistency (`Task 20B.2`)
-  - `fa8c3d3` — Final Smart World Label polish (`Task 20B.3`)
-- **Latest Completed Task:** `Task 20C.1` — Final `v0.1.0-rc.2` Release Preparation (local release candidate checkpoint on `fix/original-artwork-recovery`, feature freeze active)
-- **Repository Separation:** The public `pixel-mine` repository remains independent from the private development repository.
+  - `2eef5ec` — Public `v0.1.0-rc.2` release (`Task 20C.2`)
+  - `f86cffb` — Universal theme compatibility fixes (`Task 21A`, personal runtime upgrade accepted in `Task 21B`)
+- **Active Task:** `Task 21C` — Custom Space Material Icons (local candidate pending owner visual/interactive acceptance and pre-release artwork redistribution confirmation)
+- **Repository Separation:** The public `pixel-mine` repository remains independent from the private development repository (`PUBLIC_RELEASE_BUILD = true`).
 
 ---
 
@@ -35,11 +34,14 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
      - **Crowded regions:** degrade ordinary `Idle` workers to compact neutral `14×14` status indicators and `Working` workers to purple-ringed `14×14` status indicators; keep `Selected` and `Hovered` in `full` two-line cards (with pointer-stable hover expansion) and `Blocked`/`Error` in dedicated amber/red `warning` / `warning-compact` badges (`! Blocked · <Name>`, `! Error · <Name>`, never middle-ellipsized `"! A...er"`).
    - Added deterministic duplicate-name disambiguation (`#1`, `#2`, ...) keyed to stable worker IDs (`pos.key`) while preserving custom user display names.
    - Enforced strict exclusion of invisible and out-of-viewport actors, zero canonical coordinate mutation, and sub-8 px movement hysteresis for jitter-free walking.
-5. **Task 20C.1 — Final `v0.1.0-rc.2` Release Preparation (Feature Freeze Active):**
-   - Preserved `fa8c3d3` runtime implementation and all `44 / 44` verified artwork digests unchanged.
-   - Refreshed all public media assets from clean native Herdr Desktop `0.1.18` renders on synthetic workspaces: `preview.png`, `docs/media/cards-showcase.png`, `docs/media/world-showcase.png`, `docs/media/gameplay-demo.gif`, `docs/media/character-creation-demo.gif` (Steps 5–6), `docs/media/github-social-preview.png`, and `docs/media/launch-demo.mp4`.
-   - Updated version metadata, `README.md`, `RECIPE.md`, `ASSET_LICENSES.md`, `docs/ROADMAP.md`, `.github/ISSUE_TEMPLATE/bug_report.yml`, and created [docs/RELEASE-NOTES-v0.1.0-rc.2.md](RELEASE-NOTES-v0.1.0-rc.2.md).
-   - Built deterministic strict public release package `pixel-mine-v0.1.0-rc.2.zip` (`98` runtime files, `9,037,685` bytes, SHA-256 `AEAB2A8AFF4CFD6FC9B887BC23C0B5A5977B3A64088CBDBBB54F5C6852E5B881`, deterministic double-build and clean extracted mod checks passing).
+5. **Task 20C.1–20C.3 — `v0.1.0-rc.2` Published & Gallery-Verified (`2eef5ec`):**
+   - Published `v0.1.0-rc.2` to `darkness184/pixel-mine` and verified Herdr Gallery refresh with all `44 / 44` verified artwork digests unchanged.
+6. **Task 21A–21B — Universal Theme Compatibility (`f86cffb`) & Personal Runtime Upgrade:**
+   - Restored universal light/dark theme compatibility across all 6 Herdr themes (`Pixel Mine`, `Graphite`, `Ink`, `Moss`, `Atom One Dark`, `Paper Light`) without breaking Cards, World, Pomodoro, or terminal readability; personal runtime upgrade accepted by owner.
+7. **Task 21C — Custom Space Material Icons (`feat/space-material-icons`):**
+   - Added native per-Space material icon picker in [mods/pixel-mine-spaces/main.js](../mods/pixel-mine-spaces/main.js) and [mods/pixel-mine-spaces/space-icons.js](../mods/pixel-mine-spaces/space-icons.js) using all 24 supplied ChatGPT-generated pixel materials (`24px` + `48px` PNGs, `48` files, `115,873` bytes) grouped into `Ores`, `Crystals`, `Celestial`, and `Relics`, plus `Default / Initial` reset and `Cancel`/dismiss.
+   - Persists selections by stable Space identity (`pixel-mine.space-material-icons.v1`) across renames, reordering, restarts, duplicate names, and dark/light theme changes, with safe fallback to the colored initial badge and zero new periodic timers.
+   - Recorded provenance in [ASSET_LICENSES.md](../ASSET_LICENSES.md) and [docs/space-material-icons.json](space-material-icons.json); explicit owner redistribution approval under `Pixel Mine Artwork License` is requested before any public release.
 
 ---
 

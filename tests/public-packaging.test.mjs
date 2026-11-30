@@ -45,8 +45,10 @@ test('strict --profile public packaging succeeds on cleared repository with publ
     const man = JSON.parse(fs.readFileSync(manPath, 'utf-8'));
     assert.equal(man.profile, 'public');
     assert.equal(man.publishablePublicRelease, true);
-    assert.equal(man.fileCount, 98);
+    assert.equal(man.fileCount, 148);
     assert.ok(man.entries.some(entry => entry.path === 'docs/artwork-recovery.json'), 'bundle the original-artwork provenance manifest with public notices');
+    assert.ok(man.entries.some(entry => entry.path === 'docs/space-material-icons.json'), 'bundle the Space material icons provenance manifest with public notices');
+    assert.ok(man.entries.some(entry => entry.path === 'mods/pixel-mine-spaces/space-icons.js'), 'bundle the Space material icon registry/store');
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });
   }
