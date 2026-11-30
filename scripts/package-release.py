@@ -122,6 +122,7 @@ RUNTIME_ALLOWLIST = (
     "mods/pixel-mine/character-click-vfx.js",
     "mods/pixel-mine/character-names.js",
     "mods/pixel-mine/character-pack.js",
+    "mods/pixel-mine/character-themes.js",
     "mods/pixel-mine/chibi-anim.js",
     "mods/pixel-mine/chibi-roster.js",
     "mods/pixel-mine/chibi-sprites.js",
@@ -171,6 +172,14 @@ RUNTIME_ALLOWLIST = (
     "mods/pixel-mine/world-walk.js",
     "mods/pixel-mine/world-workplaces.js",
     "mods/pixel-mine/world.js",
+    "themes/pixel-mine-amber.json",
+    "themes/pixel-mine-golden.json",
+    "themes/pixel-mine-lavender.json",
+    "themes/pixel-mine-luna-moon.json",
+    "themes/pixel-mine-nao-star.json",
+    "themes/pixel-mine-prism-hanfu.json",
+    "themes/pixel-mine-sakura.json",
+    "themes/pixel-mine-thunder.json",
     "themes/pixel-mine.json",
 )
 

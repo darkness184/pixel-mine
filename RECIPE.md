@@ -51,7 +51,7 @@ Pixel Mine uses the bundled **Sakura Night** companion theme (`themes/pixel-mine
 ### Layout tree & theme
 
 - **`layouts/pixel-mine.json`**: Root `row` (`"theme": "pixel-mine"`, `"titlebar": "none"`, `"traffic_lights": [12, 16]`) → `sidebar` (`column`, `395 px`: `brand`, `spaces`, `mine`) + `work` (`column`: `tabs`, `work-body` [`main`, hidden `panel` stack of `files`/`changes`], `status`).
-- **`themes/pixel-mine.json`**: Dedicated layout theme (`Sakura Night`) paired by filename (`pixel-mine`) so Herdr Settings associates it with the `pixel-mine` layout.
+- **`themes/pixel-mine.json`** + 8 character themes (`themes/pixel-mine-{thunder,golden,amber,lavender,sakura,nao-star,luna-moon,prism-hanfu}.json`): Dedicated `Sakura Night` companion theme plus 8 character-inspired native Herdr themes (including light-mode `Sakura Blossom`), all available in native **Settings → Look** and the **Theme** picker without replacing unrelated user themes.
 
 ### Required mods & `props` roles
 
@@ -95,7 +95,7 @@ Shipped Herdr mods reused by `layouts/pixel-mine.json`: `tabs`, `pane`, `files`,
 
 1. Locate the active Herdr Desktop app home (`$HERDR_APP_HOME` if set, otherwise `~/.config/herdr-app`). **Never** overwrite existing layouts (`layouts/main.json`, etc.), `shared.json`, `settings.json`, `keys.json`, running terminals, or unrelated mods.
 2. Check for name collisions before copying (`layouts/pixel-mine.json`, `themes/pixel-mine.json`, `mods/pixel-mine/`, `mods/pixel-mine-spaces/`, `mods/pixel-mine-effects/`). If a user already has custom files under those names, rename the incoming layout/mods and update `content.mod` and `mods/<name>/` asset paths instead of overwriting.
-3. Copy `layouts/pixel-mine.json` → `<appHome>/layouts/`, `themes/pixel-mine.json` → `<appHome>/themes/`, and the three mod folders (`mods/pixel-mine/`, `mods/pixel-mine-spaces/`, `mods/pixel-mine-effects/`) → `<appHome>/mods/`. Leave `RECIPE.md` and `preview.png` out of `<appHome>`.
+3. Copy `layouts/pixel-mine.json` → `<appHome>/layouts/`, `themes/pixel-mine*.json` (all 9 Pixel Mine themes; never overwrite unrelated user themes) → `<appHome>/themes/`, and the three mod folders (`mods/pixel-mine/`, `mods/pixel-mine-spaces/`, `mods/pixel-mine-effects/`) → `<appHome>/mods/`. Leave `RECIPE.md` and `preview.png` out of `<appHome>`.
 4. Validate all three installed mods before switching:
    ```sh
    herdr-app check "<appHome>/mods/pixel-mine"
