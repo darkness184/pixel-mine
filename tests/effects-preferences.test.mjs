@@ -75,6 +75,7 @@ const modules = {
     export const terminals = () => [];
     export const machines = () => [];
     export const run = () => null;
+    export const settings = () => ({ dark: true });
     export const theme = () => ({ chrome: '#171326', surface: '#241C35', raised: '#302440', border: '#4A3B60', foreground: '#F5F0FF', dim: '#9A8FB8', accent: '#B77BEE', hover: '#3B2C51', popover: '#1E172E' });
     export const props = () => globalThis.__testProps();
     export const openOverlay = () => 'ov-1';

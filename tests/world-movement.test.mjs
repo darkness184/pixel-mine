@@ -272,7 +272,7 @@ test('Walk manifests use per-direction rows, timing, and optional shared facing'
 });
 
 test('the Mine shares one pending wake across visual controllers and suspends it when hidden', async t => {
-  const host = 'agents spaces panes terminals machines run theme props openOverlay closeOverlay layout keys appHome checking exec readTextFile writeTextFile shared setShared';
+  const host = 'agents spaces panes terminals machines run theme props settings openOverlay closeOverlay layout keys appHome checking exec readTextFile writeTextFile shared setShared';
   const modules = {
     'gpui-kit': 'export class View {} export const div = null, image = null;',
     'gpui-base': 'export const v_flex = null, h_flex = null, Popup = null, ScrollHandle = null;',
@@ -373,7 +373,7 @@ test('the Mine shares one pending wake across visual controllers and suspends it
 });
 
 test('early visual wakes do not force movement redraws before the 50ms step deadline', async t => {
-  const host = 'agents spaces panes terminals machines run theme props openOverlay closeOverlay layout keys appHome checking exec readTextFile writeTextFile shared setShared';
+  const host = 'agents spaces panes terminals machines run theme props settings openOverlay closeOverlay layout keys appHome checking exec readTextFile writeTextFile shared setShared';
   const modules = {
     'gpui-kit': 'export class View {} export const div = null, image = null;',
     'gpui-base': 'export const v_flex = null, h_flex = null, Popup = null, ScrollHandle = null;',
