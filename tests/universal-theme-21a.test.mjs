@@ -28,7 +28,8 @@ export const image = src => makeEl('image', { src });
 const stubBase = `
 import { div } from 'gpui-kit';
 export const v_flex = () => div();
-export const h_flex = () => div();
+export const ScrollHandle = { new: () => ({ scroll_to_item() {} }) };
+    export const h_flex = () => div();
 export const InputState = { new: opts => ({ opts }) };
 export const Input = { new: state => div() };
 export const Popup = { new: (id, trigger) => { const p = div().id(id).child(trigger); return p; } };
