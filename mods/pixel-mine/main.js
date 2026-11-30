@@ -1529,7 +1529,7 @@ export default class Mine extends View {
   }
 
   syncEnvironment(space, t) {
-    this.environment.sync({ space, sakura: this.viewMode === 'world' && isSakuraTheme(t),
+    this.environment.sync({ space, sakura: this.viewMode === 'world' && (this.isExperimentalStage() || isSakuraTheme(t)),
       visible: this.worldIsVisible(), reducedMotion: this.animation.reducedMotion });
   }
 

@@ -1,3 +1,4 @@
+import { isLightTheme } from './card-view.js';
 import { projectClickPixels } from './character-click-vfx.js';
 import { workerNameTooltip } from './character-names.js';
 import { div, image } from 'gpui-kit';
@@ -411,12 +412,16 @@ function stageWorldHud(stage, t, bounds, {
         }
       }));
 
+  const light = isLightTheme(t);
+  // Floating HUD buttons sit on dark translucent night-island chrome; keep glyphs & zoom text high-contrast on light themes.
+  const hudFg = light ? '#F5F0FF' : t.foreground;
+  const hudDim = light ? '#A79BB8' : t.dim;
   const chip = (id, tip, glyph, activate, {
     width = 32, active = false, disabled = false, accent = t.accent, handle = camFocus?.get(id), secondary, extraKey,
   } = {}) => div().id('world-hud-' + id).w(width).h(32).flex_none().flex().items_center().justify_center()
     .rounded(6).border_1().border_color(active ? accent : '#5c486d')
     .bg(active ? '#49335bea' : '#21172bea')
-    .text_color(disabled ? t.dim : t.foreground).text_size(11).font_semibold()
+    .text_color(disabled ? hudDim : hudFg).text_size(11).font_semibold()
     .opacity(disabled ? 0.58 : 1)
     .tooltip(tip).accessibility_label(tip)
     .when(!disabled, e => bind(e.cursor_pointer().hover(s => s.bg('#49335bfa')), handle, activate, extraKey))
@@ -430,14 +435,14 @@ function stageWorldHud(stage, t, bounds, {
     .gap(4).children(content);
 
   const mapTip = isOverview ? 'Leave island overview' : 'Show island overview';
-  const map = chip('map', mapTip, hudIcon('map', t.foreground, t.accent),
+  const map = chip('map', mapTip, hudIcon('map', hudFg, t.accent),
     cx => fire({ type: 'overview' }, cx), { active: isOverview });
-  const fit = chip('fit', 'Fit entire island', hudIcon('fit', t.foreground, t.accent),
+  const fit = chip('fit', 'Fit entire island', hudIcon('fit', hudFg, t.accent),
     cx => fire({ type: 'fitIsland' }, cx), { active: !isOverview && !!stage.cam?.fitActive });
 
   const crossTip = !target ? 'Follow unavailable until a worker joins'
     : (isFollowing ? 'Stop following' : 'Follow ' + targetDetail) + ' / right-click to locate';
-  const crosshair = chip('crosshair', crossTip, hudIcon('crosshair', t.foreground, t.accent),
+  const crosshair = chip('crosshair', crossTip, hudIcon('crosshair', hudFg, t.accent),
     cx => fire({ type: 'mode', mode: isFollowing ? 'explore' : 'follow', targetKey: target?.key }, cx),
     { active: isFollowing && !!target, disabled: !target, secondary: cx => fire(locate, cx) });
 
@@ -448,7 +453,7 @@ function stageWorldHud(stage, t, bounds, {
     const accent = lantern ? '#ffbd74' : '#f79bc6';
     const label = lantern ? (active ? 'Turn lantern off' : 'Turn lantern on') : 'Release sakura blossoms';
     const glyph = div().relative().size(30).flex().items_center().justify_center().overflow_hidden()
-      .child(hudIcon(type, !lantern || active ? accent : t.dim, '#ffe1ed'))
+      .child(hudIcon(type, !lantern || active ? accent : hudDim, '#ffe1ed'))
       .children((ctrl?.petals ?? []).map(petal =>
         div().absolute().left(petal.x / 4).top(petal.y / 4).size(petal.size / 2)
           .bg(petal.color).opacity(petal.opacity)));
@@ -489,7 +494,7 @@ function stageWorldHud(stage, t, bounds, {
     });
   };
   const menu = () => v_flex().w(204).gap(5).p(6).rounded(6)
-    .bg('#23182ffb').border_1().border_color(t.accent)
+    .bg(light ? t.chrome : '#23182ffb').border_1().border_color(t.accent)
     .on_mouse_down_out((_event, cx) => { setMenuOpen(false); cx.notify(); })
     .on_key_down((event, cx) => {
       if (event.keystroke !== 'escape') return;
@@ -557,8 +562,9 @@ function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMou
       .bg(t.chrome).opacity(0.92).border_1().border_color(ringColor).hover(s => s.border_color(t.accent))
       .child(div().size(6).flex_none().rounded_full().bg(dotColor));
   } else if (mode === 'warning' || mode === 'warning-compact') {
+    const light = isLightTheme(t);
     const warnColor = isError ? (status.color ?? '#FF6B8B') : (status.color ?? '#FFBE73');
-    const warnBg = isError ? '#331221' : '#312110';
+    const warnBg = light ? (isError ? '#FFF1F3' : '#FFF8E6') : (isError ? '#331221' : '#312110');
     labelEl = h_flex().max_w_full().min_w(0).items_center().justify_center().gap(4).px(6).py(1).rounded(5)
       .bg(warnBg).opacity(0.96).border_1().border_color(warnColor).hover(s => s.border_color(t.foreground))
       .overflow_hidden().whitespace_nowrap().text_size(9).font_semibold().text_color(warnColor)
