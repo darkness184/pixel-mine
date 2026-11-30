@@ -10,6 +10,20 @@ const labels = {
   done: 'Completed', error: 'Error', unknown: 'Unknown',
 };
 
+export function isLightTheme(t) {
+  if (!t || typeof t !== 'object') return false;
+  if (typeof t.light === 'boolean') return t.light;
+  const raw = String(t.chrome ?? t.background ?? t.surface ?? '').trim();
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(raw);
+  if (!match) return false;
+  let hex = match[1];
+  if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) >= 140;
+}
+
 export function statusColor(kind, t) {
   return t[kind] ?? (kind === 'error' ? t.ansi1 ?? t.foreground : t.dim);
 }
@@ -26,15 +40,15 @@ export function quotaPresentation(value) {
 
 const windowOrder = { '5h': 0, Week: 1 };
 
-function quotaMeters(groups, headingSlots, t) {
+function quotaMeters(groups, headingSlots, t, { fg = t.foreground, muted = t.muted ?? t.dim, track = t.border } = {}) {
   function meter(window, groupName, color) {
     const { text, fill } = quotaPresentation(window.remaining);
     const tip = [groupName, window.label, text + ' remaining'].filter(Boolean).join(' · ');
     return v_flex().flex_1().min_w(0).gap(3).tooltip(tip).accessibility_label(tip)
       .child(h_flex().justify_between().gap(2).text_size(10)
-        .child(textLine(window.label).text_color(t.muted ?? t.dim))
-        .child(div().flex_none().text_color(t.foreground).child(text)))
-      .child(div().w_full().h(3).rounded(1).overflow_hidden().bg(t.border)
+        .child(textLine(window.label).text_color(muted))
+        .child(div().flex_none().text_color(fg).child(text)))
+      .child(div().w_full().h(3).rounded(1).overflow_hidden().bg(track)
         .when(fill > 0, el => el.child(div().w(fill + '%').h_full().rounded(1).bg(color))));
   }
   return v_flex().w_full().gap(4).flex_none().children(groups.map((group, index) => {
@@ -43,7 +57,7 @@ function quotaMeters(groups, headingSlots, t) {
     return v_flex().gap(2)
       .when((groups.length > 1 && !!group.label) || !!headingSlots?.[index], el => el.child(
         div().h(14).flex_none().when(groups.length > 1 && !!group.label, heading =>
-          heading.child(textLine(group.label).text_size(10).text_color(t.muted ?? t.dim)))))
+          heading.child(textLine(group.label).text_size(10).text_color(muted)))))
       .children(cardRows(windows, 2).map(row =>
         h_flex().gap(9).children(row.map(window =>
           meter(window, group.label, window.label === 'Week' ? t.done ?? t.accent : t.accent)))));
@@ -118,6 +132,11 @@ export function premiumCardGrid(workers, layout, quotaFor, renderCard, modelFor 
 export function premiumCard({ worker, character, name, status, portrait, width, hero, active, limits, headingSlots, model, showModelSlot,
   t, controls }) {
   const palette = cardTheme(character.id);
+  const light = isLightTheme(t);
+  // Character RPG cards always use dark elemental artwork surfaces; keep card text legible on light host themes.
+  const cardFg = light ? '#F5F0FF' : t.foreground;
+  const cardMuted = light ? '#C8BFE0' : (t.muted ?? t.dim);
+  const cardTrack = light ? '#46385C' : t.border;
   const tip = workerNameTooltip(worker, name, status.label);
   const edit = childControl(
     div().size(20).flex_none().flex().items_center().justify_center().rounded(4)
@@ -130,7 +149,7 @@ export function premiumCard({ worker, character, name, status, portrait, width, 
     'pick-character-' + worker.address, 'Choose character · ' + character.name, t, controls.pickFocus,
     () => controls.press('pick'), () => controls.click('pick'), () => controls.activate('pick'))
     .child(textLine(character.name))
-    .child(div().flex_none().text_color(palette.secondary).child('▾'));
+    .child(div().flex_none().text_color(light ? t.muted ?? t.foreground : palette.secondary).child('▾'));
 
   return v_flex().id('cell-' + worker.address).relative().w(width).flex_none().min_w(0)
     .p(5).gap(3).items_center().rounded(8).bg(palette.surface)
@@ -141,7 +160,7 @@ export function premiumCard({ worker, character, name, status, portrait, width, 
     .on_mouse_down('left', controls.pressCard).on_click(controls.clickCard)
     .child(portraitStage(palette, portrait, hero, width))
     .child(h_flex().w_full().min_w(0).items_center().justify_center().gap(4).px(1)
-      .child(textLine(name).font_semibold().text_size(13).text_color(t.foreground).tooltip(tip))
+      .child(textLine(name).font_semibold().text_size(13).text_color(cardFg).tooltip(tip))
       .child(edit))
     .child(h_flex().flex_none().items_center().gap(4).px(6).h(16).rounded(6).bg(t.chrome)
       .text_size(10).font_semibold().text_color(status.color)
@@ -150,8 +169,8 @@ export function premiumCard({ worker, character, name, status, portrait, width, 
       .child(status.label))
     .when(!!model || (!!limits?.length && showModelSlot), el => el.child(
       div().w_full().h(14).flex_none().when(!!model, row =>
-        row.child(textLine(model).tooltip(model).text_size(10).text_color(t.muted ?? t.dim)))))
-    .when(!!limits?.length, el => el.child(quotaMeters(limits, headingSlots, t)))
+        row.child(textLine(model).tooltip(model).text_size(10).text_color(cardMuted)))))
+    .when(!!limits?.length, el => el.child(quotaMeters(limits, headingSlots, t, { fg: cardFg, muted: cardMuted, track: cardTrack })))
     .child(selector)
     .child(cardEmblem(palette));
 }
