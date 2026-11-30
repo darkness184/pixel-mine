@@ -15,6 +15,7 @@ import { WorldActivityController } from './world-activities.js';
 import { computeActivityCueLayout, computeCooperativeCueLayout, computeSocialExpressionLayout } from './world-expressions.js';
 import { ISLAND_OCCLUDERS, isStageDepthEnabled, loadOcclusionAssets } from './world-depth.js';
 import { CARD_PADDING, cardLayout } from './card-theme.js';
+import { PIXEL_MINE_THEMES, detectActivePixelMineTheme, selectPixelMineTheme } from './character-themes.js';
 import { cardStatus, characterNameEditor, createNameInput, premiumCard, premiumCardGrid, statusColor } from './card-view.js';
 import { resolveCharacterName, submitCharacterName } from './character-names.js';
 import { recoverIslandAssets, windowsWorldDigestCommand } from './world-asset-digests.js';
@@ -114,6 +115,11 @@ export default class Mine extends View {
       this.shelfSettingsFocus = cx.focus_handle();
       this.desktopSettingsFocus = cx.focus_handle();
     }
+    if (part === 'theme-picker') {
+      this.themePickerFocus = new Map(PIXEL_MINE_THEMES.map(entry => [entry.id, cx.focus_handle()]));
+      this.themeSettingsFocus = cx.focus_handle();
+      this.themeCloseFocus = cx.focus_handle();
+    }
     if (part !== 'mine' && part !== 'status' && part !== 'brand' && part !== 'footer') return;
     if (part === 'mine' || part === 'footer') {
       this.clock = readClock(sessionStorage.getItem(storageKey));
@@ -130,6 +136,7 @@ export default class Mine extends View {
       });
     }
     if (part === 'brand') {
+      this.themeTooltipSuppressed = false;
       this.brandFocus = {
         theme: cx.focus_handle(),
         effects: cx.focus_handle(),
@@ -792,7 +799,13 @@ export default class Mine extends View {
     const t = theme();
     const width = sidebarWidth();
     const hl = computeHeaderLayout(width);
-    const openThemeSettings = () => run('app.settings', { section: 'look' });
+    const openThemePicker = (_event, cx) => {
+      if (cx) {
+        this.themeTooltipSuppressed = true;
+        cx.notify();
+      }
+      openOverlay({ mod: 'pixel-mine', kind: 'popup', width: 364, height: 520, props: { part: 'theme-picker' } });
+    };
     const openEffects = () => { run('mod.open', { name: 'pixel-mine-effects' }); };
     const openSettings = () => {
       const mine = globalThis.__pixelMineHost;
@@ -817,8 +830,11 @@ export default class Mine extends View {
       .text_color(t.done).text_size(hl.logoSize >= 32 ? 17 : 14).child('⛏');
     if (hl.mode === 'rail') {
       return h_flex().size_full().items_center().justify_center().gap(4).bg(t.chrome)
-        .child(focusable(logo.cursor_pointer().tooltip('Change theme').accessibility_label('Change theme')
-          .on_mouse_down('left', stopDrag).on_click(openThemeSettings), this.brandFocus?.theme, openThemeSettings))
+        .child(focusable(logo.cursor_pointer().when(!this.themeTooltipSuppressed, el => el.tooltip('Change theme'))
+          .accessibility_label('Change theme')
+          .on_hover((hovered, cx) => { if (!hovered && this.themeTooltipSuppressed) { this.themeTooltipSuppressed = false; cx.notify(); } })
+          .on_mouse_down('left', (_e, cx) => { cx.stop_propagation(); if (!this.themeTooltipSuppressed) { this.themeTooltipSuppressed = true; cx.notify(); } })
+          .on_click(openThemePicker), this.brandFocus?.theme, openThemePicker))
         .child(focusable(div().id('mine-effects-collapsed').size(26).flex_none().flex().items_center().justify_center()
           .rounded(5).bg(t.surface).border_1().border_color(t.border).text_color(t.foreground).text_size(11)
           .hover(s => s.bg(t.hover)).cursor_pointer().tooltip('Visual effects').accessibility_label('Visual effects')
@@ -833,8 +849,11 @@ export default class Mine extends View {
           .text_size(11).text_color(t.dim).child('wibu shafts · pomodoro'))))
       .child(focusable(div().id('mine-theme').h(hl.btnH).px(hl.btnPadX).flex_none().flex().items_center().rounded(5)
         .bg(t.surface).border_1().border_color(t.border).text_color(t.foreground).text_size(hl.btnTextSize)
-        .hover(s => s.bg(t.hover)).cursor_pointer().tooltip('Change theme').accessibility_label('Change theme')
-        .on_mouse_down('left', stopDrag).on_click(openThemeSettings).child(hl.themeLabel), this.brandFocus?.theme, openThemeSettings))
+        .hover(s => s.bg(t.hover)).cursor_pointer().when(!this.themeTooltipSuppressed, el => el.tooltip('Pixel Mine themes'))
+        .accessibility_label('Pixel Mine themes')
+        .on_hover((hovered, cx) => { if (!hovered && this.themeTooltipSuppressed) { this.themeTooltipSuppressed = false; cx.notify(); } })
+        .on_mouse_down('left', (_e, cx) => { cx.stop_propagation(); if (!this.themeTooltipSuppressed) { this.themeTooltipSuppressed = true; cx.notify(); } })
+        .on_click(openThemePicker).child(hl.themeLabel), this.brandFocus?.theme, openThemePicker))
       .child(focusable(div().id('mine-effects').h(hl.btnH).px(hl.btnPadX).flex_none().flex().items_center().rounded(5)
         .bg(t.surface).border_1().border_color(t.border).text_color(t.foreground).text_size(hl.btnTextSize)
         .hover(s => s.bg(t.hover)).cursor_pointer().tooltip('Visual effects').accessibility_label('Visual effects')
@@ -1004,6 +1023,142 @@ export default class Mine extends View {
       },
       activate: open,
     };
+  }
+
+  themePickerView() {
+    const { overlay } = props() ?? {};
+    const t = theme();
+    const activeId = detectActivePixelMineTheme(t);
+    const close = () => { if (overlay) closeOverlay(overlay); };
+    const choose = id => {
+      selectPixelMineTheme(id, run);
+      close();
+    };
+    const openHostThemes = () => {
+      close();
+      run('app.settings', { section: 'look' });
+    };
+
+    const rows = PIXEL_MINE_THEMES.map(entry => {
+      const selected = entry.id === activeId;
+      const focus = this.themePickerFocus?.get(entry.id);
+      const thumb = entry.characterId
+        ? h_flex().size(28).flex_none().rounded(6).items_center().justify_center()
+          .bg(entry.surface).border_1().border_color(entry.accent)
+          .child(chibiSprite(entry.characterId, 'idle', 0, 26))
+        : h_flex().size(28).flex_none().rounded(6).items_center().justify_center()
+          .bg('#49365F').border_1().border_color('#B77BEE')
+          .text_color('#F29AC7').text_size(14).child('⛏');
+
+      const swatches = h_flex().flex_none().gap(3).items_center()
+        .children(entry.swatches.map(hex => div().size(9).rounded(2).bg(hex).border_1().border_color(t.border)));
+
+      let row = h_flex()
+        .id('theme-choice-' + entry.id)
+        .flex_none()
+        .w_full()
+        .px(8)
+        .py(4)
+        .gap(8)
+        .rounded(6)
+        .items_center()
+        .cursor_pointer()
+        .role('button')
+        .tooltip(entry.displayName)
+        .accessibility_label(selected ? `${entry.displayName}, active` : entry.displayName)
+        .bg(selected ? t.selected : t.surface)
+        .border_1()
+        .border_color(selected ? t.accent : t.border)
+        .hover(s => s.bg(selected ? t.raised : t.hover).border_color(selected ? t.accent : t.dim))
+        .on_click((_e, cx) => { cx.stop_propagation(); choose(entry.id); })
+        .on_key_down((event, cx) => {
+          if (event.keystroke === 'enter' || event.keystroke === 'space') {
+            cx.stop_propagation();
+            choose(entry.id);
+          } else if (event.keystroke === 'escape') {
+            cx.stop_propagation();
+            close();
+          }
+        })
+        .child(thumb)
+        .child(v_flex().flex_1().min_w(0).gap(1)
+          .child(h_flex().gap(5).items_center()
+            .child(div().min_w(0).truncate().text_size(12).font_semibold().text_color(t.foreground).child(entry.name))
+            .when(entry.light, el => el.child(div().flex_none().px(4).py(1).rounded(3).bg(t.raised)
+              .text_size(9).font_semibold().text_color(t.muted).child('Light'))))
+          .child(h_flex().gap(5).items_center()
+            .child(div().min_w(0).truncate().text_size(10.5).text_color(t.muted).child(entry.characterName))
+            .when(Boolean(entry.prismDots), el => el.child(h_flex().flex_none().gap(2).items_center()
+              .children(entry.prismDots.map(hex => div().size(4).rounded(2).bg(hex)))))))
+        .child(swatches)
+        .when(selected, el => el.child(div().flex_none().px(5).py(1).rounded(4).bg(t.accent)
+          .text_size(9.5).font_semibold().text_color(t.accent_foreground ?? t.chrome).child('Active')));
+
+      if (focus) row = row.track_focus(focus).tab_stop(true).focus(s => s.border_color(t.accent));
+      return row;
+    });
+
+    let moreBtn = h_flex()
+      .id('theme-picker-host-settings')
+      .flex_1()
+      .h(30)
+      .px(10)
+      .rounded(6)
+      .items_center()
+      .justify_center()
+      .cursor_pointer()
+      .role('button')
+      .tooltip('Open Herdr Settings → Look for all built-in and custom themes')
+      .accessibility_label('All Herdr Themes')
+      .bg(t.surface)
+      .border_1()
+      .border_color(t.border)
+      .text_size(11.5)
+      .font_semibold()
+      .text_color(t.foreground)
+      .hover(s => s.bg(t.hover).border_color(t.dim))
+      .on_click((_e, cx) => { cx.stop_propagation(); openHostThemes(); })
+      .on_key_down((event, cx) => {
+        if (event.keystroke === 'enter' || event.keystroke === 'space') {
+          cx.stop_propagation();
+          openHostThemes();
+        } else if (event.keystroke === 'escape') {
+          cx.stop_propagation();
+          close();
+        }
+      })
+      .child('All Herdr Themes (Settings → Look)');
+    if (this.themeSettingsFocus) moreBtn = moreBtn.track_focus(this.themeSettingsFocus).tab_stop(true).focus(s => s.border_color(t.accent));
+
+    return v_flex()
+      .id('pixel-mine-theme-picker')
+      .w(364)
+      .h(520)
+      .p(12)
+      .gap(8)
+      .rounded(8)
+      .border_1()
+      .border_color(t.border)
+      .bg(t.chrome)
+      .text_color(t.foreground)
+      .on_key_down((event, cx) => {
+        if (event.keystroke === 'escape') {
+          cx.stop_propagation();
+          close();
+        }
+      })
+      .child(h_flex().flex_none().items_center().justify_between().gap(8)
+        .child(v_flex().flex_1().min_w(0).gap(1)
+          .child(div().text_size(13).font_semibold().text_color(t.foreground).child('Pixel Mine Themes'))
+          .child(div().min_w(0).truncate().text_size(10.5).text_color(t.muted)
+            .child('9 themes · UI colors only, characters & Spaces unchanged')))
+        .child(h_flex().id('theme-picker-close').size(24).flex_none().rounded(5).items_center().justify_center()
+          .cursor_pointer().role('button').tooltip('Close').accessibility_label('Close')
+          .text_size(12).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
+          .on_click((_e, cx) => { cx.stop_propagation(); close(); })
+          .child('✕')))
+      .child(v_flex().id('theme-picker-list').w_full().flex_1().min_h(0).h(410).gap(4).overflow_y_scrollbar().children(rows))
+      .child(h_flex().flex_none().gap(6).items_center().child(moreBtn));
   }
 
   characterPickerView() {
@@ -1596,6 +1751,7 @@ export default class Mine extends View {
 
   render(cx) {
     const part = this.part;
+    if (part === 'theme-picker') return this.themePickerView();
     if (part === 'character-picker') return this.characterPickerView();
     if (part === 'character-name') return this.characterNameView();
     if (part === 'world-settings') return this.worldSettingsView();
