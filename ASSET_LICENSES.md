@@ -156,4 +156,16 @@ Thunder Kimono was reviewed separately: its white hair, purple kimono, flower/cr
 
 Original Golden Saiyan remains excluded from the public candidate: its explicit Saiyan designation combined with the golden transformation hairstyle creates a specific unresolved Dragon Ball association ([official reference](https://en.dragon-ball-official.com/news/01_970.html)). This is not an infringement determination. The already-cleared Solar Lantern sprite, walk, card artwork, emblem and palettes remain instead; no unrelated artwork is regenerated.
 
-The approved rc.2 map/replacements and OpenAI-generated D1 alternatives are preserved locally. D1 and further generation remain paused at owner request. All `92 / 92` runtime PNG digests remain byte-for-byte unchanged from published `v0.1.0-rc.3`; local release preparation for `v0.1.0-rc.4` (*Global Agent Monitor*) is complete pending explicit owner publication authorization.
+The approved rc.2 map/replacements and OpenAI-generated D1 alternatives are preserved locally. D1 and further generation remain paused at owner request. All `92 / 92` runtime PNG digests remain byte-for-byte unchanged from published `v0.1.0-rc.3` and `v0.1.0-rc.4`.
+
+## Task 23E.2 — Quiet Hideout Island & Boat Separation Assets (2026-12-02)
+
+Explicitly approved by `@darkness184` for integration and redistribution under the existing separate **Pixel Mine Artwork License** (`LICENSES/ARTWORK-LICENSE.txt`, NOT `MIT`):
+- **Approval Manifest:** `scratch/phase23/artwork/world/MANIFEST.json` (`SHA-256: 2A43189266B2F8A9EC33844F8491CE858A521E58B110B3E7E710FC09FE04ACBF`), placement **Option 2 — Bottom-Right (`1536×1568`)**.
+- **Original Artwork Preservation:** All `92 / 92` prior runtime PNG digests (including `sakura-island-v3.png` `1536×1024`) remain 100% byte-for-byte untouched.
+
+| # | Path | Origin | Generation Tool | Applicable Terms / License | Redistribution Status | SHA-256 Digest |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 93 | `mods/pixel-mine/art/experimental/quiet-hideout-island.png` (`512×352` 8-bit RGBA) | Owner-supplied Quiet Hideout Island candidate approved via `23E.1` manifest `2A431892...` (`Option 2 — Bottom-Right`) | Image-generated candidate resized to `512×352` RGBA | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** | `371F6360D0E9AC8AF9FE5FC97AF015EE965708082D284567D0B92AF5A8B4AEED` |
+| 94 | `mods/pixel-mine/art/experimental/ferry-boat.png` (`256×128` 8-bit RGBA) | Derived from owner's original baked dock boat (`sakura-island-v3.png`), masked & mirrored into east/west cells; approved via manifest `2A431892...` | Manual masking/mirroring from original `sakura-island-v3.png` | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** | `3265B5291ECD4D16ABFA710B666F596F68794E2E6AB970040196E4360034AAA0` |
+| 95 | `mods/pixel-mine/art/experimental/main-dock-water-patch.png` (`216×166` 8-bit RGBA) | Derived from owner's original sea/dock texture (`sakura-island-v3.png`) to cover baked boat cleanly; approved via manifest `2A431892...` | Masked original sea texture composite & piling reconstruction | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** | `CB806332BAB276E4DA509FC0DCD116C578730499694DCEF7D6E8BDE3B2EAB823` |

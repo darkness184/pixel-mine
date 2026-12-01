@@ -2,6 +2,7 @@
 // and ground contact shadow geometry for Sakura Island V3 (1536 x 1024 canonical map space).
 
 import { MAP_HEIGHT, MAP_WIDTH, isPointWalkable } from './world-navigation.js';
+import { isExpandedPointWalkable } from './world-terrain.js';
 
 export const WORLD_STAGE_DEPTH_KEY = 'pixel-mine.world-stage-depth.v1';
 export const OCCLUSION_ART_DIR = 'mods/pixel-mine/art/experimental/island-occlusion/';
@@ -264,7 +265,7 @@ export function planSmartOcclusionVisibility(projectedActors, workers, cam, {
 // Returns null if in Overview mode, offscreen, or not on valid walkable ground.
 export function groundShadowGeometry(pos, spriteSize, cam) {
   if (!pos || !pos.visible || !cam || cam.mode === 'overview') return null;
-  if (!isPointWalkable(pos.x, pos.y)) return null;
+  if (!isExpandedPointWalkable(pos.x, pos.y)) return null;
   const width = Math.max(18, Math.round(spriteSize * 0.46));
   const height = Math.max(6, Math.round(spriteSize * 0.14));
   const innerWidth = Math.max(10, Math.round(width * 0.62));

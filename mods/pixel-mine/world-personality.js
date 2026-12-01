@@ -50,11 +50,25 @@ const PREFERRED_EXISTING_ZONE_IDS = Object.freeze([
   'red-bridge',
 ]);
 
+export const HIDEOUT_ZONE_IDS = Object.freeze([
+  'hideout-dock',
+  'hideout-garden',
+  'hideout-shelter',
+]);
+
 export const KNOWN_ZONES_V1 = Object.freeze(
   PREFERRED_EXISTING_ZONE_IDS.filter(id => WALKABLE_REGIONS.some(r => r.id === id)),
 );
 
-const ALL_WALKABLE_ZONE_IDS = Object.freeze(WALKABLE_REGIONS.map(r => r.id));
+export const KNOWN_ZONES_EXPANDED = Object.freeze([
+  ...KNOWN_ZONES_V1,
+  ...HIDEOUT_ZONE_IDS,
+]);
+
+const ALL_WALKABLE_ZONE_IDS = Object.freeze([
+  ...WALKABLE_REGIONS.map(r => r.id),
+  ...HIDEOUT_ZONE_IDS,
+]);
 
 // Optional authored manifest hints per built-in character (used as soft defaults/metadata;
 // missing user profiles are still initialized once with a valid randomized profile).

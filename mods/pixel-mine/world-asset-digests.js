@@ -1,5 +1,6 @@
 // Match the exact installed PNG when the native filesystem sandbox denies binary reads.
 export const SHIPPED_WORLD_DIGESTS = Object.freeze({
+  'mods/pixel-mine/art/experimental/ferry-boat.png': '3265B5291ECD4D16ABFA710B666F596F68794E2E6AB970040196E4360034AAA0',
   'mods/pixel-mine/art/experimental/island-background/horizon.png': '366110641D93545A7FE6BAD6A974B021FBF39D69F774478FD3D7BA7FFA2215F0',
   'mods/pixel-mine/art/experimental/island-background/ocean.png': '4381CFB941648457307B455FF94D84F760BCD4B74DFF9E66540009D54AFC9C4B',
   'mods/pixel-mine/art/experimental/island-background/sky.png': '8AED41272FAEBBA9CA77A1962131284CCE47DBE51CAB81E0F2E2E18B25B37133',
@@ -8,6 +9,8 @@ export const SHIPPED_WORLD_DIGESTS = Object.freeze({
   'mods/pixel-mine/art/experimental/island-occlusion/torii-arch.png': 'D29CF370613B60575665F89339492F5365A044B48415A1D503839CE8C27D80A3',
   'mods/pixel-mine/art/experimental/island-occlusion/torii-left-pillar.png': 'C0F18A0ADB7490114E201DE3839FC33BE7B49602C0A948268163656687BCAABD',
   'mods/pixel-mine/art/experimental/island-occlusion/torii-right-pillar.png': '582227F1AC8F9FE0E4A37AB7576C38F65775C1F3218DC5A9E52F0A93CC12B7E8',
+  'mods/pixel-mine/art/experimental/main-dock-water-patch.png': 'CB806332BAB276E4DA509FC0DCD116C578730499694DCEF7D6E8BDE3B2EAB823',
+  'mods/pixel-mine/art/experimental/quiet-hideout-island.png': '371F6360D0E9AC8AF9FE5FC97AF015EE965708082D284567D0B92AF5A8B4AEED',
   'mods/pixel-mine/sprites/chibi/amber/walk.png': '7451BB6E38720360B6DBCB4E3F497EE6A9E2707748852112A9DC57F104C67D5A',
   'mods/pixel-mine/sprites/chibi/golden/walk.png': 'BF0C164C5A618D75F0D463682C13301CD7A8F34BB7894763A5FEF66EC66EDA75',
   'mods/pixel-mine/sprites/chibi/lavender/walk.png': 'AB2747996AC271E448704677D8E51768F5270CFBCD50AA02CD102502D237B79F',

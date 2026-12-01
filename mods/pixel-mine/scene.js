@@ -26,6 +26,19 @@ import {
 } from './world-depth.js';
 import { computeBackgroundLayout } from './world-background.js';
 import {
+  BASE_MAP_HEIGHT,
+  BASE_MAP_WIDTH,
+  FERRY_BOAT_SPEC,
+  FERRY_ROUTE_WAYPOINTS,
+  HIDEOUT_OBSTACLES,
+  HIDEOUT_WALKABLE_REGIONS,
+  HIDEOUT_WAYPOINTS,
+  MAIN_DOCK_WATER_PATCH,
+  OCEAN_SEAM_BLEND_BANDS,
+  QUIET_HIDEOUT_PLACEMENT,
+  isExpandedWorldReady,
+} from './world-terrain.js';
+import {
   ANCHORS,
   GROUND_FOOTPRINT_RADIUS,
   OBSTACLES,
@@ -175,6 +188,23 @@ function navigationDebugOverlay(stage, projected, corridors = [], socialDebug = 
   // 1. Walkable polygons (green)
   for (const reg of WALKABLE_REGIONS) {
     els.push(...debugPolygonOutline(reg.polygon, stage, '#4CE88A'));
+  }
+  if ((stage.cam?.mapHeight ?? BASE_MAP_HEIGHT) > BASE_MAP_HEIGHT) {
+    for (const reg of HIDEOUT_WALKABLE_REGIONS) {
+      els.push(...debugPolygonOutline(reg.polygon, stage, '#4CE88A'));
+    }
+    for (const obs of HIDEOUT_OBSTACLES) {
+      els.push(...debugPolygonOutline(obs.polygon, stage, '#FF5C72'));
+    }
+    for (const wp of HIDEOUT_WAYPOINTS) {
+      const p = stage.mapToScreen(wp.x, wp.y);
+      els.push(div().absolute().left(p.x - 2).top(p.y - 2).size(4).rounded_full().bg('#FFE066').opacity(0.92));
+    }
+    for (let i = 1; i < FERRY_ROUTE_WAYPOINTS.length; i++) {
+      const a = stage.mapToScreen(FERRY_ROUTE_WAYPOINTS[i - 1].x, FERRY_ROUTE_WAYPOINTS[i - 1].y);
+      const b = stage.mapToScreen(FERRY_ROUTE_WAYPOINTS[i].x, FERRY_ROUTE_WAYPOINTS[i].y);
+      els.push(...debugLineDots(a.x, a.y, b.x, b.y, '#7AD7FF', 14, 3, 0.9, 12));
+    }
   }
   // 1b. Active / occupied corridor locks (amber)
   let lockedCorridors = 0;
@@ -860,6 +890,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   depthEnabled = true,
   occlusionAssets = null,
   backgroundAssets = null,
+  expandedWorldAssets = null,
   compactShelf = true,
   shelfControls = null,
   menuOpen = false,
@@ -1044,6 +1075,55 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
     ),
   ] : [];
 
+  const expandedReady = isExpandedWorldReady(expandedWorldAssets);
+  const baseMapW = Math.max(1, Math.round(BASE_MAP_WIDTH * cam.scale));
+  const baseMapH = Math.max(1, Math.round(BASE_MAP_HEIGHT * cam.scale));
+
+  const expandedMapLayers = [];
+  if (expandedReady) {
+    // Lower navigable ocean extension (reuses existing ocean.png seamlessly below y=1024)
+    const lowerOceanTop = cam.offsetY + baseMapH - 1;
+    const lowerOceanH = Math.max(1, cam.mapH - baseMapH + 2);
+    expandedMapLayers.push(
+      div().absolute().left(cam.offsetX).top(lowerOceanTop).w(baseMapW).h(lowerOceanH).overflow_hidden()
+        .child(image(art + 'experimental/island-background/ocean.png').absolute().left(0).top(0).w(baseMapW).h(baseMapH)),
+    );
+    // Soft translucent ocean seam blend strips across y=1014..1034 (no source PNG mutation)
+    for (const band of OCEAN_SEAM_BLEND_BANDS) {
+      const by = Math.round(cam.offsetY + band.y * cam.scale);
+      const bh = Math.max(1, Math.round(band.h * cam.scale));
+      expandedMapLayers.push(
+        div().absolute().left(cam.offsetX).top(by).w(baseMapW).h(bh).bg(band.color).opacity(band.opacity),
+      );
+    }
+    // Approved water-repair patch removes baked boat without modifying sakura-island-v3.png
+    const px = Math.round(cam.offsetX + MAIN_DOCK_WATER_PATCH.x * cam.scale);
+    const py = Math.round(cam.offsetY + MAIN_DOCK_WATER_PATCH.y * cam.scale);
+    const pw = Math.max(1, Math.round(MAIN_DOCK_WATER_PATCH.w * cam.scale));
+    const ph = Math.max(1, Math.round(MAIN_DOCK_WATER_PATCH.h * cam.scale));
+    expandedMapLayers.push(
+      image(MAIN_DOCK_WATER_PATCH.asset).absolute().left(px).top(py).w(pw).h(ph),
+    );
+    // Approved Quiet Hideout Island at lower-right (928, 1168)
+    const hx = Math.round(cam.offsetX + QUIET_HIDEOUT_PLACEMENT.x * cam.scale);
+    const hy = Math.round(cam.offsetY + QUIET_HIDEOUT_PLACEMENT.y * cam.scale);
+    const hw = Math.max(1, Math.round(QUIET_HIDEOUT_PLACEMENT.w * cam.scale));
+    const hh = Math.max(1, Math.round(QUIET_HIDEOUT_PLACEMENT.h * cam.scale));
+    expandedMapLayers.push(
+      image(QUIET_HIDEOUT_PLACEMENT.asset).absolute().left(hx).top(hy).w(hw).h(hh),
+    );
+    // Exactly one independent ferry boat docked at Main Dock mooring F0 (424, 932) in 23E.2
+    const mooring = FERRY_ROUTE_WAYPOINTS[0];
+    const boatCellW = Math.max(1, Math.round(FERRY_BOAT_SPEC.cellW * cam.scale));
+    const boatCellH = Math.max(1, Math.round(FERRY_BOAT_SPEC.cellH * cam.scale));
+    const boatLeft = Math.round(cam.offsetX + (mooring.x - FERRY_BOAT_SPEC.pivotX) * cam.scale);
+    const boatTop = Math.round(cam.offsetY + (mooring.y - FERRY_BOAT_SPEC.pivotY) * cam.scale);
+    expandedMapLayers.push(
+      div().id('world-ferry-boat').absolute().left(boatLeft).top(boatTop).w(boatCellW).h(boatCellH).overflow_hidden()
+        .child(image(FERRY_BOAT_SPEC.asset).absolute().left(0).top(0).w(boatCellW * 2).h(boatCellH)),
+    );
+  }
+
   const stageHost = v_flex().id('pixel-mine-stage-host').flex_1().min_h(0).w_full().overflow_hidden()
     .when(!!onStageResize, el => el.on_size_change((size, cx) => onStageResize(size, cx)))
     .child(
@@ -1069,7 +1149,9 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
           }))
         .when(!!onStageWheel, el2 => el2.on_scroll_wheel((event, cx) => onStageWheel(event, cx)))
         .children(backgroundLayers)
-        .child(image(experimentalIslandArt).absolute().left(cam.offsetX).top(cam.offsetY).w(cam.mapW).h(cam.mapH))
+        .child(image(experimentalIslandArt).absolute().left(cam.offsetX).top(cam.offsetY)
+          .w(expandedReady ? baseMapW : cam.mapW).h(expandedReady ? baseMapH : cam.mapH))
+        .children(expandedMapLayers)
         .children(worldLayers)
         .children(proximityLayers)
         .children(heldLayers)

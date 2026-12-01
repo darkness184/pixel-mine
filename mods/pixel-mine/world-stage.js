@@ -152,6 +152,12 @@ export class WorldStageController {
     this.cam.setVisible(visible);
   }
 
+  setWorldBounds(mapWidth, mapHeight) {
+    const changed = this.cam.setWorldBounds(mapWidth, mapHeight);
+    if (changed) this.spriteSize = this.computeSpriteSize();
+    return changed;
+  }
+
   computeSpriteSize() {
     const base = this.width < 300 ? 52 : 62;
     const z = this.cam.mode === 'overview' ? 1 : this.cam.zoom;

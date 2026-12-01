@@ -130,6 +130,8 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
   }
 
   const scale = Number.isFinite(cam.scale) && cam.scale > 0 ? cam.scale : (mapW / MAP_WIDTH);
+  const baseTileW = Math.max(1, Math.round(MAP_WIDTH * scale));
+  const baseTileH = Math.max(1, Math.round(MAP_HEIGHT * scale));
   const horizonY = clamp(Math.round(mapTop + ISLAND_HORIZON_Y * scale), 0, vh);
   const fills = [];
 
@@ -159,7 +161,7 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
   const hasAsset = id => (verifiedAssets == null ? true : verifiedAssets.has(id));
   const pieces = [];
 
-  // 1. Horizontal horizon flanks (beside sakura-island-v3.png when leftGap > 0 or rightGap > 0)
+  // 1. Horizontal horizon flanks (beside base 1536x1024 sakura-island-v3.png; keep exact 1024-tall ratio)
   if ((leftGap > 0 || rightGap > 0) && hasAsset('horizon')) {
     const spec = ASSET_BY_ID.horizon;
     const horW = Math.max(1, Math.round(spec.w * scale));
@@ -176,7 +178,7 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
             left: x,
             top: mapTop,
             width: horW,
-            height: mapH,
+            height: baseTileH,
           });
         }
         x -= step;
@@ -195,7 +197,7 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
             left: x,
             top: mapTop,
             width: horW,
-            height: mapH,
+            height: baseTileH,
           });
         }
         x += step;
@@ -204,11 +206,11 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
     }
   }
 
-  // 2. Sky extension above sakura-island-v3.png (1 px underlap eliminates integer-rounding seams)
+  // 2. Sky extension above sakura-island-v3.png (exact 1536x1024 tile aspect, 1 px underlap)
   if (topGap > 0 && hasAsset('sky')) {
     const spec = ASSET_BY_ID.sky;
-    const skyW = mapW;
-    const skyH = mapH;
+    const skyW = baseTileW;
+    const skyH = baseTileH;
     const skyTop = mapTop - skyH + 1;
     const xs = tileSpanHorizontal(mapLeft, skyW, vw);
     for (let i = 0; i < xs.length; i++) {
@@ -224,23 +226,31 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
     }
   }
 
-  // 3. Ocean extension below sakura-island-v3.png (1 px underlap eliminates integer-rounding seams)
-  if (bottomGap > 0 && hasAsset('ocean')) {
+  // 3. Ocean extension below base y=1024 (covers both lower flanks beside Quiet Hideout and bottom gap seamlessly)
+  const isExpandedMap = mapH > baseTileH + 2;
+  const oceanStartY = isExpandedMap ? (mapTop + baseTileH - 1) : (mapBottom - 1);
+  if ((bottomGap > 0 || (isExpandedMap && oceanStartY < vh && (leftGap > 0 || rightGap > 0))) && hasAsset('ocean')) {
     const spec = ASSET_BY_ID.ocean;
-    const oceanW = mapW;
-    const oceanH = mapH;
-    const oceanTop = mapBottom - 1;
+    const oceanW = isExpandedMap ? baseTileW : mapW;
+    const oceanH = isExpandedMap ? baseTileH : mapH;
     const xs = tileSpanHorizontal(mapLeft, oceanW, vw);
-    for (let i = 0; i < xs.length; i++) {
-      pieces.push({
-        id: 'world-bg-ocean-' + i,
-        kind: 'ocean',
-        asset: spec.asset,
-        left: xs[i],
-        top: oceanTop,
-        width: oceanW,
-        height: oceanH,
-      });
+    let bandTop = oceanStartY;
+    let rowIdx = 0;
+    const maxRows = isExpandedMap ? 4 : 1;
+    while (bandTop < vh && rowIdx < maxRows) {
+      for (let i = 0; i < xs.length; i++) {
+        pieces.push({
+          id: isExpandedMap ? ('world-bg-ocean-' + rowIdx + '-' + i) : ('world-bg-ocean-' + i),
+          kind: 'ocean',
+          asset: spec.asset,
+          left: xs[i],
+          top: bandTop,
+          width: oceanW,
+          height: oceanH,
+        });
+      }
+      bandTop += Math.max(1, oceanH - 1);
+      rowIdx++;
     }
   }
 
