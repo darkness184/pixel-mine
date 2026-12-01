@@ -69,6 +69,12 @@ export function projectAgentRegistry(spaces, agents, panes, terminals, machines,
       tabId: a.tab, nativeOrder, reportedStatus, status, lifecycle: terminal.state,
       ...lookupCharacter(a) };
     if (validId(provider) && provider !== 'agent') row.provider = provider;
+    // Cards accepts the explicit per-terminal label. Never carry it across
+    // providers or use Cards' screen-derived, current-Space-only cache.
+    const model = terminal.labels?.['codex.model'];
+    if (/^codex$/i.test(row.provider ?? '') && typeof model === 'string' &&
+        /^[\w][\w .()+/-]{1,63}$/.test(model) && model === model.trim() &&
+        !/^(codex|agy|antigravity)$/i.test(model)) row.model = model;
     group.rows.push(row);
     group.counts[status]++;
   }

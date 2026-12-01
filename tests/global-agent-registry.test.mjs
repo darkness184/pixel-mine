@@ -96,6 +96,8 @@ test('character lookups use canonical read-only source and shared keys', async (
   } });
   let helpers;
   try { helpers = await import('../mods/pixel-mine-spaces/character-lookup.js'); } finally { hook.deregister(); }
+  assert.deepEqual(helpers.monitorCharacter({space:'tree',address:'t2'}), {characterId:'amber',characterName:'Amber Swordplay'});
+  assert.deepEqual(helpers.monitorCharacter({space:'tree',address:'t3'}), {characterId:undefined,characterName:'Agent'});
   const rows = snapshot(fixture(), a => {
     const c = helpers.pickChibi(a.space, a.address);
     return { characterId: c.id, characterName: helpers.resolveCharacterName(a, c, k =>
@@ -116,4 +118,26 @@ test('snapshot leaves current-Space crew and native sources unchanged, with zero
   assert.doesNotMatch(file('pixel-mine-spaces/agent-registry.js'), /setInterval|setTimeout|timer\.|setShared|setAgentOrder/);
   assert.equal((file('pixel-mine-spaces/main.js').match(/cx\.timer\.every\(/g) ?? []).length, 2);
   assert.doesNotMatch(file('pixel-mine/main.js'), /projectAgentRegistry|agentRegistry/);
+});
+test('session model is scoped to the matching live Codex terminal label', () => {
+  const f = fixture();
+  const t = f.terminals.find(t => t.address === 't2');
+  const a = f.agents.find(a => a.address === 't2');
+  const row = () => snapshot(f).get(key(null, 'tree')).rows.find(r => r.terminalId === 't2');
+  t.labels = { 'codex.model': 'fixture-model', 'agy.model': 'private', effort: 'high' };
+  assert.equal(row().model, 'fixture-model');
+  assert.equal('effort' in row(), false);
+  t.labels['codex.model'] = 'updated-model';
+  assert.equal(row().model, 'updated-model');
+  for (const provider of ['pi','claude-code','opencode','antigravity']) {
+    a.app = provider;
+    assert.equal('model' in row(), false);
+  }
+  a.app = 'codex';
+  for (const invalid of ['', 'codex', ' padded', 'a\nb', 'x'.repeat(65), null]) {
+    t.labels['codex.model'] = invalid;
+    assert.equal('model' in row(), false);
+  }
+  t.state = 'finished';
+  assert.equal(row(), undefined);
 });

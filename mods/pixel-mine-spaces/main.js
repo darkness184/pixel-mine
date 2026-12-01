@@ -9,7 +9,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { agents, terminals, spaces, machines, panes, run, openOverlay, closeOverlay, props, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, nextCommand } from "herdr";
 import { projectAgentRegistry } from "./agent-registry.js";
-import { pickChibi, resolveCharacterName } from "./character-lookup.js";
+import { monitorCharacter, ROSTER } from "./character-lookup.js";
 import { describeSpaces, navigationTarget, spacesPanelHeight } from "./presentation.js";
 import {
   assignRandomSpaceMaterial,
@@ -476,7 +476,7 @@ export default class Spaces extends View {
       const group = this.agentRegistry.get(JSON.stringify([r.w.machine ?? null, id]));
       const parent = this.row(r, t, entry, group, dragIndex);
       if (!group || !this.expandedSpaces.has(group.spaceKey)) return [parent];
-      return [parent, ...group.rows.map(agent => this.agentRow(agent, t))];
+      return [parent, ...this.agentRows(group.rows, t)];
     };
     // Where the active space's row lands among the children this returns: the list scrolls by its direct
     // children, and machine headers, login notes and loading rows count too.
@@ -908,16 +908,37 @@ export default class Spaces extends View {
       }).child(svg("mods/workspace-chrome/chevron-" + (open ? "down" : "right") + ".svg").size(12));
   }
 
-  agentRow(agent, t) {
-    const name = agent.characterName || agent.terminalId;
+  agentRows(rows, t) {
+    const byName = new Map();
+    for (const row of rows) {
+      const name = (row.characterName || row.terminalId).trim().toLowerCase();
+      if (!byName.has(name)) byName.set(name, []);
+      byName.get(name).push(row.agentKey);
+    }
+    const suffix = new Map();
+    for (const keys of byName.values()) {
+      if (keys.length > 1) keys.sort().forEach((key, i) => suffix.set(key, i + 1));
+    }
+    return rows.map(row => this.agentRow(row, t, suffix.get(row.agentKey)));
+  }
+
+  agentRow(agent, t, ordinal) {
+    const base = agent.characterName || agent.terminalId;
+    const name = ordinal ? base + " #" + ordinal : base;
+    const size = 26;
+    const avatar = ROSTER.some(c => c.id === agent.characterId)
+      ? div().relative().size(size).flex_none().overflow_hidden()
+        .child(image("mods/pixel-mine/sprites/chibi/" + agent.characterId + "/atlas.png")
+          .absolute().left(0).top(0).w(4 * size).h(6 * size))
+      : h_flex().size(size).flex_none().rounded(4).items_center().justify_center().bg(t.surface)
+        .text_size(10).text_color(t.muted).child(Array.from(base)[0]);
     const status = agent.status[0].toUpperCase() + agent.status.slice(1);
     const metadata = [agent.provider, agent.model, agent.effort].filter(Boolean).join(" \u00b7 ");
-    const label = [name, status, metadata].filter(Boolean).join(" \u00b7 ");
+    const label = [name, status, metadata, agent.terminalId].filter(Boolean).join(" \u00b7 ");
     return h_flex().id("member-" + agent.agentKey).h(32).flex_none().pl(25).pr(8).gap(7).items_center()
       .tooltip(label).accessibility_label(label)
       .child(div().w(2).h(23).flex_none().bg(t.border))
-      .child(h_flex().size(18).flex_none().rounded(4).items_center().justify_center().bg(t.surface)
-        .text_size(10).text_color(t.muted).child(Array.from(name)[0]))
+      .child(avatar)
       .child(v_flex().min_w(0).flex_1()
         .child(h_flex().items_center().gap(6)
           .child(div().min_w(0).flex_1().truncate().text_size(12).text_color(t.foreground).child(name))
@@ -994,7 +1015,7 @@ export default class Spaces extends View {
             const label = count + " " + status;
             return div().id(group.spaceKey + status).flex_none().text_size(10).font_semibold()
               .tooltip(label).accessibility_label(label).text_color(treeColor(t, status))
-              .child(({ working: "W", idle: "I", blocked: "B", error: "E" })[status] + count);
+              .child(({ working: "\u25b6", idle: "\u25cb", blocked: "\u2016", error: "!" })[status] + count);
           })),
       );
     return this.keyboardTarget(row, w.id, t, group);
@@ -1062,10 +1083,7 @@ export default class Spaces extends View {
     }
     if (changed) setShared("space.colors", kept);
     const ps = panes();
-    this.agentRegistry = projectAgentRegistry(sp, agents(), ps, terminals(), machines(), worker => {
-      const character = pickChibi(worker.space, worker.address);
-      return { characterId: character.id, characterName: resolveCharacterName(worker, character, shared) };
-    });
+    this.agentRegistry = projectAgentRegistry(sp, agents(), ps, terminals(), machines(), monitorCharacter);
     const list = this.grouped(t, collapsed, sp, ps);
     const expanded = localStorage.getItem("pixel-mine.spaces-expanded.v1") === 'true';
     const desiredHeight = spacesPanelHeight(list.length, expanded,
