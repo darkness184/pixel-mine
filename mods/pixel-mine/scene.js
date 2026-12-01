@@ -1,6 +1,7 @@
 import { isLightTheme } from './card-view.js';
 import { projectClickPixels } from './character-click-vfx.js';
 import { projectProximityPixels } from './world-proximity.js';
+import { projectHeldPixels } from './world-pickup.js';
 import { workerNameTooltip } from './character-names.js';
 import { div, image } from 'gpui-kit';
 import { h_flex, v_flex, Popup } from 'gpui-base';
@@ -534,14 +535,14 @@ function groundContactShadow(pos, spriteSize, cam) {
       .rounded_full().bg('#090512').opacity(0.38));
 }
 
-function bindCharacterPress(el, worker, trackWorker, focusWorker, onMouseUp) {
+function bindCharacterPress(el, worker, trackWorker, focusWorker, onMouseUp, { fromLabel = false } = {}) {
   return el.on_mouse_down('left', (event, cx) => {
     cx.stop_propagation();
-    trackWorker(worker, event);
-  }).on_mouse_up('left', event => onMouseUp?.(event))
+    trackWorker(worker, event, { fromLabel, cx });
+  }).on_mouse_up('left', (event, cx) => onMouseUp?.(event, { worker, fromLabel, cx }))
     .on_click((_event, cx) => {
       cx.stop_propagation();
-      focusWorker(worker, cx);
+      focusWorker(worker, cx, { fromLabel });
       cx.notify();
     });
 }
@@ -597,7 +598,7 @@ function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMou
     .cursor_pointer().tooltip(workerNameTooltip(worker, placed.displayName ?? worker.displayName ?? character.name, status.label))
     .accessibility_label(`${worker.name}, ${placed.displayName ?? worker.displayName ?? character.name}, ${status.label}`)
     .child(labelEl);
-  return bindCharacterPress(label, worker, trackWorker, focusWorker, onMouseUp);
+  return bindCharacterPress(label, worker, trackWorker, focusWorker, onMouseUp, { fromLabel: true });
 }
 
 // Crisp pixel-art icon primitives built on native GPUI-kit div() rectangles (zero DOM/CSS).
@@ -815,14 +816,15 @@ function buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, 
   return { sprite, effect, footShift };
 }
 
-function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover, proximitySample = null) {
+function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover, proximitySample = null, heldSample = null) {
   const { character, status } = worker;
   const { sprite, effect, footShift } = buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, groupAura);
-  const offsetY = proximitySample?.offsetY ?? 0;
+  const offsetX = heldSample?.offsetX ?? 0;
+  const offsetY = (proximitySample?.offsetY ?? 0) + (heldSample?.liftY ?? 0);
   // No hover background, ring, or opacity shift on the sprite wrapper: preserves crisp pixel silhouette.
   const tile = div().id('world-worker-' + pos.key).absolute()
     .on_hover((hovered, cx) => onHover?.(pos.key, hovered, cx))
-    .left(Math.round(pos.screenX - spriteSize / 2))
+    .left(Math.round(pos.screenX - spriteSize / 2 + offsetX))
     .top(Math.round(pos.screenY - spriteSize + footShift + offsetY))
     .size(spriteSize).cursor_pointer()
     .tooltip(workerNameTooltip(worker, worker.displayName ?? character.name, status.label))
@@ -830,7 +832,7 @@ function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAu
     .when(!!effect, el => el.child(skillPixels(effect, true)))
     .child(sprite)
     .when(!!effect, el => el.child(skillPixels(effect, false)));
-  return bindCharacterPress(tile, worker, trackWorker, focusWorker, onMouseUp);
+  return bindCharacterPress(tile, worker, trackWorker, focusWorker, onMouseUp, { fromLabel: false });
 }
 
 // Pointer-transparent visibility pass rendered above foreground occluders ONLY for priority workers
@@ -863,9 +865,11 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   menuOpen = false,
   setMenuOpen = () => {},
   camFocus = null,
+  stageFocus = null,
   onStageResize = null,
   clickReactionFor = null,
   proximityReactionFor = null,
+  heldReactionFor = null,
   onCharacterMouseUp = null,
   onCharacterHover = null,
   previousLabels = null,
@@ -875,7 +879,9 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   onStageMouseDown = null,
   onStageMouseMove = null,
   onStageMouseUp = null,
-  onStageMouseLeave = null,
+  onStageWindowMouseMove = null,
+  onStageWindowMouseUp = null,
+  onStageEscape = null,
   onStageWheel = null,
 } = {}) {
   const cam = stage.camera;
@@ -941,7 +947,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
           const shadow = groundContactShadow(item.pos, spriteSize, cam);
           if (shadow) worldLayers.push(shadow);
         }
-        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover, proximityReactionFor?.(item.pos.key) ?? null));
+        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover, proximityReactionFor?.(item.pos.key) ?? null, heldReactionFor?.(item.pos.key) ?? null));
       }
     }
     // Layer 1.5: Smart per-actor visibility pass above foreground occluders ONLY for priority workers
@@ -999,6 +1005,16 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         div().absolute().left(x).top(y).w(w).h(h).bg(color).opacity(opacity));
   }) : [];
 
+  const heldLayers = (!isOverview && heldReactionFor) ? visibleProjected.flatMap(pos => {
+    const sample = heldReactionFor(pos.key);
+    if (!sample) return [];
+    const pixels = projectHeldPixels(sample, pos, spriteSize);
+    return pixels.filter(({ x, y, w, h }) =>
+      !hudBounds.some(rect => x < rect.x + rect.w && x + w > rect.x && y < rect.y + rect.h && y + h > rect.y))
+      .map(({ x, y, w, h, color, opacity }) =>
+        div().absolute().left(x).top(y).w(w).h(h).bg(color).opacity(opacity));
+  }) : [];
+
   // The additive pixels stay readable above foreground art. Nameplates,
   // activity cues and the HUD keep their established top layers.
   const clickLayers = clickReactionFor ? visibleProjected.flatMap(pos => {
@@ -1033,10 +1049,17 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
     .child(
       div().id('pixel-mine-stage-canvas').relative().w_full().h(stage.height).flex_none().rounded(6).overflow_hidden()
         .bg(t.chrome).border_1().border_color(t.border)
+        .when(!!stageFocus, el2 => el2.track_focus(stageFocus).on_key_down((event, cx) => {
+          if (event.keystroke === 'escape' && onStageEscape) {
+            onStageEscape(cx);
+          }
+        }))
         .when(!isOverview && isDraggingMap, el2 => el2.cursor_grabbing())
         .when(!isOverview && !isDraggingMap, el2 => el2.cursor_grab())
         .when(!!onStageMouseDown, el2 => el2.on_mouse_down('left', (event, cx) => onStageMouseDown(event, cx)))
         .when(!!onStageMouseMove, el2 => el2.on_mouse_move((event, cx) => onStageMouseMove(event, cx)))
+        .when(!!onStageWindowMouseMove, el2 => el2.on_window_mouse_move((event, cx) => onStageWindowMouseMove(event, cx)))
+        .when(!!onStageWindowMouseUp, el2 => el2.on_window_mouse_up('left', (event, cx) => onStageWindowMouseUp(event, cx)))
         .when(!!onStageMouseUp, el2 => el2
           .on_mouse_up('left', (event, cx) => onStageMouseUp(event, cx))
           // Herdr 0.1.16 delivers mouse movement only over the canvas.
@@ -1049,6 +1072,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         .child(image(experimentalIslandArt).absolute().left(cam.offsetX).top(cam.offsetY).w(cam.mapW).h(cam.mapH))
         .children(worldLayers)
         .children(proximityLayers)
+        .children(heldLayers)
         .children(clickLayers)
         .children(labelLayers)
         .when(!!overviewCue, el2 => el2.child(overviewCue))

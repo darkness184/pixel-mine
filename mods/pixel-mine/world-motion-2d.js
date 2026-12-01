@@ -330,6 +330,11 @@ export class WorldMotion2D {
         this.stats.regionsVisited.add(actor.region);
       }
 
+      if (actor.held) {
+        actor.eligible = false;
+        actor.workplaceReady = false;
+        continue;
+      }
       actor.frameMs = worker.walk?.frameDurationMs ?? 125;
       const isEligible =
         this.visible &&
@@ -1774,6 +1779,46 @@ export class WorldMotion2D {
     this.stats.routesStarted++;
     this.stats.maxConcurrentObserved = Math.max(this.stats.maxConcurrentObserved, this.activeMoverCount());
     return { ok: true, distance: route.distance, points: route.points };
+  }
+
+  // Authoritative pickup/drag/drop intents (Task 23D): WorldMotion2D remains sole canonical (x, y) writer.
+  beginHeld(key, now = 0) {
+    const actor = this.actors.get(key);
+    if (!actor) return false;
+    this.stopActorInPlace(actor, now, { interrupted: true });
+    actor.held = true;
+    actor.state = 'held';
+    actor.nextOpportunityAt = undefined;
+    return true;
+  }
+
+  moveHeld(key, x, y) {
+    const actor = this.actors.get(key);
+    if (!actor || !actor.held || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+    const nx = Math.max(0, Math.min(1536, Math.round(x)));
+    const ny = Math.max(0, Math.min(1024, Math.round(y)));
+    if (nx === actor.x && ny === actor.y) return false;
+    if (Math.abs(nx - actor.x) >= 2) actor.facing = nx < actor.x ? 'left' : 'right';
+    actor.x = nx;
+    actor.y = ny;
+    actor.region = regionAt(nx, ny) ?? actor.region;
+    return true;
+  }
+
+  dropHeld(key, pos, now = 0) {
+    const actor = this.actors.get(key);
+    if (!actor) return false;
+    if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y) && isPointWalkable(pos.x, pos.y)) {
+      actor.x = Math.round(pos.x);
+      actor.y = Math.round(pos.y);
+      actor.region = regionAt(actor.x, actor.y) ?? pos.region ?? actor.region;
+    }
+    actor.held = false;
+    actor.state = 'rest';
+    actor.phase = 0;
+    actor.route = null;
+    actor.nextOpportunityAt = now + this.randRange(this.restMinMs, this.restMaxMs);
+    return true;
   }
 
   position(key) {
