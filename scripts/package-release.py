@@ -6,7 +6,7 @@ runtime files required by Herdr Desktop (layout, theme, and three runtime mods).
 
 Usage:
     python scripts/package-release.py
-    python scripts/package-release.py --output-dir dist --name pixel-mine-v0.1.0-rc.3
+    python scripts/package-release.py --output-dir dist --name pixel-mine-v0.1.0-rc.4
     python scripts/package-release.py --skip-double-check
 """
 
@@ -419,8 +419,8 @@ def main() -> int:
     )
     parser.add_argument(
         "--name",
-        default="pixel-mine-v0.1.0-rc.3",
-        help="Release base filename without extension (default: pixel-mine-v0.1.0-rc.3)",
+        default="pixel-mine-v0.1.0-rc.4",
+        help="Release base filename without extension (default: pixel-mine-v0.1.0-rc.4)",
     )
     parser.add_argument(
         "--profile",

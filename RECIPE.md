@@ -58,7 +58,7 @@ Pixel Mine uses the bundled **Sakura Night** companion theme (`themes/pixel-mine
 | Mod Folder | License | Role & `props` |
 | --- | --- | --- |
 | `mods/pixel-mine/` | `MIT` (cleared code) | Main controller (`main.js` + 28 ES modules including `provider-scope.js` + `codex-quota.py`). Handles `props.part`: `"brand"`, `"mine"` (with `"showFocusBar": true`, optional `"reducedMotion"` and `"frameDurations"`), `"status"`, `"footer"`, plus overlay dialogs `"character-picker"`, `"character-name"`, and `"world-settings"`. |
-| `mods/pixel-mine-spaces/` | `Apache-2.0` (adapted from Herdr `spaces` `v0.1.16`) | Compact Spaces sidebar with git branch/worktree grouping, drag reorder, and keyboard navigation (`"focusable": true`). |
+| `mods/pixel-mine-spaces/` | `Apache-2.0` (adapted from Herdr `spaces` `v0.1.16`) | Compact Spaces sidebar with Hierarchical Space Tree (`agent-registry.js`, `character-lookup.js`), per-Space manual expansion, Native Order / Attention First sorting, static character portraits, direct local terminal navigation (`pane.focus`), 24 Space materials, git branch/worktree grouping, drag reorder, and keyboard navigation (`"focusable": true`). Remote agent rows remain read-only. |
 | `mods/pixel-mine-effects/` | `MIT` | `420×325 px` Visual Effects dialog synchronizing `pixel-mine.ambient.enabled`, `pixel-mine.interactions.enabled`, and `pixel-mine.skill-vfx.enabled` via `shared` state and `globalThis.__pixelMineHost`. |
 
 Shipped Herdr mods reused by `layouts/pixel-mine.json`: `tabs`, `pane`, `files`, `changes` (and `status` invokes `mod.open { name: "company-switcher" }` on the `SWITCHER` button).
@@ -75,7 +75,7 @@ Shipped Herdr mods reused by `layouts/pixel-mine.json`: `tabs`, `pane`, `files`,
   - `python` / `python3 <appHome>/mods/pixel-mine/codex-quota.py`: optional local stdlib helper that queries the user's own signed-in `codex app-server` (`account/rateLimits/read`) every 2 minutes when local Codex workers are visible in Cards View. Makes no direct HTTP requests itself and skips remote machines.
   - `powershell.exe` (Windows only, via `mods/pixel-mine/world-asset-digests.js`): fixed-allowlist `Get-FileHash` SHA-256 verification of shipped Walk, occlusion, and backdrop PNGs only when Herdr's native binary `readFile` sandbox denies binary reads.
   - *Public provider scope:* Unsupported third-party CLI quota probes are disabled in public builds via `mods/pixel-mine/provider-scope.js`; any agent reporting Herdr OSC 7501 status animates normally.
-- **Persistent `shared.json` keys written:** `pixel-mine.pick.<space>.<address>`, `pixel-mine.character-names.v1.<key>`, `pixel-mine.space-material-icons.v1`, `pixel-mine.ambient.enabled`, `pixel-mine.interactions.enabled`, `pixel-mine.skill-vfx.enabled`, `pixel-mine.world-stage.v1`, `pixel-mine.world-stage-camera.v1`, `pixel-mine.world-stage-zoom.v1`, `pixel-mine.world-shelf-compact.v1`.
+- **Persistent `shared.json` keys written:** `pixel-mine.pick.<space>.<address>`, `pixel-mine.character-names.v1.<key>`, `pixel-mine.space-material-icons.v1`, `pixel-mine.space-tree-preferences.v1.<key>`, `pixel-mine.ambient.enabled`, `pixel-mine.interactions.enabled`, `pixel-mine.skill-vfx.enabled`, `pixel-mine.world-stage.v1`, `pixel-mine.world-stage-camera.v1`, `pixel-mine.world-stage-zoom.v1`, `pixel-mine.world-shelf-compact.v1`.
 
 ### Asset requirements (92 runtime PNGs: 44 character/island/card PNGs + 48 Space material PNGs, all 8-bit RGBA)
 

@@ -6,13 +6,13 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ## 1. Current Branch & Baseline
 
-- **Published Pre-Release:** `v0.1.0-rc.2` (`main` at `2eef5ec`, Herdr Gallery verified)
-- **Active Feature Branch:** `feat/space-material-icons` (branched from `fix/universal-theme-compatibility` at `f86cffb`)
+- **Published Pre-Release:** `v0.1.0-rc.3` (`main` at `9b6141f4cd4595287925a4a33b27370c685c44cf`)
+- **Active Feature Branch:** `feat/hierarchical-agent-monitor` (branched from published `v0.1.0-rc.3` at `9b6141f`)
 - **Previous Accepted Checkpoints:**
   - `2eef5ec` — Public `v0.1.0-rc.2` release (`Task 20C.2`)
-  - `f86cffb` — Universal theme compatibility fixes (`Task 21A`, personal runtime upgrade accepted in `Task 21B`)
-  - `fe976d9` — Eight adaptive character theme families (`Task 21D.4`, owner-approved)
-- **Active Task:** `Task 21E` — Simplified `README.md`, refreshed native RC.3 public media, `v0.1.0-rc.3` (*Material & Adaptive Theme Update*) release notes and deterministic package prepared locally (`RC.3 READY FOR PUBLICATION`; not yet published).
+  - `9b6141f` — Public `v0.1.0-rc.3` release (*Material & Adaptive Theme Update*)
+  - `d48d7e8` — Phase 22 Hierarchical Global Agent Monitor implementation (`Task 22A–22E`, isolated integration `22F.1`, personal installation `22F.2`, and owner manual acceptance all passed)
+- **Active Task:** `Task 22G` — `v0.1.0-rc.4` (*Global Agent Monitor*) release preparation complete locally (`RC.4 READY FOR PUBLICATION`; awaiting separate explicit publication approval).
 - **Repository Separation:** The public `pixel-mine` repository remains independent from the private development repository (`PUBLIC_RELEASE_BUILD = true`).
 
 ---
@@ -79,9 +79,8 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ## 6. Roadmap and Publication Restrictions
 
-- **Phase 21:** `v0.1.0-rc.3` (*Material & Adaptive Theme Update*) implementation, 24 Space material icons redistribution approval, simplified `README.md`, refreshed native public media, release notes, and deterministic package (`pixel-mine-v0.1.0-rc.3.zip`) are prepared locally (`RC.3 READY FOR PUBLICATION`).
-- **Phase 22:** Global Agent Monitor across Spaces.
-- **Phase 23:** Interactive Characters and Environment.
-- **Phase 24:** Performance Benchmark, Rendering Optimization and Scalability Validation.
-- Phase 22–24 are roadmap items only; none are implemented in `v0.1.0-rc.3`.
-- Do not push, publish, merge public `main`, or create/modify release tags (`v0.1.0-rc.1`, `v0.1.0-rc.2`, `v0.1.0-rc.3`) without explicit owner publication authorization.
+- **Phase 21 (`v0.1.0-rc.3`):** Published (`9b6141f`).
+- **Phase 22 (`v0.1.0-rc.4` — Global Agent Monitor):** Implementation (`d48d7e8`), isolated integration (`22F.1`), personal runtime installation (`22F.2`), owner manual acceptance, and local release preparation (`22G`) completed (`RC.4 READY FOR PUBLICATION`; awaiting explicit publication authorization).
+- **Phase 23 — Interactive Character & Environment (targeting `v0.1.0-rc.5`):** Planned roadmap item only; not implemented.
+- **Phase 24 — Performance & Scalability (targeting `v0.1.0-rc.6`):** Planned roadmap item only; not implemented.
+- Do not push, publish, merge public `main`, or create/modify release tags (`v0.1.0-rc.1`–`v0.1.0-rc.4`) without explicit owner publication authorization.
