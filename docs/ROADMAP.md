@@ -19,24 +19,21 @@
 
 ---
 
-## Phase 21 — Adaptive Themes and `v0.1.0-rc.3` *(Prepared — Pending Publication Authorization)*
+## Phase 21 — Adaptive Themes and `v0.1.0-rc.3` *(Published)*
 
-- Completed 24 customizable Space materials with automatic and random assignment (`Task 21C–21D.1`).
-- Completed eight character theme families with sixteen native Light/Dark appearance variants while preserving every existing theme ID and both Sakura palettes (`Task 21D.2–21D.4`).
-- Completed concise product-focused `README.md`, refreshed native RC.3 public media, `RECIPE.md` manual install instructions, and `v0.1.0-rc.3` release packaging (`Task 21E`).
-- Owner approved RC.3 implementation and redistribution of all 24 Space material icons under the Pixel Mine Artwork License; awaiting explicit public release authorization before pushing or tagging `v0.1.0-rc.3`.
+- Published `v0.1.0-rc.3` (*Material & Adaptive Theme Update*, `9b6141f`) with 24 Space materials, automatic/random assignment, 8 adaptive character theme families (16 Light/Dark variants), and simplified README.
 
-## Phase 22 — Global Agent Monitor across Spaces
+## Phase 22 — Global Agent Monitor (`v0.1.0-rc.4` — Prepared, Pending Publication Authorization)
 
-- Plan and build a global view of agents across Spaces while keeping scope and current-Space activity clear.
-- Planned roadmap item only; not yet implemented.
+- Hierarchical Space Tree inside the Spaces sidebar with cross-Space local agent visibility, static character portraits, semantic status counts, adaptive provider/Codex model metadata, single-click local terminal navigation, Native Order / Attention First sorting, and persistent per-Space preferences.
+- Implementation (`d48d7e8`), isolated integration (`22F.1`), personal installation (`22F.2`), owner manual acceptance, and local RC.4 release preparation (`22G`) completed; awaiting separate explicit publication approval.
 
-## Phase 23 — Interactive Characters and Environment
+## Phase 23 — Interactive Character & Environment *(Targeting `v0.1.0-rc.5`)*
 
 - Extend character and environment interaction following owner-approved designs.
 - Preserve navigation, workplace behavior, and artwork integrity. Planned roadmap item only; not yet implemented.
 
-## Phase 24 — Performance Benchmark, Rendering Optimization and Scalability Validation
+## Phase 24 — Performance & Scalability *(Targeting `v0.1.0-rc.6`)*
 
 - Establish representative benchmarks, measure rendering costs, and validate scalability before optimization.
 - Planned roadmap item only; not yet implemented.

@@ -138,3 +138,10 @@ All isolated runs executed the exact unpacked candidate in a disposable `HERDR_A
 - **Preservation:** Personal `mods/pixel-mine/provider-scope.js` (`PUBLIC_RELEASE_BUILD = false`), `shared.json`, `settings.json`, `layouts/pixel-mine.json`, all 16 native themes, all 92 PNG artwork digests, unrelated mods, active Spaces, active terminals, and focused pane were preserved without restarting Herdr Desktop or interrupting any session.
 - **Post-install verification:** `3/3` installed `herdr-app check` passes, `4/4` installed Spaces module SHA-256 matches, `92/92` PNG digests verified, `16/16` themes verified, live host layout `pixel-mine` with `0` host runtime errors, and exact pre-upgrade Spaces/terminals/focused pane preserved.
 - **Pending gate:** Owner live physical-device manual acceptance in regular Herdr Desktop (chevron/material/sort hit regions, mouse wheel scrolling, inactive-Space row single-click navigation, physical drag/Tab traversal, and preference persistence). No push, merge, tag, or Task 22G publication performed.
+
+## 22G · RC.4 Release Preparation (Ready for Publication Approval)
+
+- **Owner Manual Acceptance:** **PASSED** on the installed personal Herdr Desktop runtime (`0` host errors, all 6 active terminals preserved; current UI design explicitly approved with zero further UI/feature changes).
+- **Release Identity:** `v0.1.0-rc.4` — *Pixel Mine v0.1.0-rc.4 — Global Agent Monitor* (Pre-release).
+- **Prepared Deliverables:** Concise RC.4 update to `README.md`, updated `RECIPE.md`, refreshed sanitized native RC.4 public media (`preview.png`, `docs/media/global-monitor-showcase.png`, `docs/media/gameplay-demo.gif`, `docs/media/github-social-preview.png`), `docs/RELEASE-NOTES-v0.1.0-rc.4.md`, updated `ASSET_LICENSES.md`/`PROJECT-STATUS.md`/`ROADMAP.md`, and deterministic public release artifacts (`dist/pixel-mine-v0.1.0-rc.4.{zip,manifest.json,sha256.txt}`).
+- **Publication Gate:** Local release preparation commit only (`RC.4 READY FOR PUBLICATION`). No push, merge to `main`, tag creation, GitHub release, social preview upload, or Gallery submission performed until separate explicit owner publication approval.

@@ -22,17 +22,19 @@ For manual installation, rollback steps, and full setup details, see [RECIPE.md]
 
 ## Features
 
-- Live AI agent status and terminal navigation.
+- Expandable Spaces with cross-Space agent visibility, static character portraits, live reported statuses, direct local terminal navigation, Attention First sorting, and remembered Space preferences.
+- Live AI agent status, terminal navigation, and optional reported model metadata where available.
 - 8 animated characters with custom names.
-- Cards View and interactive Sakura Island.
-- 24 customizable Space materials.
-- Automatic and random material selection.
+- Current-Space Cards View and interactive Sakura Island.
+- 24 customizable Space materials with automatic and random selection.
 - 8 character themes with Light/Dark variants.
 - Pomodoro focus timer.
 - Optional Codex quota monitoring.
 - AI-assisted custom character creation.
 
 ## Screenshots & Demo
+
+![Global Agent Monitor — Space Tree, Attention First & Direct Navigation](docs/media/global-monitor-showcase.png)
 
 ![Cards View and Sakura Island World View](docs/media/cards-world-showcase.png)
 
