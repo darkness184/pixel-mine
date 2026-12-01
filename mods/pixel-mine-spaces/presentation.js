@@ -43,3 +43,20 @@ export function navigationTarget(ids, focused, key) {
   const next = index + (key === 'up' ? -1 : 1);
   return ids[Math.max(0, Math.min(ids.length - 1, next))];
 }
+
+// Separate shared keys allow independent Space updates without rewriting a global map.
+export const treePreferenceKey = spaceKey => 'pixel-mine.space-tree-preferences.v1.' + spaceKey;
+
+export function treePreference(raw) {
+  return {
+    expanded: raw?.version === 1 && raw.expanded === true,
+    sort: raw?.version === 1 && raw.sort === 'attention' ? 'attention' : 'native',
+  };
+}
+
+export function sortedAgentRows(rows, mode) {
+  if (mode !== 'attention') return rows;
+  const priority = { error: 0, blocked: 1, working: 2, idle: 3 };
+  const rank = row => priority[row.status] ?? 4;
+  return [...rows].sort((a, b) => rank(a) - rank(b) || a.nativeOrder - b.nativeOrder);
+}

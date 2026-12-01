@@ -7,10 +7,10 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import { agents, terminals, spaces, machines, panes, run, openOverlay, closeOverlay, props, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, nextCommand } from "herdr";
+import { focused, notify, agents, terminals, spaces, machines, panes, run, openOverlay, closeOverlay, props, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, nextCommand } from "herdr";
 import { projectAgentRegistry } from "./agent-registry.js";
 import { monitorCharacter, ROSTER } from "./character-lookup.js";
-import { describeSpaces, navigationTarget, spacesPanelHeight } from "./presentation.js";
+import { describeSpaces, navigationTarget, sortedAgentRows, treePreferenceKey, treePreference, spacesPanelHeight } from "./presentation.js";
 import {
   assignRandomSpaceMaterial,
   ensureSpaceMaterials,
@@ -132,7 +132,7 @@ export default class Spaces extends View {
     this.scroll = ScrollHandle.new(); // the list's position: the active space is brought into view through it
     this.rowFocus = new Map();
     this.rowIndexes = new Map();
-    this.expandedSpaces = new Set();
+    this.treeHandles = new Map();
     this.newFocus = cx.focus_handle();
     this.compactFocus = cx.focus_handle();
     this.syncRowFocus(spaces(), cx);
@@ -189,9 +189,7 @@ export default class Spaces extends View {
   keyboardRow(event, cx, id, group) {
     const key = event.keystroke;
     if (group && (key === "left" || key === "right")) {
-      if (key === "right") this.expandedSpaces.add(group.spaceKey);
-      else this.expandedSpaces.delete(group.spaceKey);
-      cx.notify();
+      this.changePreference(group.spaceKey, { expanded: key === "right" }, cx);
     } else if (key === "enter" || key === "space") {
       run("space.select", { id });
     } else {
@@ -211,6 +209,27 @@ export default class Spaces extends View {
   }
 
   checkNew(cx) {
+    let handlesChanged = false;
+    for (const key of this.visibleTreeHandles ?? []) {
+      if (!this.treeHandles.has(key)) {
+        this.treeHandles.set(key, cx.focus_handle());
+        handlesChanged = true;
+      }
+    }
+    for (const [key, handle] of this.treeHandles) {
+      if (!this.visibleTreeHandles?.has(key)) {
+        handle.release();
+        this.treeHandles.delete(key);
+      }
+    }
+    if (handlesChanged) cx.notify();
+    if (this.pendingNavigation) {
+      const target = this.pendingNavigation;
+      this.pendingNavigation = null;
+      const actual = focused();
+      if (actual?.space !== target.spaceId || actual?.pane !== target.paneId || actual?.terminal !== target.terminalId)
+        notify({ title: "Could not confirm agent focus", level: "warning" });
+    }
     const now = Date.now();
     const sp = spaces();
     const assignedMaterials = this.ensureMaterialsForSpaces(sp);
@@ -474,9 +493,10 @@ export default class Spaces extends View {
       if (r.w.active) this.activeAt = index;
       if (collapsed) return [this.compact(r, t, entry)];
       const group = this.agentRegistry.get(JSON.stringify([r.w.machine ?? null, id]));
-      const parent = this.row(r, t, entry, group, dragIndex);
-      if (!group || !this.expandedSpaces.has(group.spaceKey)) return [parent];
-      return [parent, ...this.agentRows(group.rows, t)];
+      const pref = treePreference(group && shared(treePreferenceKey(group.spaceKey)));
+      const parent = this.row(r, t, entry, group, dragIndex, pref);
+      if (!group || !pref.expanded) return [parent];
+      return [parent, ...this.agentRows(sortedAgentRows(group.rows, pref.sort), t, group)];
     };
     // Where the active space's row lands among the children this returns: the list scrolls by its direct
     // children, and machine headers, login notes and loading rows count too.
@@ -892,8 +912,66 @@ export default class Spaces extends View {
       .child(h_flex().flex_none().gap(6).items_center().child(resetBtn).child(randomBtn).child(cancelBtn));
   }
 
-  disclosure(group, name, t) {
-    const open = this.expandedSpaces.has(group.spaceKey);
+  changePreference(spaceKey, patch, cx) {
+    const key = treePreferenceKey(spaceKey);
+    const raw = shared(key);
+    if (raw?.version != null && raw.version !== 1) {
+      notify({ title: "Unsupported Space tree preference version", level: "warning" });
+      return;
+    }
+    const current = treePreference(raw);
+    const next = { ...current, ...patch };
+    if (current.expanded === next.expanded && current.sort === next.sort) return;
+    setShared(key, { version: 1, ...next });
+    cx.notify();
+  }
+
+  treeHandle(key) {
+    this.visibleTreeHandles.add(key);
+    return this.treeHandles.get(key);
+  }
+
+  sortControl(group, pref, t) {
+    const attention = pref.sort === "attention";
+    const label = "Sort: " + (attention ? "Attention First" : "Native Order");
+    const stop = (_e, context) => context.stop_propagation();
+    const toggle = (e, context) => {
+      stop(e, context);
+      this.changePreference(group.spaceKey, { sort: attention ? "native" : "attention" }, context);
+    };
+    const handle = this.treeHandle("sort-" + group.spaceKey);
+    return h_flex().id("sort-" + group.spaceKey).size(20).flex_none().items_center().justify_center()
+      .when(Boolean(handle), el => el.track_focus(handle).tab_stop(true))
+      .rounded(4).border_1().border_color("#00000000").focus(s => s.border_color(t.accent))
+      .cursor_pointer().role("button").tooltip(label).accessibility_label(label)
+      .text_color(attention ? t.accent : t.muted).hover(s => s.bg(t.hover))
+      .on_mouse_down("left", stop).on_mouse_up("left", stop).on_mouse_down("right", stop)
+      .on_click(toggle).on_key_down((e, context) => {
+        if (e.keystroke === "enter" || e.keystroke === "space") toggle(e, context);
+      }).child(attention ? "!" : "\u21c5");
+  }
+
+  navigateAgent(target) {
+    this.pendingNavigation = null;
+    const ps = panes();
+    const live = projectAgentRegistry(spaces(), agents(), ps, terminals(), machines(), () => ({}));
+    const group = live.get(target.spaceKey);
+    const row = group?.rows.find(r => r.agentKey === target.agentKey);
+    if (group?.machine !== null || !row || row.terminalId !== target.terminalId ||
+        row.paneId !== target.paneId || row.tabId !== target.tabId ||
+        ps.filter(p => p.pane === row.paneId).length !== 1) {
+      notify({ title: "Agent pane unavailable", level: "warning" });
+      return;
+    }
+    try {
+      run("pane.focus", { pane: row.paneId });
+      this.pendingNavigation = { ...row, spaceId: group.spaceId };
+    } catch {
+      notify({ title: "Could not focus agent pane", level: "warning" });
+    }
+  }
+
+  disclosure(group, name, t, open) {
     const label = (open ? "Collapse " : "Expand ") + name;
     const stop = (_event, cx) => cx.stop_propagation();
     return h_flex().id("disclose-" + group.spaceKey).w(18).h(22).flex_none().items_center().justify_center()
@@ -902,13 +980,11 @@ export default class Spaces extends View {
       .on_mouse_down("left", stop).on_mouse_up("left", stop).on_mouse_down("right", stop)
       .on_click((_event, cx) => {
         cx.stop_propagation();
-        if (open) this.expandedSpaces.delete(group.spaceKey);
-        else this.expandedSpaces.add(group.spaceKey);
-        cx.notify();
+        this.changePreference(group.spaceKey, { expanded: !open }, cx);
       }).child(svg("mods/workspace-chrome/chevron-" + (open ? "down" : "right") + ".svg").size(12));
   }
 
-  agentRows(rows, t) {
+  agentRows(rows, t, group) {
     const byName = new Map();
     for (const row of rows) {
       const name = (row.characterName || row.terminalId).trim().toLowerCase();
@@ -919,10 +995,10 @@ export default class Spaces extends View {
     for (const keys of byName.values()) {
       if (keys.length > 1) keys.sort().forEach((key, i) => suffix.set(key, i + 1));
     }
-    return rows.map(row => this.agentRow(row, t, suffix.get(row.agentKey)));
+    return rows.map(row => this.agentRow(row, t, suffix.get(row.agentKey), group));
   }
 
-  agentRow(agent, t, ordinal) {
+  agentRow(agent, t, ordinal, group) {
     const base = agent.characterName || agent.terminalId;
     const name = ordinal ? base + " #" + ordinal : base;
     const size = 26;
@@ -935,7 +1011,7 @@ export default class Spaces extends View {
     const status = agent.status[0].toUpperCase() + agent.status.slice(1);
     const metadata = [agent.provider, agent.model, agent.effort].filter(Boolean).join(" \u00b7 ");
     const label = [name, status, metadata, agent.terminalId].filter(Boolean).join(" \u00b7 ");
-    return h_flex().id("member-" + agent.agentKey).h(32).flex_none().pl(25).pr(8).gap(7).items_center()
+    const row = h_flex().id("member-" + agent.agentKey).h(32).flex_none().pl(25).pr(8).gap(7).items_center()
       .tooltip(label).accessibility_label(label)
       .child(div().w(2).h(23).flex_none().bg(t.border))
       .child(avatar)
@@ -944,9 +1020,29 @@ export default class Spaces extends View {
           .child(div().min_w(0).flex_1().truncate().text_size(12).text_color(t.foreground).child(name))
           .child(div().flex_none().text_size(10).text_color(treeColor(t, agent.status)).child(status)))
         .child(div().h(13).min_w(0).truncate().text_size(10).text_color(t.muted).child(metadata)));
+    if (group?.machine !== null || group.availability !== "ready") return row;
+    const id = "member-" + agent.agentKey;
+    const handle = this.treeHandle(id);
+    return row.when(Boolean(handle), el => el.track_focus(handle).tab_stop(true)).role("button").cursor_pointer()
+      .border_1().border_color("#00000000").focus(s => s.border_color(t.accent)).hover(s => s.bg(t.hover))
+      .on_mouse_down("left", (_event, context) => {
+        context.stop_propagation();
+        this.pressedAgent = agent;
+      }).on_mouse_up("left", (_event, context) => context.stop_propagation())
+      .on_click((_event, context) => {
+        context.stop_propagation();
+        const down = this.pressedAgent;
+        const same = down?.agentKey === agent.agentKey && down.paneId === agent.paneId && down.spaceKey === agent.spaceKey;
+        this.pressedAgent = null;
+        if (same) this.navigateAgent(agent);
+      }).on_key_down((event, context) => {
+        if (event.keystroke !== "enter") return;
+        context.stop_propagation();
+        this.navigateAgent(agent);
+      });
   }
 
-  row({ w, i, g, tree }, t, entry, group, fromIndex) {
+  row({ w, i, g, tree }, t, entry, group, fromIndex, pref) {
     const on = w.active;
     const tooltip = this.spaceTooltip(w, entry);
     const colors = shared("space.colors") ?? {};
@@ -1002,7 +1098,7 @@ export default class Spaces extends View {
           .gap(6)
           .min_w(0)
           .items_center()
-          .when(Boolean(group), el => el.child(this.disclosure(group, entry.label, t)))
+          .when(Boolean(group), el => el.child(this.disclosure(group, entry.label, t, pref.expanded)))
           .when(Boolean(tree), el => el.pl(10).child(svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.dim)))
           .when(!tree, el => el.child(this.spaceIconBadge(w, entry, fill, t)))
           .child(div().flex_1().min_w(0).overflow_hidden().whitespace_nowrap().text_ellipsis_middle()
@@ -1010,6 +1106,7 @@ export default class Spaces extends View {
           .when(Boolean(entry.suffix), el => el.child(div().max_w(64).flex_none().truncate()
             .text_size(10).text_color(t.dim).child(entry.suffix)))
           .child(this.gitTail(g, tree, w, entry.label, t))
+          .when(Boolean(group && pref.expanded), el => el.child(this.sortControl(group, pref, t)))
           .children(["working", "idle", "blocked", "error"].filter(status => group?.counts[status] > 0).map(status => {
             const count = group.counts[status];
             const label = count + " " + status;
@@ -1084,6 +1181,7 @@ export default class Spaces extends View {
     if (changed) setShared("space.colors", kept);
     const ps = panes();
     this.agentRegistry = projectAgentRegistry(sp, agents(), ps, terminals(), machines(), monitorCharacter);
+    this.visibleTreeHandles = new Set();
     const list = this.grouped(t, collapsed, sp, ps);
     const expanded = localStorage.getItem("pixel-mine.spaces-expanded.v1") === 'true';
     const desiredHeight = spacesPanelHeight(list.length, expanded,
@@ -1135,6 +1233,7 @@ export default class Spaces extends View {
         // A block above (another mod's) growing, or the window resizing, shrinks this list and can push the active space out.
         .on_size_change((_size, cx) => { if (this.activeAt >= 0) { this.scroll.scroll_to_item(this.activeAt); cx.notify(); } })
         .on_mouse_up("left", (_e, cx) => {
+          this.pressedAgent = null;
           if (this.pressed === null) return;
           this.pressed = null;
           this.over = null;

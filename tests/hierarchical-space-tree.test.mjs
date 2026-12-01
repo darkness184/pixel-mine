@@ -18,11 +18,18 @@ function element() {
 }
 globalThis.makeTreeTestElement = element;
 const e = 'globalThis.makeTreeTestElement';
+const store = new Map();
+let writes = 0;
+let native;
+globalThis.treeHost = {
+  shared: key => store.get(key), setShared: (key, value) => { writes++; store.set(key, value); },
+};
 const imports = {
   'gpui-kit': 'export class View {}; export const div=' + e + ', svg=div, image=path=>div().asset(path);',
   'gpui-base': 'export const h_flex=' + e + ', v_flex=h_flex, ScrollHandle={};',
-  'herdr': 'export const machines=()=>[],spaces=()=>[],shared=()=>null;export const ' +
-    'agents terminals panes run openOverlay closeOverlay props exec hc theme setShared watchFolder window layout checking nextCommand'.split(' ')
+  'herdr': 'export const {shared,setShared}=globalThis.treeHost;export const ' +
+    'spaces agents terminals panes machines notify run focused'.split(' ').map(n => n+'=(...args)=>globalThis.nativeTree.'+n+'(...args)').join(',') + ';export const ' +
+    'openOverlay closeOverlay props exec hc theme watchFolder window layout checking nextCommand'.split(' ')
       .map(n => n + '=()=>{throw Error("' + n + '")}').join(',') + ';',
 };
 const hook = registerHooks({ resolve(id, ctx, next) {
@@ -31,13 +38,15 @@ const hook = registerHooks({ resolve(id, ctx, next) {
 let Spaces;
 try { ({ default: Spaces } = await import('../mods/pixel-mine-spaces/main.js')); } finally { hook.deregister(); }
 function nodes(el) { return [el, ...(el?.items ?? []).flatMap(nodes)]; }
-function rig() {
+function rig(reset = true) {
+  if (reset) { store.clear(); writes = 0; }
+  native = globalThis.nativeTree = { machines:()=>[],spaces:()=>[], notify:()=>{} };
   const v = new Spaces();
-  Object.assign(v,{ expandedSpaces:new Set(), rowIndexes:new Map(), rowFocus:new Map(), pressed:null, over:null,
+  Object.assign(v,{ visibleTreeHandles:new Set(), treeHandles:new Map(), rowIndexes:new Map(), rowFocus:new Map(), pressed:null, over:null,
     machines:[], reconnecting:{}, shown:new Set(['a','b']), agentRegistry:new Map() });
   const rows = ['a','b'].map((id,i) => {
     const spaceKey = JSON.stringify([null,id]);
-    v.agentRegistry.set(spaceKey,{spaceKey, counts:{blocked:1},rows:[{agentKey:id, characterName:'Miner',status:'blocked',provider:'Codex'}]});
+    v.agentRegistry.set(spaceKey,{spaceKey, machine:null, availability:'ready', counts:{blocked:1},rows:[{agentKey:id, characterName:'Miner',status:'blocked',provider:'Codex'}]});
     return { w:{id,machine:null,name:id,named:true,active:i===0},i };
   });
   v.ordered = () => rows;
@@ -63,7 +72,7 @@ test('tree disclosure, keyboard and Space events have independent targets', () =
   other.rows=[];other.counts={};other.availability='unavailable';
   assert.equal(render().length,3);
   v.keyboardRow({keystroke:'left'},cx,'b',v.agentRegistry.get('[null,"b"]'));
-  assert.deepEqual([...v.expandedSpaces],['[null,"a"]']);
+  assert.deepEqual([...store.values()].map(p=>p.expanded),[true,false]);
   assert.equal(render().length,2);
 });
 test('summary uses only nonzero registered states and children omit unavailable metadata', () => {
@@ -72,7 +81,7 @@ test('summary uses only nonzero registered states and children omit unavailable 
   assert.ok(parent.some(el=>el?.attrs?.accessibility_label==='1 blocked'));
   assert.ok(!parent.some(el=>el?.attrs?.accessibility_label==='0 idle'));
   const group=v.agentRegistry.get('[null,"a"]');
-  v.expandedSpaces.add(group.spaceKey);
+  v.changePreference(group.spaceKey,{expanded:true},{notify(){}});
   let child=render()[1];
   assert.equal(child.attrs.tooltip,'Miner · Blocked · Codex');
   assert.equal(child.items[2].items.length,2);
@@ -80,7 +89,7 @@ test('summary uses only nonzero registered states and children omit unavailable 
   child=render()[1];
   assert.equal(child.attrs.tooltip,'Miner · Blocked');
   assert.equal(child.items[2].items[1].items[0],'');
-  assert.equal(child.attrs.on_click,undefined);
+  assert.equal(typeof child.attrs.on_click,'function');
   assert.equal(child.attrs.id,'member-a');
 });
 test('all eight assigned portraits clip idle cell zero in the fixed two-line row', () => {
@@ -117,4 +126,92 @@ test('two-line metadata joins only supplied segments and keeps full text in the 
     assert.equal(el.items[2].items[1].items[0],Object.values(fields).join(' · '));
     assert.equal(el.attrs.tooltip,[row.characterName,'Idle',...Object.values(fields),row.terminalId].join(' · '));
   }
+});
+import { sortedAgentRows, treePreference, treePreferenceKey } from '../mods/pixel-mine-spaces/presentation.js';
+
+test('preferences are independent for local and remote Spaces and survive replacement views', () => {
+  const {v}=rig();
+  const local=JSON.stringify([null,'same']), remote=JSON.stringify(['box','same']);
+  const cx={notify(){}};
+  assert.deepEqual(treePreference(null),{expanded:false,sort:'native'});
+  v.changePreference(local,{expanded:false},cx);
+  assert.equal(writes,0);
+  store.set('pixel-mine.space-materials','unchanged');
+  v.changePreference(local,{expanded:true},cx);
+  v.changePreference(remote,{sort:'attention'},cx);
+  const next=rig(false);
+  next.v.changePreference(local,{expanded:true},cx);
+  assert.equal(writes,2);
+  assert.deepEqual(store.get(treePreferenceKey(local)),{version:1,expanded:true,sort:'native'});
+  assert.deepEqual(store.get(treePreferenceKey(remote)),{version:1,expanded:false,sort:'attention'});
+  next.render();
+  assert.equal(writes,2);
+  assert.equal(store.get('pixel-mine.space-materials'),'unchanged');
+  for(const raw of ['bad',[],{version:1,expanded:'yes',sort:'speed'},{version:2,expanded:true}])
+    assert.deepEqual(treePreference(raw),{expanded:false,sort:'native'});
+  store.set(treePreferenceKey(local),{version:4,future:1});
+  next.v.changePreference(local,{expanded:true},cx);
+  assert.deepEqual(store.get(treePreferenceKey(local)),{version:4,future:1});
+  assert.equal(writes,2);
+});
+
+test('attention ordering preserves native ties, leaves neutral states separate and never modifies registry rows', () => {
+  const rows=['idle','unknown','working','done','blocked','error','blocked','idle'].map((status,nativeOrder)=>Object.freeze({status,nativeOrder}));
+  Object.freeze(rows);
+  assert.equal(sortedAgentRows(rows,'native'),rows);
+  const result=sortedAgentRows(rows,'attention');
+  assert.deepEqual(result.map(r=>r.nativeOrder),[5,4,6,2,0,7,1,3]);
+  assert.deepEqual(result.slice(-2).map(r=>r.status),['unknown','done']);
+  assert.deepEqual(rows.map(r=>r.nativeOrder),[0,1,2,3,4,5,6,7]);
+});
+
+test('click and Enter revalidate exact locators, reject retargeted gestures, missing and ambiguous panes', () => {
+  const {v}=rig();
+  const events=[],warnings=[];
+  const pairs=['a','b'].map((space,i)=>({space,tab:'tab'+i,pane:'p'+i,address:'t'+i,status:'working',app:'codex'}));
+  const spaces=pairs.map(a=>({id:a.space,machine:null,tabs:[{id:a.tab}]}));
+  const panes=pairs.map(a=>({pane:a.pane,tab:a.tab,terminal:a.address}));
+  Object.assign(native,{spaces:()=>spaces,agents:()=>pairs,panes:()=>panes,machines:()=>[{name:null,layout:'ready'}],
+    terminals:()=>pairs.map(a=>({address:a.address,state:'live'})),run:(...args)=>events.push(args),notify:n=>warnings.push(n)});
+  const group={machine:null,availability:'ready'};
+  const rows=pairs.map(a=>({agentKey:JSON.stringify([null,a.address]),spaceKey:JSON.stringify([null,a.space]),
+    characterName:'Nimbus',provider:'codex',status:a.status,paneId:a.pane,tabId:a.tab,terminalId:a.address}));
+  const [a,b]=rows.map(row=>v.agentRow(row,{},undefined,group));
+  const cx={stop_propagation(){}};
+  a.attrs['on_mouse_down:left']({},cx);
+  b.attrs.on_click({},cx);
+  assert.equal(events.length,0);
+  for(const el of [a,b]) {
+    el.attrs['on_mouse_down:left']({},cx);el.attrs.on_click({},cx);
+  }
+  a.attrs.on_key_down({keystroke:'enter'},cx);
+  assert.deepEqual(events,[['pane.focus',{pane:'p0'}],['pane.focus',{pane:'p1'}],['pane.focus',{pane:'p0'}]]);
+  assert.equal(v.pendingNavigation.paneId,'p0');
+  panes.push({...panes[0],tab:'remote-tab'});
+  v.navigateAgent(rows[0]);assert.equal(events.length,3);
+  panes.pop();
+  native.run=()=>{throw Error('gone');};
+  v.navigateAgent(rows[0]);assert.equal(v.pendingNavigation,null);
+  pairs.pop();v.navigateAgent(rows[1]);
+  assert.equal(warnings.length,3);
+  assert.equal(writes,0);
+  assert.equal(v.agentRow(rows[0],{},undefined,{machine:'box',availability:'ready'}).attrs.on_click,undefined);
+});
+test('sort click and keyboard update only one expanded Space without activating the parent', () => {
+  const {v,render}=rig();
+  const cx={notify(){},stop_propagation(){stops++;}};
+  let stops=0;
+  for(const group of v.agentRegistry.values())v.changePreference(group.spaceKey,{expanded:true},cx);
+  const first='[null,"a"]', second='[null,"b"]';
+  const button=()=>nodes(render()[0]).find(el=>el?.attrs?.id==='sort-'+first);
+  let b=button();
+  assert.equal(b.attrs.tooltip,'Sort: Native Order');
+  for(const event of ['on_mouse_down:left','on_mouse_up:left','on_mouse_down:right','on_click'])b.attrs[event]({},cx);
+  assert.equal(stops,4);
+  assert.deepEqual(store.get(treePreferenceKey(first)),{version:1,expanded:true,sort:'attention'});
+  assert.deepEqual(store.get(treePreferenceKey(second)),{version:1,expanded:true,sort:'native'});
+  b=button();assert.equal(b.attrs.tooltip,'Sort: Attention First');
+  b.attrs.on_key_down({keystroke:'space'},cx);
+  assert.equal(store.get(treePreferenceKey(first)).sort,'native');
+  assert.equal(v.pressed,null);
 });
