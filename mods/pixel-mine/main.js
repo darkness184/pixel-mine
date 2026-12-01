@@ -12,6 +12,8 @@ import { WalkController, worldLaneBounds } from './world-movement.js';
 import { WorldMotion2D } from './world-motion-2d.js';
 import { WorldSocialController } from './world-social.js';
 import { WorldActivityController } from './world-activities.js';
+import { PersonalityStore } from './world-personality.js';
+import { WorldReactionState } from './world-reactions.js';
 import { computeActivityCueLayout, computeCooperativeCueLayout, computeSocialExpressionLayout } from './world-expressions.js';
 import { ISLAND_OCCLUDERS, isStageDepthEnabled, loadOcclusionAssets } from './world-depth.js';
 import { CARD_PADDING, cardLayout } from './card-theme.js';
@@ -205,6 +207,13 @@ export default class Mine extends View {
       this.worldActivities = new WorldActivityController({
         enabled: interactionEnabled, reducedMotion, now: Date.now(),
       });
+      this.personalityStore = new PersonalityStore({
+        read: key => shared(key),
+        write: (key, value) => { if (!checking()) setShared(key, value); },
+      });
+      this.worldReactions = new WorldReactionState({
+        enabled: interactionEnabled, reducedMotion,
+      });
       // Expose host for Effects popup to read/toggle without duplicating controllers
       try { globalThis.__pixelMineHost = this; } catch {}
       this.cardFocus = new Map();
@@ -279,6 +288,7 @@ export default class Mine extends View {
   suspendIslandStage(reason = 'hidden', now = Date.now()) {
     this.characterClicks?.clear();
     this.characterClickPress?.cancel();
+    this.worldReactions?.settleAll(reason, now);
     const hasActivityState = !!(
       this.worldActivities && (
         this.worldActivities.visible ||
@@ -347,6 +357,7 @@ export default class Mine extends View {
     const changed = this.interactions.setEnabled(next, now);
     this.worldSocial?.setEnabled(next, now, this.worldMotion2D);
     this.worldActivities?.setEnabled(next, now, this.worldMotion2D, this.worldSocial);
+    this.worldReactions?.setEnabled(next, now);
     if (!next) {
       this.environmentVisit?.suspend(now);
       this.characterClicks?.clear();
@@ -376,6 +387,8 @@ export default class Mine extends View {
     this.worldMovement?.close();
     this.worldActivities?.close(this.worldMotion2D, this.worldSocial);
     this.worldSocial?.close(this.worldMotion2D);
+    this.worldReactions?.close(Date.now());
+    this.personalityStore?.clearCache();
     this.worldMotion2D?.close();
     this.worldStage?.close();
     this.mapPointer?.cancel?.();
@@ -672,11 +685,31 @@ export default class Mine extends View {
     }
     this._lastActiveSpaceId = activeSpaceId;
     assignCharacters(crew);
+    if (this.personalityStore) {
+      const seenChars = new Set();
+      for (const worker of crew) {
+        const charId = pickChibi(worker.space, worker.address).id;
+        if (!seenChars.has(charId)) {
+          seenChars.add(charId);
+          this.personalityStore.ensureInitialized(charId);
+        }
+      }
+    }
     this.syncCardFocus(crew, cx);
     this.observeQuotaProviders(space?.machine ? [] : crew, cx);
     this.observeModelTargets(space?.machine ? [] : crew, cx);
     const advanced = this.advanceAnimation();
     const { outcomes, changed } = this.syncAnimations(agentList, crew);
+    if (this.worldReactions) {
+      const rxNow = Date.now();
+      this.worldReactions.syncActors(activeSpaceId, crew.map(animationKey), rxNow);
+      for (const worker of crew) {
+        const kind = outcomes.get(worker.address) === 'error' ? 'error' : worker.status;
+        if (kind === 'blocked' || kind === 'error') {
+          this.worldReactions.interruptActor(animationKey(worker), 'status-' + kind, rxNow);
+        }
+      }
+    }
     const windowActive = this.windowIsActive();
     const appearanceChanged = this.syncAmbientAppearance(theme(), windowActive, Date.now());
     const interactionsChanged = this.refreshInteractions(crew, agentList, outcomes, spaceChanged);
