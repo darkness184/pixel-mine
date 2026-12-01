@@ -14,6 +14,7 @@ import { WorldSocialController } from './world-social.js';
 import { WorldActivityController } from './world-activities.js';
 import { PersonalityStore } from './world-personality.js';
 import { WorldReactionState } from './world-reactions.js';
+import { WorldProximityController } from './world-proximity.js';
 import { computeActivityCueLayout, computeCooperativeCueLayout, computeSocialExpressionLayout } from './world-expressions.js';
 import { ISLAND_OCCLUDERS, isStageDepthEnabled, loadOcclusionAssets } from './world-depth.js';
 import { CARD_PADDING, cardLayout } from './card-theme.js';
@@ -28,6 +29,7 @@ import {
   WORLD_SHELF_COMPACT_KEY,
   computeHeaderLayout,
   computeStageDimensions,
+  computeWorldHudBounds,
   isCompactShelfEnabled,
 } from './world-ui-layout.js';
 import { loadInstalledWalkAssets } from './world-walk.js';
@@ -214,6 +216,12 @@ export default class Mine extends View {
       this.worldReactions = new WorldReactionState({
         enabled: interactionEnabled, reducedMotion,
       });
+      this.worldProximity = new WorldProximityController({
+        reactions: this.worldReactions,
+        personalityStore: this.personalityStore,
+        enabled: interactionEnabled,
+        reducedMotion,
+      });
       // Expose host for Effects popup to read/toggle without duplicating controllers
       try { globalThis.__pixelMineHost = this; } catch {}
       this.cardFocus = new Map();
@@ -288,6 +296,7 @@ export default class Mine extends View {
   suspendIslandStage(reason = 'hidden', now = Date.now()) {
     this.characterClicks?.clear();
     this.characterClickPress?.cancel();
+    this.worldProximity?.clearApproachState(now);
     this.worldReactions?.settleAll(reason, now);
     const hasActivityState = !!(
       this.worldActivities && (
@@ -357,6 +366,7 @@ export default class Mine extends View {
     const changed = this.interactions.setEnabled(next, now);
     this.worldSocial?.setEnabled(next, now, this.worldMotion2D);
     this.worldActivities?.setEnabled(next, now, this.worldMotion2D, this.worldSocial);
+    this.worldProximity?.setEnabled(next, now);
     this.worldReactions?.setEnabled(next, now);
     if (!next) {
       this.environmentVisit?.suspend(now);
@@ -387,6 +397,7 @@ export default class Mine extends View {
     this.worldMovement?.close();
     this.worldActivities?.close(this.worldMotion2D, this.worldSocial);
     this.worldSocial?.close(this.worldMotion2D);
+    this.worldProximity?.close(Date.now());
     this.worldReactions?.close(Date.now());
     this.personalityStore?.clearCache();
     this.worldMotion2D?.close();
@@ -477,8 +488,9 @@ export default class Mine extends View {
       const motionDue = active && this.movementDelay(now) === 0;
       const animationChanged = this.advanceAnimation();
       const clickChanged = active && this.characterClicks?.tick(now);
+      const proximityChanged = active && this.worldReactions?.tick(now);
       if (visibilityChanged || active && (animationChanged || ambientChanged || environmentChanged || motionDue ||
-          this.skillVFX?.nextFrameDelay() != null || visitDue || clickChanged ||
+          this.skillVFX?.nextFrameDelay() != null || visitDue || clickChanged || proximityChanged ||
           (socialDelay != null && wait >= socialDelay))) cx.notify();
       // The World render advances the motion cursor and resolves due visits before re-arming.
       if (!visitDue && !motionDue) this.scheduleAnimation(cx);
@@ -492,7 +504,8 @@ export default class Mine extends View {
       const cDelay = this.worldStage?.cameraNextFrameDelay?.() ?? null;
       const sDelay = this.worldSocial?.nextFrameDelay?.(now) ?? null;
       const aDelay = this.worldActivities?.nextFrameDelay?.(now) ?? null;
-      delay = [mDelay, cDelay, sDelay, aDelay].reduce(
+      const pDelay = this.worldProximity?.nextFrameDelay?.(now) ?? null;
+      delay = [mDelay, cDelay, sDelay, aDelay, pDelay].reduce(
         (acc, v) => (v === null ? acc : (acc === null ? v : Math.min(acc, v))),
         null,
       );
@@ -702,7 +715,9 @@ export default class Mine extends View {
     const { outcomes, changed } = this.syncAnimations(agentList, crew);
     if (this.worldReactions) {
       const rxNow = Date.now();
-      this.worldReactions.syncActors(activeSpaceId, crew.map(animationKey), rxNow);
+      const liveKeys = crew.map(animationKey);
+      this.worldReactions.syncActors(activeSpaceId, liveKeys, rxNow);
+      this.worldProximity?.syncActors(activeSpaceId, liveKeys, rxNow);
       for (const worker of crew) {
         const kind = outcomes.get(worker.address) === 'error' ? 'error' : worker.status;
         if (kind === 'blocked' || kind === 'error') {
@@ -1541,6 +1556,7 @@ export default class Mine extends View {
           occlusionAssets: this.occlusionAssets,
           backgroundAssets: this.backgroundAssets,
           clickReactionFor: this.characterClicks.active.size ? key => this.characterClicks.sample(key, now) : null,
+          proximityReactionFor: (socialEnabled && this.worldReactions?.active.size) ? key => this.worldProximity?.sampleFor(key, now) : null,
           onCharacterMouseUp: event => this.characterClickPress.move(event?.position),
           corridors: debug ? this.worldMotion2D.corridors.snapshot(this.worldMotion2D.actors) : [],
           socialDebug: debug ? this.worldSocial?.debugSnapshot(now) : null,
@@ -1626,7 +1642,28 @@ export default class Mine extends View {
           },
           onStageMouseMove: (event, cx2) => {
             this.characterClickPress.move(event?.position);
-            if (!this.mapPointer?.isActive()) return;
+            if (!this.mapPointer?.isActive()) {
+              if (this.worldProximity && event?.local_position && !this.pressedWorldWorker) {
+                const hudBounds = Object.values(computeWorldHudBounds(this.worldStage.width, this.worldStage.height));
+                const res = this.worldProximity.handlePointerMove({
+                  localPos: event.local_position,
+                  stage: this.worldStage,
+                  workers,
+                  motion: this.worldMotion2D,
+                  hudBounds,
+                  verifiedOccluders: this.occlusionAssets,
+                  visible: this.worldIsVisible(),
+                  isDraggingMap: false,
+                  menuOpen: this.cameraMenuOpen,
+                  now: Date.now(),
+                });
+                if (res.triggered) {
+                  this.scheduleAnimation(cx2);
+                  cx2.notify();
+                }
+              }
+              return;
+            }
             const pos = event?.position;
             if (!pos) return;
             const res = this.mapPointer.moveDrag(pos.x, pos.y, {
@@ -1648,7 +1685,10 @@ export default class Mine extends View {
           },
           onStageMouseUp: (event, cx2) => {
             if (event) this.characterClickPress.move(event.position);
-            else this.characterClickPress.cancel();
+            else {
+              this.characterClickPress.cancel();
+              this.worldProximity?.onPointerLeave();
+            }
             if (!this.mapPointer?.isActive()) return;
             const { wasDragging } = this.mapPointer.endDrag();
             if (wasDragging) { this.saveCameraPreference(spaceId); cx2.notify(); }
