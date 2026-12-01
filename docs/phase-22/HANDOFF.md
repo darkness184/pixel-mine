@@ -74,25 +74,59 @@ Native captures and the focus trace are under ignored scratch/22e: native-order.
 
 **Checks.** node --test tests/*.test.mjs passed 455/455. Production JS syntax checks, all three source herdr-app checks and strict-default character validation (eight) passed. All 92 runtime PNG SHA-256 values match RC.3. Strict public package verification passed (166 files, identical independent builds and extraction). ZIP SHA-256 B7C567AF1424B66C623D6360D2830AB97578EF0487ACF47B21BF2255C8B3036E. No personal upgrade, remote navigation or publication. Await owner authorization for 22F.
 
-## 22F.1 · Isolated integration checkpoint
+## 22F.1 · Isolated integration & acceptance (COMPLETE — Ready for Personal Installation Approval)
 
-Candidate runtime remains d48d7e8b61e6d5812ffc39d150a84494a3957380. No production changes. Strict public archive scratch/22f1/package/pixel-mine-v0.1.0-rc.4-candidate.zip has 166 entries and SHA-256 B7C567AF1424B66C623D6360D2830AB97578EF0487ACF47B21BF2255C8B3036E. Independent deterministic builds and extraction passed. Text normalization accounts for CRLF differences. Extracted public provider flag is true. Full suite 455/455, production syntax, six source/extracted mod checks, eight strict-default characters, 92 exact RC.3 PNGs and sixteen theme files passed.
+**Candidate runtime:** `d48d7e8b61e6d5812ffc39d150a84494a3957380` (zero production source changes; zero confirmed regressions).
+**Strict public package:** `scratch/22f1/package/pixel-mine-v0.1.0-rc.4-candidate.zip` (`166` entries, SHA-256 `B7C567AF1424B66C623D6360D2830AB97578EF0487ACF47B21BF2255C8B3036E`, deterministic double-build & clean extraction verified; `PUBLIC_RELEASE_BUILD = true` in both source and archive; zero private/scratch/backup files).
 
-The extracted runtime runs in a dedicated app home and named-pipe core with thirteen disposable sessions in three Spaces. Fresh default collapsed/native state, independent disclosure, sorting and portraits rendered. An OS-generated mouse press on a blocked agent was held while a file-triggered synthetic OSC update changed its status and reordered Attention First. Release preserved the previously focused pane. Native screenshots and probe scripts are in ignored scratch/22f1; all sixteen family/appearance combinations captured without native runtime errors. These are native renders driven by automation, with synthetic reports. Physical-device acceptance remains open.
+**Final validation suite (fresh pass on final candidate):**
+- `node --test tests/*.test.mjs`: **455 / 455 PASS** (`0` failed, `0` skipped)
+- `node --check` across tracked `mods/**/*.js`: **44 / 44 PASS**
+- `herdr-app check`: **6 / 6 PASS** (all 3 source mods + all 3 cleanly extracted package mods)
+- `python scripts/validate-character.py --all`: **8 / 8 OK** (`0` errors, `0` warnings)
+- Artwork integrity vs `v0.1.0-rc.3`: **92 / 92 PNG SHA-256 digests identical**
+- Native theme variants: **16 / 16** verified in source and package
+- Periodic timer registrations (`cx.timer.every`): unchanged (`pixel-mine`: 3, `pixel-mine-spaces`: 2, `pixel-mine-effects`: 0); zero new timers or dependencies.
 
-| Requirement | State and evidence |
-|---|---|
-| R01 hierarchy | PASS, packaged native tree across three Spaces |
-| R02 local Cards/World | PASS automated isolation and prior 22E evidence; fresh packaged World visual check pending |
-| R03 two lines | PASS native renders |
-| R04 character identity | PASS existing 22D tests and packaged portraits |
-| R05 summaries | PASS registry tests and native reports; Error uses prior synthetic evidence |
-| R06 direct navigation | PASS 22E exact native focus evidence; fresh packaged end-to-end repeat pending |
-| R07 sort | PASS native toggle and held-pointer safety |
-| R08 manual expansion | PASS tests, native updates leave manual state |
-| R09 persistence | PASS 22E restart/reload evidence; fresh packaged restart/reorder pending |
-| R10 metadata | PASS tests and existing native label probe, known freshness limits |
+**Isolated native verification & visual evidence (`scratch/22f1/`, ignored):**
+All isolated runs executed the exact unpacked candidate in a disposable `HERDR_APP_HOME`, separate XDG dirs, and dedicated Windows named-pipe `HC_SOCKET` core with synthetic OSC sessions and `0` host runtime errors:
+- **Consolidated 16-theme visual inspection (`all-16-themes-contact-sheet.png` + `{thunder,golden,amber,lavender,sakura,nao-star,luna-moon,prism-hanfu}-{dark,light}.png`):** All 16 Pixel Mine family/appearance variants visually inspected; crisp contrast on Space tree rows, portraits, status badges, Cards, and Pomodoro.
+- **System appearance & built-in Herdr themes (`system-appearance.png`, `builtin-paper-light.png`, `builtin-graphite-dark.png`):** Theme Picker `System` control removes only `appearance` from `settings.json` (host-managed); representative built-in `paper` (light) and `graphite` (dark) themes render cleanly with zero host errors.
+- **Packaged World View scope (`packaged-world-expanded.png`):** Active `Orchard` renders Sakura Island 2.5D with only its 4 current-Space workers at `65%` zoom while inactive `Lantern Workshop` is expanded in the Spaces tree.
+- **Responsive sidebar widths (`widths-contact-sheet.png` + `width-{350,395,450,600,680}.png`):** Clean responsive layout in a short `1280×680` window across all five widths.
+- **Packaged cross-Space navigation & unavailable target (`packaged-nav-before.png`, `packaged-nav-after.png`, `remaining-22f1-report.json`):** Direct navigation from `Orchard` to an inactive `Lantern Workshop` pane activated `Lantern Workshop` and focused the exact target pane (`herdr-app status`/`ls` verified). Targeting a missing/removed pane returned `"no such pane"`, preserved previously focused Space/pane, created `0` new tabs, and logged `0` host errors.
+- **Material Picker `Random` & `Default / Initial` (`material-picker-random.png`, `material-picker-default.png`):** `Random` changed `Orchard` (`void` → `stardust`) and persisted; `Default / Initial` persisted `"default"` sentinel and rendered the initial badge without affecting `Lantern Workshop` (`spirit-bloom`).
+- **Packaged rename, reorder & desktop restart (`packaged-restart-restored.png`):** Renamed `Lantern Workshop` → `Lantern Studio`, moved to index `0`, restarted isolated desktop over the same named-pipe core → both expanded Spaces restored exact `expanded: true` and `sort` (`attention` / `native`), `Observatory...` remained collapsed/native, `Orchard` stayed explicit `"default"` (not auto-reassigned), and `Lantern Studio` kept `spirit-bloom`.
+- **Lightweight dense-list smoke check (`remaining-22f1-report.json`):** `16` synthetic agents (`33.1 ms` CLI status, `0` errors) and `32` synthetic agents (`43.8 ms` CLI status, `0` errors).
 
-Remaining integration evidence: System mode, representative built-in themes, packaged World scope/camera capture, all width captures from this package, native removed-target check, material random/default, physical drag/Tab/wheel owner acceptance, and optional 1/8/16/32 smoke runs. All sixteen captures still require a consolidated visual inspection before the acceptance verdict. These gaps prevent declaring 22F.1 complete at this checkpoint.
+### 14-Check Acceptance Matrix (Gate A — Isolated Candidate)
 
-Proposed 22F.2 upgrade, only after approval: actual personal home is the standard user .config/herdr-app; its installed Pixel Mine layout matches RC.3 and personal provider-scope.js retains PUBLIC_RELEASE_BUILD=false. Compare the four affected Spaces files with the approved package. Back up existing main.js and presentation.js, inventory whether agent-registry.js and character-lookup.js exist, and record hashes and originals in a timestamped external backup. Include read-only snapshots of shared/settings/layout and personal provider configuration in that private backup, never the public repository. Install only changed Spaces modules through same-directory temporary files and atomic replacement, allowing native mod file watching to reload. Preserve the rest of the profile. Verify file hashes, three installed mod checks, terminal/Space IDs, all artwork and preferences plus native errors. Rollback restores only affected originals and removes only newly installed tracked files, with hash guards against later edits; settings/shared snapshots are optional owner-controlled recovery, never automatic overwrite. No personal installation was performed.
+| # | Acceptance Check | Verdict | Verification Method & Evidence |
+|---:|---|---|---|
+| 1 | Accessible Spaces' agents appear in the correct folder | **PASS** | Unit/fixture (`455/455`) + native API/render (`collapsed.png`, `packaged-world-expanded.png`, 3 Spaces / 13 sessions) |
+| 2 | No duplicate or missing eligible agents; summaries agree with rows (incl. unknown) | **PASS** | Unit/fixture (`global-agent-registry.test.mjs`) + native render (`collapsed.png`, `native-order.png`); Error badge verified via synthetic injection in 22C/22D |
+| 3 | Manual independent expansion/collapse without automatic opening | **PASS** | Unit/fixture + OS-generated input (`22E`/`held.png`) + native API (`packaged-restart-restored.png`) |
+| 4 | Static avatars & custom names agree with Cards/World | **PASS** | Unit/fixture (`22D`) + packaged native renders (`native-order.png`, `packaged-world-expanded.png`, `all-16-themes-contact-sheet.png`) |
+| 5 | Missing metadata omitted without fabricated values or assignment mutations | **PASS** | Unit/fixture (`global-agent-registry.test.mjs`, `hierarchical-space-tree.test.mjs`) + native renders (`demo`/`codex`/`claude` only; no fabricated model/effort) |
+| 6 | Single-click cross-Space navigation focuses exact terminal; failure is safe | **PASS** *(isolated)* | OS-generated pointer (`22E`) + packaged native CLI/API (`packaged-nav-after.png`, `remaining-22f1-report.json` unavailable target preserved focus) |
+| 7 | Native Order / Attention First work without moving native terminals | **PASS** | OS-generated input (`native-order.png`, `attention.png`, `held.png` held-pointer reorder safety) + unit tests |
+| 8 | Preferences restore after restart, rename, reorder, reload, and theme changes | **PASS** | Packaged isolated restart/rename/reorder (`packaged-restart-restored.png`) + 16-theme & System/built-in switches |
+| 9 | Space Materials, random/default behavior, and Material Picker remain functional | **PASS** | Native API (`material-picker-random.png`, `material-picker-default.png`, persisted `"default"` across restart) + OS click (`22E`) |
+| 10 | All 16 appearance variants, System mode, and representative built-in themes usable | **PASS** | Consolidated visual inspection (`all-16-themes-contact-sheet.png`, `system-appearance.png`, `builtin-paper-light.png`, `builtin-graphite-dark.png`) |
+| 11 | Cards and World remain Current Space Only | **PASS** | Unit tests + packaged native renders (`packaged-world-expanded.png`, `widths-contact-sheet.png`) |
+| 12 | No new periodic timers, animated agent rows, or dependencies | **PASS** | Static audit (`cx.timer.every`: `3/2/0`, unchanged from RC.3) + static atlas cell crop tests |
+| 13 | Active terminal sessions preserved; native Space actions intact | **PASS** | Isolated `space.rename`, `space.move`, `pane.focus`, and desktop restart preserved all disposable sessions with `0` errors |
+| 14 | All 92 artwork digests unchanged | **PASS** | Automated SHA-256 comparison against `v0.1.0-rc.3` (`92/92` identical) |
+
+**Remaining owner live acceptance items (physical device — intentionally NOT marked complete by automation):**
+- Physical mouse click on chevron, material icon, sort toggle, and inactive-Space agent rows.
+- Physical mouse wheel scrolling over dense expanded Spaces and physical Space drag-reorder.
+- Physical keyboard `Tab` / arrow / `Enter` traversal.
+- Live owner confirmation in personal Herdr Desktop after Gate B (`22F.2`) approval; remote-machine navigation remains read-only and unverified on live remote hosts.
+
+**Proposed 22F.2 personal installation & rollback procedure (only after explicit owner approval):**
+- Target active personal home (`~/.config/herdr-app`); preserve personal `mods/pixel-mine/provider-scope.js` (`PUBLIC_RELEASE_BUILD = false`), `shared.json`, `settings.json`, layouts, unrelated mods, and active terminals.
+- Create a timestamped checksum-verified backup outside `~/.config/herdr-app` containing original `mods/pixel-mine-spaces/{main,presentation}.js`, inventory of newly added `mods/pixel-mine-spaces/{agent-registry,character-lookup}.js`, and read-only snapshots of `shared.json`/`settings.json`/`layouts/pixel-mine.json`/personal `provider-scope.js`.
+- Atomically install only the 4 affected `mods/pixel-mine-spaces/` JS modules from the approved candidate package so Herdr's native mod watcher hot-reloads without restarting personal terminals.
+- Verify installed file hashes, all 3 installed `herdr-app check` passes, 92 artwork digests, existing Spaces/terminals, and `0` host errors.
+- Rollback restores only the backed-up original `main.js`/`presentation.js` and removes only the newly installed `agent-registry.js`/`character-lookup.js` (with hash guards against later edits), never blindly overwriting newer user `shared.json`/`settings.json` changes. No personal installation was performed in 22F.1.
