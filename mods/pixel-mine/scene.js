@@ -34,7 +34,6 @@ import {
   HIDEOUT_WALKABLE_REGIONS,
   HIDEOUT_WAYPOINTS,
   MAIN_DOCK_WATER_PATCH,
-  OCEAN_SEAM_BLEND_BANDS,
   QUIET_HIDEOUT_PLACEMENT,
   isExpandedWorldReady,
 } from './world-terrain.js';
@@ -1081,21 +1080,14 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
 
   const expandedMapLayers = [];
   if (expandedReady) {
-    // Lower navigable ocean extension (reuses existing ocean.png seamlessly below y=1024)
+    // Lower navigable ocean extension (reuses existing ocean.png seamlessly below y=1024 with 1 px underlap;
+    // ocean.png top #0d2b6c matches sakura-island-v3.png bottom #0d2b6d without extra color-strip overlays)
     const lowerOceanTop = cam.offsetY + baseMapH - 1;
     const lowerOceanH = Math.max(1, cam.mapH - baseMapH + 2);
     expandedMapLayers.push(
       div().absolute().left(cam.offsetX).top(lowerOceanTop).w(baseMapW).h(lowerOceanH).overflow_hidden()
         .child(image(art + 'experimental/island-background/ocean.png').absolute().left(0).top(0).w(baseMapW).h(baseMapH)),
     );
-    // Soft translucent ocean seam blend strips across y=1014..1034 (no source PNG mutation)
-    for (const band of OCEAN_SEAM_BLEND_BANDS) {
-      const by = Math.round(cam.offsetY + band.y * cam.scale);
-      const bh = Math.max(1, Math.round(band.h * cam.scale));
-      expandedMapLayers.push(
-        div().absolute().left(cam.offsetX).top(by).w(baseMapW).h(bh).bg(band.color).opacity(band.opacity),
-      );
-    }
     // Approved water-repair patch removes baked boat without modifying sakura-island-v3.png
     const px = Math.round(cam.offsetX + MAIN_DOCK_WATER_PATCH.x * cam.scale);
     const py = Math.round(cam.offsetY + MAIN_DOCK_WATER_PATCH.y * cam.scale);

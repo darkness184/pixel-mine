@@ -226,7 +226,10 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
     }
   }
 
-  // 3. Ocean extension below base y=1024 (covers both lower flanks beside Quiet Hideout and bottom gap seamlessly)
+  // 3. Ocean extension below base y=1024 (single vertical gradient row: top #0d2b6c matches
+  // sakura-island-v3.png & horizon.png bottom; bottom #07163b matches OCEAN_DEEP_FILL seamlessly).
+  // Never tile ocean.png vertically a second time, because its bright top reflections would
+  // create a hard horizontal discontinuity against its dark deep-ocean bottom.
   const isExpandedMap = mapH > baseTileH + 2;
   const oceanStartY = isExpandedMap ? (mapTop + baseTileH - 1) : (mapBottom - 1);
   if ((bottomGap > 0 || (isExpandedMap && oceanStartY < vh && (leftGap > 0 || rightGap > 0))) && hasAsset('ocean')) {
@@ -234,23 +237,16 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
     const oceanW = isExpandedMap ? baseTileW : mapW;
     const oceanH = isExpandedMap ? baseTileH : mapH;
     const xs = tileSpanHorizontal(mapLeft, oceanW, vw);
-    let bandTop = oceanStartY;
-    let rowIdx = 0;
-    const maxRows = isExpandedMap ? 4 : 1;
-    while (bandTop < vh && rowIdx < maxRows) {
-      for (let i = 0; i < xs.length; i++) {
-        pieces.push({
-          id: isExpandedMap ? ('world-bg-ocean-' + rowIdx + '-' + i) : ('world-bg-ocean-' + i),
-          kind: 'ocean',
-          asset: spec.asset,
-          left: xs[i],
-          top: bandTop,
-          width: oceanW,
-          height: oceanH,
-        });
-      }
-      bandTop += Math.max(1, oceanH - 1);
-      rowIdx++;
+    for (let i = 0; i < xs.length; i++) {
+      pieces.push({
+        id: 'world-bg-ocean-' + i,
+        kind: 'ocean',
+        asset: spec.asset,
+        left: xs[i],
+        top: oceanStartY,
+        width: oceanW,
+        height: oceanH,
+      });
     }
   }
 
