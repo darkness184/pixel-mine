@@ -656,6 +656,12 @@ export default class Mine extends View {
       if (isExpandedWorldReady(verified)) {
         this.worldStage?.setWorldBounds(EXPANDED_WORLD_WIDTH, EXPANDED_WORLD_HEIGHT);
         this.personalityStore?.setKnownZones(KNOWN_ZONES_EXPANDED);
+        const spaceId = this.worldStage?.space;
+        if (spaceId) {
+          try {
+            restoreCameraSnapshot(this.worldStage, shared(WORLD_STAGE_VIEWPORT_KEY + '.' + spaceId), spaceId);
+          } catch {}
+        }
       }
       if (this.viewMode === 'world') cx.notify();
     });
@@ -1389,6 +1395,7 @@ export default class Mine extends View {
       },
     }, t));
     const trackWorker = (worker, event, opts = {}) => {
+      if (opts.cx) this._cx = opts.cx;
       this.pressedWorldWorker = worker;
       if (experimentalStage) {
         this.characterClickPress.begin(animationKey(worker), event?.position);
@@ -1653,6 +1660,7 @@ export default class Mine extends View {
           heldReactionFor: this.worldPickup?.isHeld() ? key => this.worldPickup.sampleFor(key, now) : null,
           stageFocus: this.stageFocus,
           onCharacterMouseUp: (event, opts) => {
+            if (opts?.cx) this._cx = opts.cx;
             this.characterClickPress.move(event?.position);
             if (opts?.worker && !opts?.fromLabel) {
               this.worldPickup?.onActorMouseUp({ actorKey: animationKey(opts.worker), event, now: Date.now() });

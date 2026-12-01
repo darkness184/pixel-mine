@@ -349,6 +349,7 @@ export class WorldPickupController {
       charId,
       status,
       originPos,
+      pressPos: this.candidate?.pressPos ? { x: this.candidate.pressPos.x, y: this.candidate.pressPos.y } : null,
       anchorOffset,
       startedAt: now,
       reactionId: rec?.reaction?.id ?? 'held',
@@ -386,16 +387,25 @@ export class WorldPickupController {
       return this.releaseDrop({ stage, motion, now, reason: 'button-released' });
     }
 
-    const local = event?.local_position;
-    if (!local || !Number.isFinite(local.x) || !Number.isFinite(local.y)) {
-      return { changed: false, action: 'no-local-pos' };
-    }
-
-    const mapPt = stage.screenToMap(local.x, local.y);
     const boundsW = stage.cam?.mapWidth ?? EXPANDED_WORLD_WIDTH;
     const boundsH = stage.cam?.mapHeight ?? EXPANDED_WORLD_HEIGHT;
-    const targetX = clamp(Math.round(mapPt.x + (this.held.anchorOffset?.x ?? 0)), 0, boundsW);
-    const targetY = clamp(Math.round(mapPt.y + (this.held.anchorOffset?.y ?? 0)), 0, boundsH);
+    const local = event?.local_position;
+    const winPos = event?.position;
+    let targetX;
+    let targetY;
+    if (winPos && Number.isFinite(winPos.x) && Number.isFinite(winPos.y) && this.held.pressPos) {
+      // Prefer window-space event.position delta (shared identically by on_mouse_down and on_window_mouse_move
+      // in Herdr 0.1.18; immune to child-div vs stage-canvas local_position frame-of-reference mismatch).
+      const scale = stage.camera?.scale > 0 ? stage.camera.scale : 1;
+      targetX = clamp(Math.round(this.held.originPos.x + (winPos.x - this.held.pressPos.x) / scale), 0, boundsW);
+      targetY = clamp(Math.round(this.held.originPos.y + (winPos.y - this.held.pressPos.y) / scale), 0, boundsH);
+    } else if (local && Number.isFinite(local.x) && Number.isFinite(local.y)) {
+      const mapPt = stage.screenToMap(local.x, local.y);
+      targetX = clamp(Math.round(mapPt.x + (this.held.anchorOffset?.x ?? 0)), 0, boundsW);
+      targetY = clamp(Math.round(mapPt.y + (this.held.anchorOffset?.y ?? 0)), 0, boundsH);
+    } else {
+      return { changed: false, action: 'no-local-pos' };
+    }
     const moved = motion.moveHeld?.(this.held.actorKey, targetX, targetY) ?? false;
     return { changed: moved, action: 'drag', x: targetX, y: targetY };
   }
