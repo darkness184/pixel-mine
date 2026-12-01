@@ -2,7 +2,7 @@
 // Pixel Mine changes the row presentation, adds keyboard navigation, and supports custom per-Space material icons. See LICENSE.
 // Workspace spaces: stable colored avatars (or custom material icons), worktrees under their checkout,
 // grouped by machine when more than one is known. After a space's name, the repo
-// its first terminal is in now, only where unusual: branch, ahead/behind. Agent state lives in the agents list, not here. Click to
+// its first terminal is in now, only where unusual: branch, ahead/behind. Expand a Space to see its reported agents. Click to
 // switch, right-click for its menu, drag to reorder.
 
 import { View, div, svg, image } from "gpui-kit";
@@ -75,6 +75,10 @@ export function tone(t, status) {
   return t[status] ?? t.unknown;
 }
 
+function treeColor(t, status) {
+  return ({ working: t.working, idle: t.muted, blocked: t.blocked, error: t.ansi1, done: t.done })[status] ?? t.dim;
+}
+
 function shuffleIcon(color) {
   const px = (x, y, w = 2, h = 2) => div().absolute().left(x).top(y).w(w).h(h).bg(color);
   return div().relative().w(12).h(11).flex_none()
@@ -128,6 +132,7 @@ export default class Spaces extends View {
     this.scroll = ScrollHandle.new(); // the list's position: the active space is brought into view through it
     this.rowFocus = new Map();
     this.rowIndexes = new Map();
+    this.expandedSpaces = new Set();
     this.newFocus = cx.focus_handle();
     this.compactFocus = cx.focus_handle();
     this.syncRowFocus(spaces(), cx);
@@ -181,9 +186,13 @@ export default class Spaces extends View {
     return changed;
   }
 
-  keyboardRow(event, cx, id) {
+  keyboardRow(event, cx, id, group) {
     const key = event.keystroke;
-    if (key === "enter" || key === "space") {
+    if (group && (key === "left" || key === "right")) {
+      if (key === "right") this.expandedSpaces.add(group.spaceKey);
+      else this.expandedSpaces.delete(group.spaceKey);
+      cx.notify();
+    } else if (key === "enter" || key === "space") {
       run("space.select", { id });
     } else {
       const target = navigationTarget([...this.rowIndexes.keys()], id, key);
@@ -193,12 +202,12 @@ export default class Spaces extends View {
     cx.stop_propagation();
   }
 
-  keyboardTarget(el, id, t) {
+  keyboardTarget(el, id, t, group) {
     const handle = this.rowFocus.get(id);
     if (!handle) return el;
     return el.track_focus(handle).tab_stop(true)
       .border_1().border_color("#00000000").focus(focus => focus.border_color(t.accent))
-      .on_key_down((event, cx) => this.keyboardRow(event, cx, id));
+      .on_key_down((event, cx) => this.keyboardRow(event, cx, id, group));
   }
 
   checkNew(cx) {
@@ -446,13 +455,28 @@ export default class Spaces extends View {
   // The rows, under a header per machine once one isn't this computer.
   grouped(t, collapsed, sp, ps) {
     const rows = this.ordered(sp, ps);
-    const presentation = describeSpaces(rows.map(row => row.w), new Map(rows.map(row => [row.w.id, row.g?.name])));
+    const machineRows = new Map();
+    for (const row of rows) {
+      const machine = row.w.machine ?? null;
+      if (!machineRows.has(machine)) machineRows.set(machine, []);
+      machineRows.get(machine).push(row);
+    }
+    const presentations = new Map();
+    for (const [machine, members] of machineRows) {
+      presentations.set(machine, describeSpaces(members.map(row => row.w), new Map(members.map(row => [row.w.id, row.g?.name]))));
+    }
     this.rowIndexes.clear();
+    const dragIndex = this.pressed === null ? -1 : sp.findIndex(space => space.id === this.pressed);
     const draw = (r, index) => {
       const id = r.w.id;
       this.rowIndexes.set(id, index);
-      const entry = presentation.get(id);
-      return collapsed ? this.compact(r, t, entry) : this.row(r, t, entry);
+      const entry = presentations.get(r.w.machine ?? null).get(id);
+      if (r.w.active) this.activeAt = index;
+      if (collapsed) return [this.compact(r, t, entry)];
+      const group = this.agentRegistry.get(JSON.stringify([r.w.machine ?? null, id]));
+      const parent = this.row(r, t, entry, group, dragIndex);
+      if (!group || !this.expandedSpaces.has(group.spaceKey)) return [parent];
+      return [parent, ...group.rows.map(agent => this.agentRow(agent, t))];
     };
     // Where the active space's row lands among the children this returns: the list scrolls by its direct
     // children, and machine headers, login notes and loading rows count too.
@@ -470,8 +494,9 @@ export default class Spaces extends View {
       if (!rows.length) return collapsed ? [] : [
         div().id("spaces-empty").px(8).py(6).text_size(12).text_color(t.dim).child("No spaces yet"),
       ];
-      this.activeAt = rows.findIndex(r => r.w.active);
-      return rows.map(draw);
+      const items = [];
+      for (const row of rows) items.push(...draw(row, items.length));
+      return items;
     }
     const machineNames = [null, ...remote];
     return machineNames.flatMap((m) => {
@@ -528,11 +553,11 @@ export default class Spaces extends View {
             .text_size(11).text_color(t.foreground).bg(t.raised).cursor_pointer().hover(s => s.bg(t.hover))
             .on_click((_e, cx) => { cx.stop_propagation(); cx.write_to_clipboard(login); this.copiedLogin = login; cx.notify(); })
             .child(this.copiedLogin === login ? "Copied" : "Copy")))] : [];
-      const items = [cell(head), ...guidance, ...(folded ? [] : mine.length
-        ? mine.map((r, i) => draw(r, before + 1 + guidance.length + i))
-        : [loading(m) ? loadingRow(m) : cell(empty)])];
-      const first = folded ? -1 : mine.findIndex(r => r.w.active);
-      if (first >= 0) this.activeAt = before + 1 + guidance.length + first;
+      const items = [cell(head), ...guidance];
+      if (!folded) {
+        if (!mine.length) items.push(loading(m) ? loadingRow(m) : cell(empty));
+        for (const row of mine) items.push(...draw(row, before + items.length));
+      }
       before += items.length;
       return items;
     });
@@ -867,10 +892,42 @@ export default class Spaces extends View {
       .child(h_flex().flex_none().gap(6).items_center().child(resetBtn).child(randomBtn).child(cancelBtn));
   }
 
-  row({ w, i, g, tree }, t, entry) {
+  disclosure(group, name, t) {
+    const open = this.expandedSpaces.has(group.spaceKey);
+    const label = (open ? "Collapse " : "Expand ") + name;
+    const stop = (_event, cx) => cx.stop_propagation();
+    return h_flex().id("disclose-" + group.spaceKey).w(18).h(22).flex_none().items_center().justify_center()
+      .role("button").accessibility_label(label).tooltip(label + " (Left / Right)").cursor_pointer()
+      .rounded(4).hover(s => s.bg(t.hover)).text_color(t.muted)
+      .on_mouse_down("left", stop).on_mouse_up("left", stop).on_mouse_down("right", stop)
+      .on_click((_event, cx) => {
+        cx.stop_propagation();
+        if (open) this.expandedSpaces.delete(group.spaceKey);
+        else this.expandedSpaces.add(group.spaceKey);
+        cx.notify();
+      }).child(svg("mods/workspace-chrome/chevron-" + (open ? "down" : "right") + ".svg").size(12));
+  }
+
+  agentRow(agent, t) {
+    const name = agent.characterName || agent.terminalId;
+    const status = agent.status[0].toUpperCase() + agent.status.slice(1);
+    const metadata = [agent.provider, agent.model, agent.effort].filter(Boolean).join(" \u00b7 ");
+    const label = [name, status, metadata].filter(Boolean).join(" \u00b7 ");
+    return h_flex().id("member-" + agent.agentKey).h(32).flex_none().pl(25).pr(8).gap(7).items_center()
+      .tooltip(label).accessibility_label(label)
+      .child(div().w(2).h(23).flex_none().bg(t.border))
+      .child(h_flex().size(18).flex_none().rounded(4).items_center().justify_center().bg(t.surface)
+        .text_size(10).text_color(t.muted).child(Array.from(name)[0]))
+      .child(v_flex().min_w(0).flex_1()
+        .child(h_flex().items_center().gap(6)
+          .child(div().min_w(0).flex_1().truncate().text_size(12).text_color(t.foreground).child(name))
+          .child(div().flex_none().text_size(10).text_color(treeColor(t, agent.status)).child(status)))
+        .child(div().h(13).min_w(0).truncate().text_size(10).text_color(t.muted).child(metadata)));
+  }
+
+  row({ w, i, g, tree }, t, entry, group, fromIndex) {
     const on = w.active;
     const tooltip = this.spaceTooltip(w, entry);
-    const fromIndex = this.pressed === null ? -1 : spaces().findIndex(s => s.id === this.pressed);
     const colors = shared("space.colors") ?? {};
     const color = colors[w.id] ?? "ansi6";
     const fill = color.startsWith("#") ? color : (MARK[color] ?? t[color]);
@@ -924,6 +981,7 @@ export default class Spaces extends View {
           .gap(6)
           .min_w(0)
           .items_center()
+          .when(Boolean(group), el => el.child(this.disclosure(group, entry.label, t)))
           .when(Boolean(tree), el => el.pl(10).child(svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.dim)))
           .when(!tree, el => el.child(this.spaceIconBadge(w, entry, fill, t)))
           .child(div().flex_1().min_w(0).overflow_hidden().whitespace_nowrap().text_ellipsis_middle()
@@ -931,10 +989,15 @@ export default class Spaces extends View {
           .when(Boolean(entry.suffix), el => el.child(div().max_w(64).flex_none().truncate()
             .text_size(10).text_color(t.dim).child(entry.suffix)))
           .child(this.gitTail(g, tree, w, entry.label, t))
-          .when(w.status === "blocked" || w.status === "working" || w.status === "done", el =>
-            el.child(div().flex_none().size(5).rounded(3).bg(tone(t, w.status)))),
+          .children(["working", "idle", "blocked", "error"].filter(status => group?.counts[status] > 0).map(status => {
+            const count = group.counts[status];
+            const label = count + " " + status;
+            return div().id(group.spaceKey + status).flex_none().text_size(10).font_semibold()
+              .tooltip(label).accessibility_label(label).text_color(treeColor(t, status))
+              .child(({ working: "W", idle: "I", blocked: "B", error: "E" })[status] + count);
+          })),
       );
-    return this.keyboardTarget(row, w.id, t);
+    return this.keyboardTarget(row, w.id, t, group);
   }
 
   spaceTooltip(w, entry) {
@@ -1013,9 +1076,8 @@ export default class Spaces extends View {
     }
     // Bring the active space into view when it, or its place in the list, changes; a row already in view stays put.
     const active = sp.find(p => p.active)?.id;
-    if (active !== this.revealed || this.activeAt !== this.revealedAt) {
+    if (active !== this.revealed) {
       this.revealed = active;
-      this.revealedAt = this.activeAt;
       if (this.activeAt >= 0) this.scroll.scroll_to_item(this.activeAt);
     }
     const spacesPx = find(layout(), "spaces")?.size?.px ?? 184;
