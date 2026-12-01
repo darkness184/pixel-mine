@@ -87,6 +87,8 @@ RUNTIME_ALLOWLIST = (
     "mods/pixel-mine-spaces/main.js",
     "mods/pixel-mine-spaces/mod.json",
     "mods/pixel-mine-spaces/presentation.js",
+    "mods/pixel-mine-spaces/agent-registry.js",
+    "mods/pixel-mine-spaces/character-lookup.js",
     "mods/pixel-mine-spaces/space-icons.js",
     "mods/pixel-mine/ambient.js",
     "mods/pixel-mine/art/cards/amber-frame.png",

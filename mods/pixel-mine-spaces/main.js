@@ -7,7 +7,9 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import { spaces, machines, panes, run, openOverlay, closeOverlay, props, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, nextCommand } from "herdr";
+import { agents, terminals, spaces, machines, panes, run, openOverlay, closeOverlay, props, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, nextCommand } from "herdr";
+import { projectAgentRegistry } from "./agent-registry.js";
+import { pickChibi, resolveCharacterName } from "./character-lookup.js";
 import { describeSpaces, navigationTarget, spacesPanelHeight } from "./presentation.js";
 import {
   assignRandomSpaceMaterial,
@@ -403,8 +405,7 @@ export default class Spaces extends View {
   }
 
   // Spaces in order, each worktree space moved under its main checkout's.
-  ordered() {
-    const sp = spaces(), ps = panes();
+  ordered(sp, ps) {
     const ready = (w) => this.shown.has(w.id) || where(w, ps) in this.git || Date.now() - (this.born[w.id] ??= Date.now()) > 1500;
     for (const w of sp) if (!this.shown.has(w.id) && ready(w)) this.shown.add(w.id);
     const list = sp.map((w, i) => ({ w, i, g: this.git[where(w, ps)] ?? null }));
@@ -443,8 +444,8 @@ export default class Spaces extends View {
   }
 
   // The rows, under a header per machine once one isn't this computer.
-  grouped(t, collapsed) {
-    const rows = this.ordered();
+  grouped(t, collapsed, sp, ps) {
+    const rows = this.ordered(sp, ps);
     const presentation = describeSpaces(rows.map(row => row.w), new Map(rows.map(row => [row.w.id, row.g?.name])));
     this.rowIndexes.clear();
     const draw = (r, index) => {
@@ -997,7 +998,12 @@ export default class Spaces extends View {
       changed = true;
     }
     if (changed) setShared("space.colors", kept);
-    const list = this.grouped(t, collapsed);
+    const ps = panes();
+    this.agentRegistry = projectAgentRegistry(sp, agents(), ps, terminals(), machines(), worker => {
+      const character = pickChibi(worker.space, worker.address);
+      return { characterId: character.id, characterName: resolveCharacterName(worker, character, shared) };
+    });
+    const list = this.grouped(t, collapsed, sp, ps);
     const expanded = localStorage.getItem("pixel-mine.spaces-expanded.v1") === 'true';
     const desiredHeight = spacesPanelHeight(list.length, expanded,
       Number(localStorage.getItem("pixel-mine.spaces-expanded-height.v1")) || 184);
