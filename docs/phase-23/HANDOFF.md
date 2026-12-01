@@ -9,40 +9,48 @@
   - `56ae6e2d1c9865ad81fd12e8ba6cb702c1633980` — Task `23B` Personality & Shared Reaction Foundation
   - `1a6bb95324c2b1f9bd2544cc45e689476a62765b` — Task `23C` Context-Aware Mouse Proximity Interaction
   - `29d913c0b484f12ca57da4395e30e4b36444244b` — Task `23D` Double-Click & Hold Pickup, Struggle, Drag & Safe Land Drop
-- **Completed Task:** `23E.1` — World Expansion Artwork Brief, Reference Crops & Geometry Plan (docs/scratch-only; zero production code, allowlist, or runtime artwork changes).
-- **Status:** **23E.1 — WORLD ARTWORK APPROVAL REQUIRED**
-- **Next Task:** Receive owner candidate PNGs → inspect & generate `MANIFEST.json` + contact sheet → obtain explicit owner redistribution approval → execute `23E.2`.
+  - `6fd884da11c53f8f278c0c6eac5ff2d66fc7581e` — Task `23E.1` Initial World Expansion Brief
+- **Completed Task:** `23E.1` — Revised Lower-Ocean World Placement & Candidate Manifest Review (docs/scratch-only; zero production code, allowlist, or runtime artwork changes).
+- **Status:** **23E.1 — REVISED WORLD PLACEMENT READY FOR OWNER APPROVAL**
+- **Next Task:** Owner approves preferred placement option (recommended: **Option 2 — Bottom-Right `1536×1568`**) + manifest SHA-256 and redistribution terms → execute `23E.2`.
 
 ---
 
-## Task 23E.1 Deliverables (Prepared Under Ignored `scratch/phase23/artwork/world/`)
+## Verified Unmodified Candidate Assets (`scratch/phase23/artwork/world/candidates/`)
 
-- `scratch/phase23/artwork/world/BRIEF.md` — Full English artwork specification, exact source digests (`sakura-island-v3.png` `1536×1024`, `ocean.png`, `horizon.png`), lossless `1920×1280` (exact `3:2`) compositing plan anchoring original `1536×1024` untouched at `(0, 0)`, copy-ready English generation/edit prompts, provisional terrain/zone/ferry-channel geometry, and owner approval template.
-- `scratch/phase23/artwork/world/ref-main-dock-boat-crop.png` (`510×250` 1:1 crop of main Wooden Dock & baked lantern rowboat at `x=310..820, y=760..1010`).
-- `scratch/phase23/artwork/world/ref-offshore-islet-crop.png` (`436×324` 1:1 crop of preserved lower-right offshore islet at `x=1100..1536, y=700..1024`).
-- `scratch/phase23/artwork/world/geometry-overlay-and-expansion-plan.png` (`1920×1280` annotated zero-overlap expansion & ferry-channel diagram).
-- `scratch/phase23/artwork/world/preview-fit-narrow-350px.png` (`350×233` narrow-sidebar Fit preview).
+| Asset | Dimensions | Format | Bytes | Uppercase SHA-256 (Unmodified) |
+|---|---|---|---|---|
+| `quiet-hideout-island.png` | `512×352` | 8-bit RGBA | `321,243` | `371F6360D0E9AC8AF9FE5FC97AF015EE965708082D284567D0B92AF5A8B4AEED` |
+| `ferry-boat.png` | `256×128` (`2×1` `128×128`) | 8-bit RGBA | `27,195` | `3265B5291ECD4D16ABFA710B666F596F68794E2E6AB970040196E4360034AAA0` |
+| `main-dock-water-patch.png` | `216×166` | 8-bit RGBA | `38,722` | `CB806332BAB276E4DA509FC0DCD116C578730499694DCEF7D6E8BDE3B2EAB823` |
 
 ---
 
-## Requested Owner Assets & Candidate Status
+## Revised Placement Alternatives & Framing Comparison
 
-| Asset | Target Spec | Status |
-|---|---|---|
-| `quiet-hideout-island.png` (Required) | `~512×352` (`420×336`..`560×380`), 8-bit RGBA transparent; Quiet Hideout Island (~16% main area) at lower-right (`x=1484..1904, y=916..1252`), zero overlap with preserved offshore islet, west wooden dock, sakura tree, quiet wooden shelter, bench/grass, shore foam, no bridge/UI/characters | **AWAITING OWNER CANDIDATE** |
-| `ferry-boat.png` (Required) | `256×128` (`2×1` `128×128`), 8-bit RGBA transparent; col 0 east, col 1 west; matches baked lantern rowboat from `ref-main-dock-boat-crop.png` | **AWAITING OWNER CANDIDATE** |
-| `main-dock-water-patch.png` (Required) | `216×166`, 8-bit RGBA at `(324, 838)`; removes ONLY baked boat & orange reflection while preserving dock planks/pilings pixel-for-pixel | **AWAITING OWNER CANDIDATE** |
-| `hideout-sakura-canopy.png` (Optional) | Tight RGBA foreground canopy crop extracted from approved `quiet-hideout-island.png` | **OPTIONAL** |
+Original `sakura-island-v3.png` (`1536×1024`) stays untouched at `(0, 0)` in all three options; existing `ocean.png` fills navigable ocean below `y = 1024` (distinct from non-navigable decorative backdrop extensions beyond world bounds). Anchoring Explore/Follow zoom scale to original `BASE_HEIGHT = 1024` preserves **0% Main Island shrinkage** at `50%`, `65%`, `85%`, `100%`, `120%`, and `150%`.
+
+| Option | Navigable Bounds | Hideout Origin | Ferry Length (`Rx=64, Ry=36`) | Fit Main Width (`350px` / `450px`) | Tradeoffs |
+|---|---|---|---|---|---|
+| **Option 1: Bottom-Center** | `1536×1536` | `(520, 1136)` | `471` units | `350 px` / `450 px` (**0% loss**) | Short vertical ferry curve near left edge; less diagonal voyage spectacle. |
+| **Option 2: Bottom-Right (RECOMMENDED)** | `1536×1568` | `(928, 1168)` | `698` units | `350 px` / `450 px` (**0% loss**) | **Best balance:** zero horizontal widening, `176 px` open sea below offshore islet (`0` overlap), scenic diagonal ferry channel, full Main Island size preserved. |
+| **Option 3: Far Bottom-Right** | `1664×1728` | `(1088, 1312)` | `910` units | `323 px` / `415 px` (**-7.7% loss**) | Shrinks Main Island in Fit and requires horizontal horizon extension. |
+
+**Review Artifacts (under ignored `scratch/phase23/artwork/world/`):**
+- `MANIFEST.json` — Candidate manifest & provisional geometry (Option 2 recommended)
+- `placement-review/option1-bottom-center-annotated.png`
+- `placement-review/option2-bottom-right-annotated.png`
+- `placement-review/option3-far-bottom-right-annotated.png`
+- `placement-review/comparison-sidebar-350px.png`
+- `placement-review/comparison-sidebar-450px.png`
 
 ---
 
 ## Unaffected Baseline Validation (Reused from Clean `23D` Checkpoint `29d913c`)
 
-Because `23E.1` modifies zero production source files, tests, allowlists, or runtime artwork, the verified `23D` validation baseline remains unchanged:
 - `node --test tests/*.test.mjs`: **472 / 472 PASS** (`0` failed, `0` skipped)
 - `python scripts/validate-character.py --all`: **8 / 8 OK** (`0` errors, `0` warnings)
 - `node --check mods/**/*.js`: **48 / 48 PASS**
 - `herdr-app check` (source + extracted package): **6 / 6 PASS**
-- Strict public candidate package (`170` files): ZIP SHA-256 `D7C72CD79A7DB6A395C1AD5A92D7CA53E1EFAEA9693DC91A9DDD14412987B8F5`
 - Artwork Integrity vs `v0.1.0-rc.4`: **92 / 92 PNG MATCH**
 - Periodic Timers (`cx.timer.every`): **5 total (unchanged)**
