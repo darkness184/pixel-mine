@@ -65,3 +65,13 @@ export function resolveCharacterName(worker, character, read) {
   return character.name;
 }
 
+// Use the saved assignment alone in the global monitor: pickChibi's default
+// serves the current-Space renderer before its assignment pass completes.
+export function monitorCharacter(worker) {
+  const assigned = savedPick(worker.space, worker.address);
+  const fallback = { name: worker.program?.agent && worker.program.name || "Agent" };
+  return {
+    characterId: assigned?.id,
+    characterName: resolveCharacterName(worker, assigned ?? fallback, shared),
+  };
+}
