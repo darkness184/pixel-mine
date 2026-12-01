@@ -130,3 +130,11 @@ All isolated runs executed the exact unpacked candidate in a disposable `HERDR_A
 - Atomically install only the 4 affected `mods/pixel-mine-spaces/` JS modules from the approved candidate package so Herdr's native mod watcher hot-reloads without restarting personal terminals.
 - Verify installed file hashes, all 3 installed `herdr-app check` passes, 92 artwork digests, existing Spaces/terminals, and `0` host errors.
 - Rollback restores only the backed-up original `main.js`/`presentation.js` and removes only the newly installed `agent-registry.js`/`character-lookup.js` (with hash guards against later edits), never blindly overwriting newer user `shared.json`/`settings.json` changes. No personal installation was performed in 22F.1.
+
+## 22F.2 · Personal runtime installation (Owner Manual Acceptance Pending)
+
+- **Installed implementation commit:** `d48d7e8b61e6d5812ffc39d150a84494a3957380` (verified package SHA-256 `B7C567AF1424B66C623D6360D2830AB97578EF0487ACF47B21BF2255C8B3036E`).
+- **Scope:** Atomic same-directory replacement of the 4 affected `mods/pixel-mine-spaces/` JS modules (`character-lookup.js`, `agent-registry.js`, `presentation.js`, `main.js`) into the owner's regular Herdr profile (`~/.config/herdr-app`) after creating a timestamped checksum-verified external backup and hash-guarded `RESTORE.ps1` rollback script.
+- **Preservation:** Personal `mods/pixel-mine/provider-scope.js` (`PUBLIC_RELEASE_BUILD = false`), `shared.json`, `settings.json`, `layouts/pixel-mine.json`, all 16 native themes, all 92 PNG artwork digests, unrelated mods, active Spaces, active terminals, and focused pane were preserved without restarting Herdr Desktop or interrupting any session.
+- **Post-install verification:** `3/3` installed `herdr-app check` passes, `4/4` installed Spaces module SHA-256 matches, `92/92` PNG digests verified, `16/16` themes verified, live host layout `pixel-mine` with `0` host runtime errors, and exact pre-upgrade Spaces/terminals/focused pane preserved.
+- **Pending gate:** Owner live physical-device manual acceptance in regular Herdr Desktop (chevron/material/sort hit regions, mouse wheel scrolling, inactive-Space row single-click navigation, physical drag/Tab traversal, and preference persistence). No push, merge, tag, or Task 22G publication performed.
