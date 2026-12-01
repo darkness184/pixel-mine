@@ -11,6 +11,13 @@ import {
   isPointWalkable,
   regionAt,
 } from './world-navigation.js';
+import {
+  EXPANDED_WORLD_HEIGHT,
+  EXPANDED_WORLD_WIDTH,
+  classifyTerrain,
+  expandedRegionAt,
+  isExpandedPointWalkable,
+} from './world-terrain.js';
 import { DRAG_THRESHOLD_PX } from './world-camera.js';
 import { corridorAt } from './world-traffic.js';
 import { evaluateInteractionEligibility } from './world-reactions.js';
@@ -36,18 +43,31 @@ function isClearOfOtherActors(x, y, allActors, selfKey, minDist = DROP_ACTOR_CLE
 }
 
 // Deterministic bounded spiral search for a valid walkable non-corridor landing position.
-// Interim 23D behavior: invalid terrain, obstacles, water, or out-of-map drops resolve to
-// nearest valid safe land within 160 canonical map units, or restore pre-pickup originPos.
+// Supports both Main Island and Quiet Hideout Island when `expanded: true`.
+// Distinguishes water drops (for 23F swimming) while retaining safe land fallback in 23E.2.
 export function findSafeLandDrop(targetX, targetY, originPos, allActors = null, selfKey = null, {
   clearance = GROUND_FOOTPRINT_RADIUS,
+  expanded = true,
 } = {}) {
-  const cx = clamp(Number.isFinite(targetX) ? Math.round(targetX) : (originPos?.x ?? 736), 0, MAP_WIDTH);
-  const cy = clamp(Number.isFinite(targetY) ? Math.round(targetY) : (originPos?.y ?? 548), 0, MAP_HEIGHT);
+  const maxW = expanded ? EXPANDED_WORLD_WIDTH : MAP_WIDTH;
+  const maxH = expanded ? EXPANDED_WORLD_HEIGHT : MAP_HEIGHT;
+  const cx = clamp(Number.isFinite(targetX) ? Math.round(targetX) : (originPos?.x ?? 736), 0, maxW);
+  const cy = clamp(Number.isFinite(targetY) ? Math.round(targetY) : (originPos?.y ?? 548), 0, maxH);
+  const terrainAtTarget = classifyTerrain(cx, cy, { expanded, clearance });
 
-  if (isPointWalkable(cx, cy, { clearance }) &&
+  if (isExpandedPointWalkable(cx, cy, { clearance, expanded }) &&
       corridorAt(cx, cy) === null &&
       isClearOfOtherActors(cx, cy, allActors, selfKey)) {
-    return { x: cx, y: cy, region: regionAt(cx, cy), fallback: false, reason: 'exact-land' };
+    return {
+      x: cx,
+      y: cy,
+      region: expandedRegionAt(cx, cy, { expanded }),
+      terrain: terrainAtTarget.kind,
+      island: terrainAtTarget.island,
+      waterCandidate: false,
+      fallback: false,
+      reason: 'exact-land',
+    };
   }
 
   // Deterministic bounded radial search (10 rings x 16 fixed angles)
@@ -56,9 +76,9 @@ export function findSafeLandDrop(targetX, targetY, originPos, allActors = null, 
     let best = null;
     for (let i = 0; i < 16; i++) {
       const angle = (i * Math.PI * 2) / 16;
-      const sx = clamp(Math.round(cx + Math.cos(angle) * r), 0, MAP_WIDTH);
-      const sy = clamp(Math.round(cy + Math.sin(angle) * r), 0, MAP_HEIGHT);
-      if (!isPointWalkable(sx, sy, { clearance })) continue;
+      const sx = clamp(Math.round(cx + Math.cos(angle) * r), 0, maxW);
+      const sy = clamp(Math.round(cy + Math.sin(angle) * r), 0, maxH);
+      if (!isExpandedPointWalkable(sx, sy, { clearance, expanded })) continue;
       if (corridorAt(sx, sy) !== null) continue;
       if (!isClearOfOtherActors(sx, sy, allActors, selfKey)) continue;
       const dist = Math.hypot(sx - cx, sy - cy);
@@ -67,12 +87,16 @@ export function findSafeLandDrop(targetX, targetY, originPos, allActors = null, 
       }
     }
     if (best) {
+      const landed = classifyTerrain(best.x, best.y, { expanded, clearance });
       return {
         x: best.x,
         y: best.y,
-        region: regionAt(best.x, best.y),
+        region: expandedRegionAt(best.x, best.y, { expanded }),
+        terrain: landed.kind,
+        island: landed.island,
+        waterCandidate: terrainAtTarget.kind === 'water',
         fallback: true,
-        reason: 'nearest-safe-land-interim',
+        reason: terrainAtTarget.kind === 'water' ? 'water-fallback-nearest-land' : 'nearest-safe-land-interim',
       };
     }
   }
@@ -80,10 +104,14 @@ export function findSafeLandDrop(targetX, targetY, originPos, allActors = null, 
   // Final deterministic fallback: restore pre-pickup safe anchor
   const ox = originPos?.x ?? 736;
   const oy = originPos?.y ?? 548;
+  const originTerrain = classifyTerrain(ox, oy, { expanded, clearance });
   return {
     x: ox,
     y: oy,
-    region: regionAt(ox, oy) ?? originPos?.region ?? 'torii-courtyard',
+    region: expandedRegionAt(ox, oy, { expanded }) ?? originPos?.region ?? 'torii-courtyard',
+    terrain: originTerrain.kind,
+    island: originTerrain.island,
+    waterCandidate: terrainAtTarget.kind === 'water',
     fallback: true,
     reason: 'restored-origin-safe',
   };
@@ -364,8 +392,10 @@ export class WorldPickupController {
     }
 
     const mapPt = stage.screenToMap(local.x, local.y);
-    const targetX = clamp(Math.round(mapPt.x + (this.held.anchorOffset?.x ?? 0)), 0, MAP_WIDTH);
-    const targetY = clamp(Math.round(mapPt.y + (this.held.anchorOffset?.y ?? 0)), 0, MAP_HEIGHT);
+    const boundsW = stage.cam?.mapWidth ?? EXPANDED_WORLD_WIDTH;
+    const boundsH = stage.cam?.mapHeight ?? EXPANDED_WORLD_HEIGHT;
+    const targetX = clamp(Math.round(mapPt.x + (this.held.anchorOffset?.x ?? 0)), 0, boundsW);
+    const targetY = clamp(Math.round(mapPt.y + (this.held.anchorOffset?.y ?? 0)), 0, boundsH);
     const moved = motion.moveHeld?.(this.held.actorKey, targetX, targetY) ?? false;
     return { changed: moved, action: 'drag', x: targetX, y: targetY };
   }

@@ -24,6 +24,12 @@ import {
   sweptPairMinDistance,
 } from './world-traffic.js';
 import { WORKPLACE_ANCHORS } from './world-workplaces.js';
+import {
+  EXPANDED_WORLD_HEIGHT,
+  EXPANDED_WORLD_WIDTH,
+  expandedRegionAt,
+  isExpandedPointWalkable,
+} from './world-terrain.js';
 
 export const ISLAND_WALK_SPEED = 92; // Canonical map units/sec (~40 screen px/s at 395px Explore)
 export const STEP_MS = 50;
@@ -1795,23 +1801,23 @@ export class WorldMotion2D {
   moveHeld(key, x, y) {
     const actor = this.actors.get(key);
     if (!actor || !actor.held || !Number.isFinite(x) || !Number.isFinite(y)) return false;
-    const nx = Math.max(0, Math.min(1536, Math.round(x)));
-    const ny = Math.max(0, Math.min(1024, Math.round(y)));
+    const nx = Math.max(0, Math.min(EXPANDED_WORLD_WIDTH, Math.round(x)));
+    const ny = Math.max(0, Math.min(EXPANDED_WORLD_HEIGHT, Math.round(y)));
     if (nx === actor.x && ny === actor.y) return false;
     if (Math.abs(nx - actor.x) >= 2) actor.facing = nx < actor.x ? 'left' : 'right';
     actor.x = nx;
     actor.y = ny;
-    actor.region = regionAt(nx, ny) ?? actor.region;
+    actor.region = expandedRegionAt(nx, ny) ?? actor.region;
     return true;
   }
 
   dropHeld(key, pos, now = 0) {
     const actor = this.actors.get(key);
     if (!actor) return false;
-    if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y) && isPointWalkable(pos.x, pos.y)) {
+    if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y) && isExpandedPointWalkable(pos.x, pos.y)) {
       actor.x = Math.round(pos.x);
       actor.y = Math.round(pos.y);
-      actor.region = regionAt(actor.x, actor.y) ?? pos.region ?? actor.region;
+      actor.region = expandedRegionAt(actor.x, actor.y) ?? pos.region ?? actor.region;
     }
     actor.held = false;
     actor.state = 'rest';

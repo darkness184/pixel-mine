@@ -12,10 +12,17 @@ import { WalkController, worldLaneBounds } from './world-movement.js';
 import { WorldMotion2D } from './world-motion-2d.js';
 import { WorldSocialController } from './world-social.js';
 import { WorldActivityController } from './world-activities.js';
-import { PersonalityStore } from './world-personality.js';
+import { PersonalityStore, KNOWN_ZONES_EXPANDED } from './world-personality.js';
 import { WorldReactionState } from './world-reactions.js';
 import { WorldProximityController } from './world-proximity.js';
 import { WorldPickupController } from './world-pickup.js';
+import {
+  EXPANDED_WORLD_ASSETS,
+  EXPANDED_WORLD_HEIGHT,
+  EXPANDED_WORLD_WIDTH,
+  isExpandedWorldReady,
+  loadExpandedWorldAssets,
+} from './world-terrain.js';
 import { computeActivityCueLayout, computeCooperativeCueLayout, computeSocialExpressionLayout } from './world-expressions.js';
 import { ISLAND_OCCLUDERS, isStageDepthEnabled, loadOcclusionAssets } from './world-depth.js';
 import { CARD_PADDING, cardLayout } from './card-theme.js';
@@ -180,6 +187,7 @@ export default class Mine extends View {
       this.walkAssets = new Map();
       this.occlusionAssets = new Set();
       this.backgroundAssets = new Set();
+      this.expandedWorldAssets = new Set();
       let saved;
       try { saved = JSON.parse(sessionStorage.getItem(animationStorageKey)); } catch {}
       this.animation = new AnimController({
@@ -444,6 +452,7 @@ export default class Mine extends View {
     this.walkAssets = null;
     this.occlusionAssets = null;
     this.backgroundAssets = null;
+    this.expandedWorldAssets = null;
     this.crewTimer?.cancel();
     this.quotaTimer?.cancel();
     this.clockTimer?.cancel();
@@ -632,6 +641,22 @@ export default class Mine extends View {
         path => readFile(appHome() + '/' + path), () => this.readInstalledWorldDigests());
       if (!this.backgroundAssets) return;
       this.backgroundAssets = verified;
+      if (this.viewMode === 'world') cx.notify();
+    });
+  }
+
+  prepareExpandedWorldAssets(cx) {
+    if (this.expandedWorldAssetsRequested || checking()) return;
+    this.expandedWorldAssetsRequested = true;
+    cx.spawn(async cx => {
+      const verified = await recoverIslandAssets(loadExpandedWorldAssets, EXPANDED_WORLD_ASSETS,
+        path => readFile(appHome() + '/' + path), () => this.readInstalledWorldDigests());
+      if (!this.expandedWorldAssets) return;
+      this.expandedWorldAssets = verified;
+      if (isExpandedWorldReady(verified)) {
+        this.worldStage?.setWorldBounds(EXPANDED_WORLD_WIDTH, EXPANDED_WORLD_HEIGHT);
+        this.personalityStore?.setKnownZones(KNOWN_ZONES_EXPANDED);
+      }
       if (this.viewMode === 'world') cx.notify();
     });
   }
@@ -1496,6 +1521,7 @@ export default class Mine extends View {
       }
       this.prepareOcclusionAssets(cx);
       this.prepareBackgroundAssets(cx);
+      this.prepareExpandedWorldAssets(cx);
       const debug = isStageDebugEnabled({ options: this.mineOptions, readShared: shared, readLocal: localReader });
       const depthEnabled = isStageDepthEnabled({ options: this.mineOptions, readShared: shared, readLocal: localReader });
       let projected = this.worldStage.sync({
@@ -1621,6 +1647,7 @@ export default class Mine extends View {
           depthEnabled,
           occlusionAssets: this.occlusionAssets,
           backgroundAssets: this.backgroundAssets,
+          expandedWorldAssets: this.expandedWorldAssets,
           clickReactionFor: this.characterClicks.active.size ? key => this.characterClicks.sample(key, now) : null,
           proximityReactionFor: (socialEnabled && this.worldReactions?.active.size) ? key => this.worldProximity?.sampleFor(key, now) : null,
           heldReactionFor: this.worldPickup?.isHeld() ? key => this.worldPickup.sampleFor(key, now) : null,

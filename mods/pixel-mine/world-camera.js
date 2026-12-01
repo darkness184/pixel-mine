@@ -61,8 +61,9 @@ export function clampZoom(zoom, { min = MIN_ZOOM, max = MAX_ZOOM } = {}) {
   return Math.round(clamp(zoom, min, max) * 100) / 100;
 }
 
-// Compute the exact Explore zoom ratio that fits the full 3:2 island inside the given stage viewport
+// Compute the exact Explore zoom ratio that fits the full navigable world inside the given stage viewport
 // without stretching the artwork or clipping either axis.
+// Scale reference stays anchored to the original 1536x1024 main island so explicit zoom presets keep 0% shrinkage.
 export function computeFitIslandZoom({
   viewWidth,
   viewHeight,
@@ -71,12 +72,11 @@ export function computeFitIslandZoom({
 } = {}) {
   const vw = Math.max(120, Math.round(Number.isFinite(viewWidth) ? viewWidth : 377));
   const vh = Math.max(120, Math.round(Number.isFinite(viewHeight) ? viewHeight : 400));
-  const aspect = mapWidth / mapHeight;
-  const targetH = Math.max(vh, Math.round(vw / aspect));
-  const baseH = targetH * 1.15;
+  const refAspect = MAP_WIDTH / MAP_HEIGHT;
+  const targetH = Math.max(vh, Math.round(vw / refAspect));
+  const baseScale = (targetH * 1.15) / MAP_HEIGHT;
   const fitScale = Math.min(vw / mapWidth, vh / mapHeight);
-  const fitMapH = mapHeight * fitScale;
-  const rawZoom = baseH > 0 ? fitMapH / baseH : MIN_ZOOM;
+  const rawZoom = baseScale > 0 ? fitScale / baseScale : MIN_ZOOM;
   // Floor to 2 decimals so rounded mapW/mapH never exceed vw/vh by a stray pixel
   const floored = Math.floor(rawZoom * 100) / 100;
   return clampZoom(floored, { min: MIN_FIT_ZOOM, max: MAX_ZOOM });
@@ -165,10 +165,15 @@ export function computeCameraTransform({
   }
 
   const effectiveZoom = clampZoom(zoom, { min: MIN_FIT_ZOOM, max: MAX_ZOOM });
-  const targetH = Math.max(vh, Math.round(vw / aspect));
-  const mapH = Math.max(1, Math.round(targetH * 1.15 * effectiveZoom));
-  const mapW = Math.max(1, Math.round(mapH * aspect));
-  const scale = mapW / mapWidth;
+  // Anchor Explore/Follow scale to original 1536x1024 main island height so vertical world expansion
+  // preserves 100% of RC.4 main-island zoom readability while expanding pan/Fit bounds to mapWidth x mapHeight.
+  const refAspect = MAP_WIDTH / MAP_HEIGHT;
+  const targetH = Math.max(vh, Math.round(vw / refAspect));
+  const refMapH = Math.max(1, Math.round(targetH * 1.15 * effectiveZoom));
+  const refMapW = Math.max(1, Math.round(refMapH * refAspect));
+  const scale = refMapW / MAP_WIDTH;
+  const mapW = Math.max(1, Math.round(mapWidth * scale));
+  const mapH = Math.max(1, Math.round(mapHeight * scale));
 
   const halfViewMapX = (vw / 2) / scale;
   const halfViewMapY = (vh / 2) / scale;
@@ -207,9 +212,11 @@ export function computeCameraTransform({
 }
 
 export class IslandCamera {
-  constructor({ width = 377, height = 400, mode = 'explore', zoom = DEFAULT_ZOOM } = {}) {
+  constructor({ width = 377, height = 400, mode = 'explore', zoom = DEFAULT_ZOOM, mapWidth = MAP_WIDTH, mapHeight = MAP_HEIGHT } = {}) {
     this.width = Math.max(120, Math.round(width));
     this.height = Math.max(120, Math.round(height));
+    this.mapWidth = Number.isFinite(mapWidth) && mapWidth >= MAP_WIDTH ? Math.round(mapWidth) : MAP_WIDTH;
+    this.mapHeight = Number.isFinite(mapHeight) && mapHeight >= MAP_HEIGHT ? Math.round(mapHeight) : MAP_HEIGHT;
     this.mode = normalizeCameraMode(mode) ?? 'explore';
     this.zoom = clampZoom(zoom, { min: MIN_FIT_ZOOM, max: MAX_ZOOM });
     this.fitActive = false;
@@ -242,10 +249,25 @@ export class IslandCamera {
     if (!this.visible) this.smoothingActive = false;
   }
 
+  setWorldBounds(mapWidth, mapHeight) {
+    const nextW = Number.isFinite(mapWidth) && mapWidth >= MAP_WIDTH ? Math.round(mapWidth) : MAP_WIDTH;
+    const nextH = Number.isFinite(mapHeight) && mapHeight >= MAP_HEIGHT ? Math.round(mapHeight) : MAP_HEIGHT;
+    if (nextW === this.mapWidth && nextH === this.mapHeight) return false;
+    this.mapWidth = nextW;
+    this.mapHeight = nextH;
+    if (this.fitActive && this.mode !== 'overview') {
+      this.zoom = computeFitIslandZoom({ viewWidth: this.width, viewHeight: this.height, mapWidth: this.mapWidth, mapHeight: this.mapHeight });
+    }
+    this.recompute();
+    return true;
+  }
+
   recompute() {
     this.transform = computeCameraTransform({
       viewWidth: this.width,
       viewHeight: this.height,
+      mapWidth: this.mapWidth,
+      mapHeight: this.mapHeight,
       mode: this.mode,
       focusX: this.centerX,
       focusY: this.centerY,
@@ -265,7 +287,7 @@ export class IslandCamera {
     this.width = nextW;
     this.height = nextH;
     if (this.fitActive && this.mode !== 'overview') {
-      this.zoom = computeFitIslandZoom({ viewWidth: this.width, viewHeight: this.height });
+      this.zoom = computeFitIslandZoom({ viewWidth: this.width, viewHeight: this.height, mapWidth: this.mapWidth, mapHeight: this.mapHeight });
     }
     this.recompute();
     return true;
@@ -331,8 +353,8 @@ export class IslandCamera {
     this.mode = 'explore';
     this.followedKey = null;
     this.smoothingActive = false;
-    this.centerX = clamp(this.centerX + dxMap, 0, MAP_WIDTH);
-    this.centerY = clamp(this.centerY + dyMap, 0, MAP_HEIGHT);
+    this.centerX = clamp(this.centerX + dxMap, 0, this.mapWidth);
+    this.centerY = clamp(this.centerY + dyMap, 0, this.mapHeight);
     this.stats.cameraUpdates++;
     return this.recompute();
   }
@@ -424,7 +446,7 @@ export class IslandCamera {
   // Fit the entire 3:2 island inside the Explore stage viewport while preserving live sprites & occlusion.
   // Distinct from Overview (which uses lightweight markers and a compact contain-fit panel height).
   fitIsland() {
-    const fitZoom = computeFitIslandZoom({ viewWidth: this.width, viewHeight: this.height });
+    const fitZoom = computeFitIslandZoom({ viewWidth: this.width, viewHeight: this.height, mapWidth: this.mapWidth, mapHeight: this.mapHeight });
     if (this.mode === 'follow') this.stats.panOverrides++;
     this.explicitMode = true;
     this.mode = 'explore';
@@ -432,8 +454,8 @@ export class IslandCamera {
     this.smoothingActive = false;
     this.fitActive = true;
     this.zoom = fitZoom;
-    this.centerX = MAP_WIDTH / 2;
-    this.centerY = MAP_HEIGHT / 2;
+    this.centerX = this.mapWidth / 2;
+    this.centerY = this.mapHeight / 2;
     this.stats.cameraUpdates++;
     this.recompute();
     return true;
