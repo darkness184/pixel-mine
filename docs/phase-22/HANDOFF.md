@@ -73,3 +73,26 @@ Two independently expanded Spaces retained attention/native choices after rename
 Native captures and the focus trace are under ignored scratch/22e: native-order.png, attention-first.png, cross-origin.png, cross-focused.png, navigation.json, remount.png, reloaded.png, restart.png, keyboard-result.png, dense-status.png and material-picker.png.
 
 **Checks.** node --test tests/*.test.mjs passed 455/455. Production JS syntax checks, all three source herdr-app checks and strict-default character validation (eight) passed. All 92 runtime PNG SHA-256 values match RC.3. Strict public package verification passed (166 files, identical independent builds and extraction). ZIP SHA-256 B7C567AF1424B66C623D6360D2830AB97578EF0487ACF47B21BF2255C8B3036E. No personal upgrade, remote navigation or publication. Await owner authorization for 22F.
+
+## 22F.1 · Isolated integration checkpoint
+
+Candidate runtime remains d48d7e8b61e6d5812ffc39d150a84494a3957380. No production changes. Strict public archive scratch/22f1/package/pixel-mine-v0.1.0-rc.4-candidate.zip has 166 entries and SHA-256 B7C567AF1424B66C623D6360D2830AB97578EF0487ACF47B21BF2255C8B3036E. Independent deterministic builds and extraction passed. Text normalization accounts for CRLF differences. Extracted public provider flag is true. Full suite 455/455, production syntax, six source/extracted mod checks, eight strict-default characters, 92 exact RC.3 PNGs and sixteen theme files passed.
+
+The extracted runtime runs in a dedicated app home and named-pipe core with thirteen disposable sessions in three Spaces. Fresh default collapsed/native state, independent disclosure, sorting and portraits rendered. An OS-generated mouse press on a blocked agent was held while a file-triggered synthetic OSC update changed its status and reordered Attention First. Release preserved the previously focused pane. Native screenshots and probe scripts are in ignored scratch/22f1; all sixteen family/appearance combinations captured without native runtime errors. These are native renders driven by automation, with synthetic reports. Physical-device acceptance remains open.
+
+| Requirement | State and evidence |
+|---|---|
+| R01 hierarchy | PASS, packaged native tree across three Spaces |
+| R02 local Cards/World | PASS automated isolation and prior 22E evidence; fresh packaged World visual check pending |
+| R03 two lines | PASS native renders |
+| R04 character identity | PASS existing 22D tests and packaged portraits |
+| R05 summaries | PASS registry tests and native reports; Error uses prior synthetic evidence |
+| R06 direct navigation | PASS 22E exact native focus evidence; fresh packaged end-to-end repeat pending |
+| R07 sort | PASS native toggle and held-pointer safety |
+| R08 manual expansion | PASS tests, native updates leave manual state |
+| R09 persistence | PASS 22E restart/reload evidence; fresh packaged restart/reorder pending |
+| R10 metadata | PASS tests and existing native label probe, known freshness limits |
+
+Remaining integration evidence: System mode, representative built-in themes, packaged World scope/camera capture, all width captures from this package, native removed-target check, material random/default, physical drag/Tab/wheel owner acceptance, and optional 1/8/16/32 smoke runs. All sixteen captures still require a consolidated visual inspection before the acceptance verdict. These gaps prevent declaring 22F.1 complete at this checkpoint.
+
+Proposed 22F.2 upgrade, only after approval: actual personal home is the standard user .config/herdr-app; its installed Pixel Mine layout matches RC.3 and personal provider-scope.js retains PUBLIC_RELEASE_BUILD=false. Compare the four affected Spaces files with the approved package. Back up existing main.js and presentation.js, inventory whether agent-registry.js and character-lookup.js exist, and record hashes and originals in a timestamped external backup. Include read-only snapshots of shared/settings/layout and personal provider configuration in that private backup, never the public repository. Install only changed Spaces modules through same-directory temporary files and atomic replacement, allowing native mod file watching to reload. Preserve the rest of the profile. Verify file hashes, three installed mod checks, terminal/Space IDs, all artwork and preferences plus native errors. Rollback restores only affected originals and removes only newly installed tracked files, with hash guards against later edits; settings/shared snapshots are optional owner-controlled recovery, never automatic overwrite. No personal installation was performed.
