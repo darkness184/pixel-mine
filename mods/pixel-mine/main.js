@@ -15,6 +15,7 @@ import { WorldActivityController } from './world-activities.js';
 import { PersonalityStore } from './world-personality.js';
 import { WorldReactionState } from './world-reactions.js';
 import { WorldProximityController } from './world-proximity.js';
+import { WorldPickupController } from './world-pickup.js';
 import { computeActivityCueLayout, computeCooperativeCueLayout, computeSocialExpressionLayout } from './world-expressions.js';
 import { ISLAND_OCCLUDERS, isStageDepthEnabled, loadOcclusionAssets } from './world-depth.js';
 import { CARD_PADDING, cardLayout } from './card-theme.js';
@@ -222,6 +223,28 @@ export default class Mine extends View {
         enabled: interactionEnabled,
         reducedMotion,
       });
+      this.stageFocus = cx.focus_handle();
+      this.worldPickup = new WorldPickupController({
+        reactions: this.worldReactions,
+        personalityStore: this.personalityStore,
+        enabled: interactionEnabled,
+        reducedMotion,
+        scheduleDeadline: (ms, fn) => (checking() ? null : this._cx?.timer?.after?.(ms, () => fn()) ?? null),
+        onSingleClickCommit: worker => this.commitWorkerFocus(worker, this._cx),
+        onPickupStarted: () => {
+          try { this.stageFocus?.focus?.(); } catch {}
+          if (this._cx) {
+            this.scheduleAnimation(this._cx);
+            this._cx.notify();
+          }
+        },
+        onStateChange: () => {
+          if (this._cx) {
+            this.scheduleAnimation(this._cx);
+            this._cx.notify();
+          }
+        },
+      });
       // Expose host for Effects popup to read/toggle without duplicating controllers
       try { globalThis.__pixelMineHost = this; } catch {}
       this.cardFocus = new Map();
@@ -297,6 +320,7 @@ export default class Mine extends View {
     this.characterClicks?.clear();
     this.characterClickPress?.cancel();
     this.worldProximity?.clearApproachState(now);
+    this.worldPickup?.cancelAll(reason, { motion: this.worldMotion2D, now });
     this.worldReactions?.settleAll(reason, now);
     const hasActivityState = !!(
       this.worldActivities && (
@@ -367,6 +391,7 @@ export default class Mine extends View {
     this.worldSocial?.setEnabled(next, now, this.worldMotion2D);
     this.worldActivities?.setEnabled(next, now, this.worldMotion2D, this.worldSocial);
     this.worldProximity?.setEnabled(next, now);
+    this.worldPickup?.setEnabled(next, { motion: this.worldMotion2D, now });
     this.worldReactions?.setEnabled(next, now);
     if (!next) {
       this.environmentVisit?.suspend(now);
@@ -398,6 +423,8 @@ export default class Mine extends View {
     this.worldActivities?.close(this.worldMotion2D, this.worldSocial);
     this.worldSocial?.close(this.worldMotion2D);
     this.worldProximity?.close(Date.now());
+    this.worldPickup?.close(this.worldMotion2D, Date.now());
+    this.stageFocus?.release?.();
     this.worldReactions?.close(Date.now());
     this.personalityStore?.clearCache();
     this.worldMotion2D?.close();
@@ -505,7 +532,8 @@ export default class Mine extends View {
       const sDelay = this.worldSocial?.nextFrameDelay?.(now) ?? null;
       const aDelay = this.worldActivities?.nextFrameDelay?.(now) ?? null;
       const pDelay = this.worldProximity?.nextFrameDelay?.(now) ?? null;
-      delay = [mDelay, cDelay, sDelay, aDelay, pDelay].reduce(
+      const hDelay = this.worldPickup?.nextFrameDelay?.() ?? null;
+      delay = [mDelay, cDelay, sDelay, aDelay, pDelay, hDelay].reduce(
         (acc, v) => (v === null ? acc : (acc === null ? v : Math.min(acc, v))),
         null,
       );
@@ -723,6 +751,20 @@ export default class Mine extends View {
         if (kind === 'blocked' || kind === 'error') {
           this.worldReactions.interruptActor(animationKey(worker), 'status-' + kind, rxNow);
         }
+      }
+      if (this.worldPickup) {
+        const crewMap = new Map(crew.map(w => [animationKey(w), {
+          ...w,
+          agentStatus: outcomes.get(w.address) === 'error' ? 'error' : w.status,
+          character: pickChibi(w.space, w.address),
+        }]));
+        this.worldPickup.sync({
+          spaceId: activeSpaceId,
+          workers: crewMap,
+          motion: this.worldMotion2D,
+          windowActive: this.windowIsActive(),
+          now: rxNow,
+        });
       }
     }
     const windowActive = this.windowIsActive();
@@ -1269,6 +1311,19 @@ export default class Mine extends View {
       .child(h_flex().flex_none().gap(2).child(toggle('cards')).child(toggle('world')));
   }
 
+  commitWorkerFocus(worker, cx2) {
+    if (!worker) return;
+    const pane = focusTarget(worker, liveCrew());
+    if (!pane) return;
+    run('pane.focus', { pane });
+    if (this.isExperimentalStage() && this.worldIsVisible() && !this.animation.reducedMotion &&
+        readEffectPreference(interactionPreferenceKey, this.interactions.enabled) &&
+        this.characterClicks.trigger(animationKey(worker), worker.character.id, Date.now())) {
+      this.scheduleAnimation(cx2 ?? this._cx);
+    }
+    (cx2 ?? this._cx)?.notify?.();
+  }
+
   mineWorld(cx, crew, spaceId, knownSpaces, focusedPanes, outcomes, t, width) {
     const now = Date.now();
     const visible = this.worldIsVisible();
@@ -1308,23 +1363,34 @@ export default class Mine extends View {
         cx.notify();
       },
     }, t));
-    const trackWorker = (worker, event) => {
+    const trackWorker = (worker, event, opts = {}) => {
       this.pressedWorldWorker = worker;
-      if (experimentalStage) this.characterClickPress.begin(animationKey(worker), event?.position);
+      if (experimentalStage) {
+        this.characterClickPress.begin(animationKey(worker), event?.position);
+        const res = this.worldPickup?.onActorMouseDown({
+          actorKey: animationKey(worker),
+          worker,
+          event,
+          stage: this.worldStage,
+          motion: this.worldMotion2D,
+          isOverview: this.worldStage.mode === 'overview',
+          fromLabel: !!opts.fromLabel,
+          now: Date.now(),
+        });
+        this._lastPickupDownMode = res?.mode ?? 'immediate-focus';
+      }
     };
-    const focusWorker = (worker, cx2) => {
+    const focusWorker = (worker, cx2, opts = {}) => {
       const pressed = this.pressedWorldWorker;
       this.pressedWorldWorker = null;
+      if (experimentalStage && !opts.fromLabel &&
+          (this._lastPickupDownMode === 'first-down' || this._lastPickupDownMode === 'arming-pickup' || this.worldPickup?.isGestureActive())) {
+        // Deferred single-click or active double-click-and-hold pickup owns focus arbitration.
+        return;
+      }
       if (experimentalStage && !this.characterClickPress.confirm(animationKey(worker))) return;
       if (!pressed || !focusTarget(pressed, [worker])) return;
-      const pane = focusTarget(pressed, liveCrew());
-      if (!pane) return;
-      run('pane.focus', { pane });
-      if (experimentalStage && this.worldIsVisible() && !this.animation.reducedMotion &&
-          readEffectPreference(interactionPreferenceKey, this.interactions.enabled) &&
-          this.characterClicks.trigger(animationKey(worker), worker.character.id, Date.now())) {
-        this.scheduleAnimation(cx2);
-      }
+      this.commitWorkerFocus(pressed, cx2);
     };
 
     if (experimentalStage) {
@@ -1557,7 +1623,14 @@ export default class Mine extends View {
           backgroundAssets: this.backgroundAssets,
           clickReactionFor: this.characterClicks.active.size ? key => this.characterClicks.sample(key, now) : null,
           proximityReactionFor: (socialEnabled && this.worldReactions?.active.size) ? key => this.worldProximity?.sampleFor(key, now) : null,
-          onCharacterMouseUp: event => this.characterClickPress.move(event?.position),
+          heldReactionFor: this.worldPickup?.isHeld() ? key => this.worldPickup.sampleFor(key, now) : null,
+          stageFocus: this.stageFocus,
+          onCharacterMouseUp: (event, opts) => {
+            this.characterClickPress.move(event?.position);
+            if (opts?.worker && !opts?.fromLabel) {
+              this.worldPickup?.onActorMouseUp({ actorKey: animationKey(opts.worker), event, now: Date.now() });
+            }
+          },
           corridors: debug ? this.worldMotion2D.corridors.snapshot(this.worldMotion2D.actors) : [],
           socialDebug: debug ? this.worldSocial?.debugSnapshot(now) : null,
           socialExpression,
@@ -1692,6 +1765,40 @@ export default class Mine extends View {
             if (!this.mapPointer?.isActive()) return;
             const { wasDragging } = this.mapPointer.endDrag();
             if (wasDragging) { this.saveCameraPreference(spaceId); cx2.notify(); }
+          },
+          onStageWindowMouseMove: (event, cx2) => {
+            if (!this.worldPickup?.isGestureActive()) return;
+            const res = this.worldPickup.onWindowMouseMove({
+              event,
+              stage: this.worldStage,
+              motion: this.worldMotion2D,
+              now: Date.now(),
+            });
+            if (res.changed) {
+              this.scheduleAnimation(cx2);
+              cx2.notify();
+            }
+          },
+          onStageWindowMouseUp: (_event, cx2) => {
+            if (!this.worldPickup?.isGestureActive()) return;
+            const res = this.worldPickup.releaseDrop({
+              stage: this.worldStage,
+              motion: this.worldMotion2D,
+              now: Date.now(),
+            });
+            if (res.changed) {
+              this.scheduleAnimation(cx2);
+              cx2.notify();
+            }
+          },
+          onStageEscape: cx2 => {
+            if (!this.worldPickup?.isGestureActive()) return;
+            cx2.stop_propagation();
+            const res = this.worldPickup.cancelAll('escape', { motion: this.worldMotion2D, now: Date.now() });
+            if (res.cancelled) {
+              this.scheduleAnimation(cx2);
+              cx2.notify();
+            }
           },
           onStageWheel: (event, cx2) => {
             this.characterClickPress.cancel();

@@ -265,10 +265,11 @@ test('Fix E: pixel-mine layout enables native window_drag on brand and tabs bloc
   assert.equal(findNode(layout, 'tabs')?.window_drag, true, 'tabs block must enable window_drag');
 });
 
-test('World canvas uses Herdr 0.1.16 pointer events and ends a pan when the pointer leaves', () => {
+test('World canvas uses verified Herdr 0.1.18 pointer/window events and ends a pan when the pointer leaves', () => {
   const sceneSrc = fs.readFileSync(path.join(REPO, 'mods/pixel-mine/scene.js'), 'utf8');
   const canvas = sceneSrc.slice(sceneSrc.indexOf("id('pixel-mine-stage-canvas')"));
-  assert.doesNotMatch(canvas, /\.on_window_mouse_(move|up)\(/);
+  assert.match(canvas, /\.on_window_mouse_move\(/);
+  assert.match(canvas, /\.on_window_mouse_up\('left'/);
   assert.match(canvas, /\.on_mouse_move\(/);
   assert.match(canvas, /\.on_mouse_up\('left'/);
   assert.match(canvas, /\.on_hover\(\(hovered, cx\) => \{\s*if \(!hovered\) onStageMouseUp\(/);

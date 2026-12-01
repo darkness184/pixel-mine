@@ -130,7 +130,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'held_struggle', row: 0 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'blocked', frame: 1 }),
     reducedMotionFallback: Object.freeze({ effect: 'flail_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23D
+    wired: true, // Wired in 23D
   }),
   held: Object.freeze({
     id: 'held',
@@ -147,7 +147,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'held_struggle', row: 0 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'idle', frame: 0 }),
     reducedMotionFallback: Object.freeze({ effect: 'none', motionIntent: 'none' }),
-    wired: false, // Wired in 23D
+    wired: true, // Wired in 23D
   }),
   pout: Object.freeze({
     id: 'pout',
@@ -164,7 +164,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'shy_refuse', row: 1 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'blocked', frame: 0 }),
     reducedMotionFallback: Object.freeze({ effect: 'pout_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23D
+    wired: true, // Wired in 23D
   }),
   head_shake: Object.freeze({
     id: 'head_shake',
@@ -181,7 +181,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'shy_refuse', row: 1 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'blocked', frame: 2 }),
     reducedMotionFallback: Object.freeze({ effect: 'sweat_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23D
+    wired: true, // Wired in 23D
   }),
   landing: Object.freeze({
     id: 'landing',
@@ -198,7 +198,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: null,
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'idle', frame: 0 }),
     reducedMotionFallback: Object.freeze({ effect: 'none', motionIntent: 'none' }),
-    wired: false, // Wired in 23D
+    wired: true, // Wired in 23D
   }),
   happy: Object.freeze({
     id: 'happy',
@@ -215,7 +215,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: null,
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'happy', frame: 0 }),
     reducedMotionFallback: Object.freeze({ effect: 'sparkle_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23D
+    wired: true, // Wired in 23D
   }),
   splash: Object.freeze({
     id: 'splash',
