@@ -1,5 +1,6 @@
 import { isLightTheme } from './card-view.js';
 import { projectClickPixels } from './character-click-vfx.js';
+import { projectProximityPixels } from './world-proximity.js';
 import { workerNameTooltip } from './character-names.js';
 import { div, image } from 'gpui-kit';
 import { h_flex, v_flex, Popup } from 'gpui-base';
@@ -814,14 +815,15 @@ function buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, 
   return { sprite, effect, footShift };
 }
 
-function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover) {
+function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover, proximitySample = null) {
   const { character, status } = worker;
   const { sprite, effect, footShift } = buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, groupAura);
+  const offsetY = proximitySample?.offsetY ?? 0;
   // No hover background, ring, or opacity shift on the sprite wrapper: preserves crisp pixel silhouette.
   const tile = div().id('world-worker-' + pos.key).absolute()
     .on_hover((hovered, cx) => onHover?.(pos.key, hovered, cx))
     .left(Math.round(pos.screenX - spriteSize / 2))
-    .top(Math.round(pos.screenY - spriteSize + footShift))
+    .top(Math.round(pos.screenY - spriteSize + footShift + offsetY))
     .size(spriteSize).cursor_pointer()
     .tooltip(workerNameTooltip(worker, worker.displayName ?? character.name, status.label))
     .accessibility_label(`${worker.name}, ${worker.displayName ?? character.name}, ${status.label}`)
@@ -863,6 +865,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   camFocus = null,
   onStageResize = null,
   clickReactionFor = null,
+  proximityReactionFor = null,
   onCharacterMouseUp = null,
   onCharacterHover = null,
   previousLabels = null,
@@ -872,6 +875,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   onStageMouseDown = null,
   onStageMouseMove = null,
   onStageMouseUp = null,
+  onStageMouseLeave = null,
   onStageWheel = null,
 } = {}) {
   const cam = stage.camera;
@@ -937,7 +941,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
           const shadow = groundContactShadow(item.pos, spriteSize, cam);
           if (shadow) worldLayers.push(shadow);
         }
-        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover));
+        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover, proximityReactionFor?.(item.pos.key) ?? null));
       }
     }
     // Layer 1.5: Smart per-actor visibility pass above foreground occluders ONLY for priority workers
@@ -984,6 +988,16 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
       return worker && placed ? stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover) : null;
     }).filter(Boolean);
   }
+
+  const proximityLayers = (!isOverview && proximityReactionFor) ? visibleProjected.flatMap(pos => {
+    const sample = proximityReactionFor(pos.key);
+    if (!sample) return [];
+    const pixels = projectProximityPixels(sample, pos, spriteSize);
+    return pixels.filter(({ x, y, w, h }) =>
+      !hudBounds.some(rect => x < rect.x + rect.w && x + w > rect.x && y < rect.y + rect.h && y + h > rect.y))
+      .map(({ x, y, w, h, color, opacity }) =>
+        div().absolute().left(x).top(y).w(w).h(h).bg(color).opacity(opacity));
+  }) : [];
 
   // The additive pixels stay readable above foreground art. Nameplates,
   // activity cues and the HUD keep their established top layers.
@@ -1034,6 +1048,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         .children(backgroundLayers)
         .child(image(experimentalIslandArt).absolute().left(cam.offsetX).top(cam.offsetY).w(cam.mapW).h(cam.mapH))
         .children(worldLayers)
+        .children(proximityLayers)
         .children(clickLayers)
         .children(labelLayers)
         .when(!!overviewCue, el2 => el2.child(overviewCue))

@@ -1721,6 +1721,61 @@ export class WorldMotion2D {
     return false;
   }
 
+  // Bounded short proximity step intent (Task 23C): sole canonical position writer validates
+  // destination walkability, path clearance, and eligibility before starting a short walk.
+  requestProximityStep(key, target, { purpose = 'proximity-avoid', now = 0 } = {}) {
+    if (!this.visible || !target || !Number.isFinite(target.x) || !Number.isFinite(target.y)) {
+      return { ok: false, reason: 'invalid-target' };
+    }
+    const actor = this.actors.get(key);
+    if (!actor || !actor.eligible || actor.workplace || actor.socialHold || actor.activityHold) {
+      return { ok: false, reason: 'actor-ineligible' };
+    }
+    if (corridorAt(actor.x, actor.y) !== null || this.corridors.holdsAnyCorridor(key)) {
+      return { ok: false, reason: 'in-corridor' };
+    }
+    if (!isPointWalkable(target.x, target.y)) {
+      return { ok: false, reason: 'target-not-walkable' };
+    }
+    const route = findRoute({ x: actor.x, y: actor.y }, { x: target.x, y: target.y }, { step: 4 });
+    if (!route.valid || !route.points || route.points.length < 2) {
+      return { ok: false, reason: 'no-valid-route' };
+    }
+    const metrics = buildRouteMetrics(route.points);
+    if (metrics.totalLength <= 2) {
+      return { ok: false, reason: 'degenerate-route' };
+    }
+    this.releaseReservation(actor);
+    this.corridors.removeFromAllQueues(actor.key);
+    actor.route = {
+      ...metrics,
+      destinationId: `${purpose}:${Math.round(target.x)},${Math.round(target.y)}`,
+      destinationRegion: regionAt(target.x, target.y) ?? actor.region,
+      purpose,
+    };
+    actor.segmentIndex = 0;
+    actor.traveled = 0;
+    actor.phase = 0;
+    actor.settleRemaining = 0;
+    actor.waitingSince = null;
+    actor.waitElapsed = 0;
+    actor.waitingForCorridor = null;
+    actor.waitReason = null;
+    actor.stationaryWait = false;
+    actor.mutualWait = false;
+    actor.mutualWaitPriorityYield = false;
+    actor.detouredSeg = -1;
+    actor.replans = 0;
+    actor.state = 'walk';
+    actor.retries = 0;
+    const firstDx = metrics.segments[0]?.bx - metrics.segments[0]?.ax;
+    if (Math.abs(firstDx) > 1.5) actor.facing = firstDx < 0 ? 'left' : 'right';
+    else if (target.facing) actor.facing = target.facing;
+    this.stats.routesStarted++;
+    this.stats.maxConcurrentObserved = Math.max(this.stats.maxConcurrentObserved, this.activeMoverCount());
+    return { ok: true, distance: route.distance, points: route.points };
+  }
+
   position(key) {
     const actor = this.actors.get(key);
     if (!actor) return undefined;

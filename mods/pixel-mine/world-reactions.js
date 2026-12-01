@@ -45,7 +45,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'shy_refuse', row: 1 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'idle', frame: 0 }),
     reducedMotionFallback: Object.freeze({ effect: 'blush_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23C
+    wired: true, // Wired in 23C
   }),
   avoid: Object.freeze({
     id: 'avoid',
@@ -62,7 +62,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'shy_refuse', row: 1 }),
     fallbackPose: Object.freeze({ sheet: 'walk.png', animation: 'walk', frame: 0 }),
     reducedMotionFallback: Object.freeze({ effect: 'sweat_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23C
+    wired: true, // Wired in 23C
   }),
   startled: Object.freeze({
     id: 'startled',
@@ -79,7 +79,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'shy_refuse', row: 1 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'blocked', frame: 0 }),
     reducedMotionFallback: Object.freeze({ effect: 'exclaim_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23C
+    wired: true, // Wired in 23C
   }),
   hide: Object.freeze({
     id: 'hide',
@@ -96,7 +96,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'shy_refuse', row: 1 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'idle', frame: 2 }),
     reducedMotionFallback: Object.freeze({ effect: 'blush_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23C
+    wired: true, // Wired in 23C
   }),
   curious: Object.freeze({
     id: 'curious',
@@ -113,7 +113,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: null,
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'idle', frame: 1 }),
     reducedMotionFallback: Object.freeze({ effect: 'question_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23C
+    wired: true, // Wired in 23C
   }),
   struggle: Object.freeze({
     id: 'struggle',
