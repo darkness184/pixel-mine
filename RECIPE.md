@@ -75,9 +75,9 @@ Shipped Herdr mods reused by `layouts/pixel-mine.json`: `tabs`, `pane`, `files`,
   - `python` / `python3 <appHome>/mods/pixel-mine/codex-quota.py`: optional local stdlib helper that queries the user's own signed-in `codex app-server` (`account/rateLimits/read`) every 2 minutes when local Codex workers are visible in Cards View. Makes no direct HTTP requests itself and skips remote machines.
   - `powershell.exe` (Windows only, via `mods/pixel-mine/world-asset-digests.js`): fixed-allowlist `Get-FileHash` SHA-256 verification of shipped Walk, occlusion, and backdrop PNGs only when Herdr's native binary `readFile` sandbox denies binary reads.
   - *Public provider scope:* Unsupported third-party CLI quota probes are disabled in public builds via `mods/pixel-mine/provider-scope.js`; any agent reporting Herdr OSC 7501 status animates normally.
-- **Persistent `shared.json` keys written:** `pixel-mine.pick.<space>.<address>`, `pixel-mine.character-names.v1.<key>`, `pixel-mine.ambient.enabled`, `pixel-mine.interactions.enabled`, `pixel-mine.skill-vfx.enabled`, `pixel-mine.world-stage.v1`, `pixel-mine.world-stage-camera.v1`, `pixel-mine.world-stage-zoom.v1`, `pixel-mine.world-shelf-compact.v1`.
+- **Persistent `shared.json` keys written:** `pixel-mine.pick.<space>.<address>`, `pixel-mine.character-names.v1.<key>`, `pixel-mine.space-material-icons.v1`, `pixel-mine.ambient.enabled`, `pixel-mine.interactions.enabled`, `pixel-mine.skill-vfx.enabled`, `pixel-mine.world-stage.v1`, `pixel-mine.world-stage-camera.v1`, `pixel-mine.world-stage-zoom.v1`, `pixel-mine.world-shelf-compact.v1`.
 
-### Asset requirements (44 runtime PNGs for 8 selectable characters, all 8-bit RGBA, PNG color type `6`)
+### Asset requirements (92 runtime PNGs: 44 character/island/card PNGs + 48 Space material PNGs, all 8-bit RGBA)
 
 | Category | Paths | Exact Dimensions |
 | --- | --- | --- |
@@ -90,12 +90,28 @@ Shipped Herdr mods reused by `layouts/pixel-mine.json`: `tabs`, `pane`, `files`,
 | **Foreground occluders (5)** | `mods/pixel-mine/art/experimental/island-occlusion/*.png` | Derived from the island map via `scripts/extract-island-occlusion.py` |
 | **Seamless backdrop (3)** | `mods/pixel-mine/art/experimental/island-background/{sky,horizon,ocean}.png` | Edge-matched pixel extensions for zoomed-out World View |
 | **Legacy World art (2)** | `mods/pixel-mine/art/{sakura-night,sakura-shelf}.png` | Legacy backdrop and interactive shelf |
+| **Space material icons (48)** | `mods/pixel-mine-spaces/art/space-materials/{24,48}/<id>.png` | `24×24` (Spaces sidebar) and `48×48` (material picker) for all 24 materials |
 
 ### Installation & validation (non-destructive)
 
 1. Locate the active Herdr Desktop app home (`$HERDR_APP_HOME` if set, otherwise `~/.config/herdr-app`). **Never** overwrite existing layouts (`layouts/main.json`, etc.), `shared.json`, `settings.json`, `keys.json`, running terminals, or unrelated mods.
-2. Check for name collisions before copying (`layouts/pixel-mine.json`, `themes/pixel-mine.json`, `mods/pixel-mine/`, `mods/pixel-mine-spaces/`, `mods/pixel-mine-effects/`). If a user already has custom files under those names, rename the incoming layout/mods and update `content.mod` and `mods/<name>/` asset paths instead of overwriting.
-3. Copy `layouts/pixel-mine.json` → `<appHome>/layouts/`, `themes/pixel-mine*.json` (all 16 Pixel Mine appearance variants; never overwrite unrelated user themes) → `<appHome>/themes/`, and the three mod folders (`mods/pixel-mine/`, `mods/pixel-mine-spaces/`, `mods/pixel-mine-effects/`) → `<appHome>/mods/`. Leave `RECIPE.md` and `preview.png` out of `<appHome>`.
+2. Check for name collisions before copying (`layouts/pixel-mine.json`, `themes/pixel-mine*.json`, `mods/pixel-mine/`, `mods/pixel-mine-spaces/`, `mods/pixel-mine-effects/`). If a user already has custom files under those names, rename the incoming layout/mods and update `content.mod` and `mods/<name>/` asset paths instead of overwriting.
+3. Copy `layouts/pixel-mine.json` → `<appHome>/layouts/`, **all 16 native theme variants** (`themes/pixel-mine*.json` across all 8 Light/Dark character theme families; never overwrite unrelated user themes) → `<appHome>/themes/`, and the three mod folders (`mods/pixel-mine/`, `mods/pixel-mine-spaces/`, `mods/pixel-mine-effects/`) → `<appHome>/mods/`. Leave `RECIPE.md` and `preview.png` out of `<appHome>`, and exclude generated `gpui-kit.d.ts` files when copying from a working checkout.
+
+   **Manual install (PowerShell — Windows):**
+   ```powershell
+   $appHome = if ($env:HERDR_APP_HOME) { $env:HERDR_APP_HOME } else { Join-Path $env:USERPROFILE '.config/herdr-app' }
+   foreach ($dir in 'layouts', 'themes', 'mods/pixel-mine', 'mods/pixel-mine-spaces', 'mods/pixel-mine-effects') {
+       New-Item -ItemType Directory -Force (Join-Path $appHome $dir) | Out-Null
+   }
+   Copy-Item layouts/pixel-mine.json (Join-Path $appHome 'layouts/pixel-mine.json') -Force
+   Copy-Item themes/pixel-mine*.json (Join-Path $appHome 'themes')                  -Force
+   Copy-Item mods/pixel-mine/*         (Join-Path $appHome 'mods/pixel-mine')         -Recurse -Force
+   Copy-Item mods/pixel-mine-spaces/*  (Join-Path $appHome 'mods/pixel-mine-spaces')  -Recurse -Force
+   Copy-Item mods/pixel-mine-effects/* (Join-Path $appHome 'mods/pixel-mine-effects') -Recurse -Force
+   ```
+
+   Confirm all 16 theme variants (`pixel-mine.json`, `pixel-mine-sakura.json`, and `pixel-mine-{thunder,golden,amber,lavender,nao-star,luna-moon,prism-hanfu}{,-light}.json`) are present in `<appHome>/themes/`.
 4. Validate all three installed mods before switching:
    ```sh
    herdr-app check "<appHome>/mods/pixel-mine"

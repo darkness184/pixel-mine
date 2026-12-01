@@ -19,27 +19,27 @@
 
 ---
 
-## Phase 21 — Adaptive Themes and rc.3
+## Phase 21 — Adaptive Themes and `v0.1.0-rc.3` *(Prepared — Pending Publication Authorization)*
 
-- Complete Space materials and random material assignment.
-- Eight character theme families with sixteen native Light/Dark variants; retain every existing theme ID and both Sakura palettes.
-- Responsive family picker, native System appearance, accessible terminal/UI palettes and verified personal hot reload.
-- Owner interaction/visual acceptance and explicit release authorization, then release `v0.1.0-rc.3`. This task does not publish it.
+- Completed 24 customizable Space materials with automatic and random assignment (`Task 21C–21D.1`).
+- Completed eight character theme families with sixteen native Light/Dark appearance variants while preserving every existing theme ID and both Sakura palettes (`Task 21D.2–21D.4`).
+- Completed concise product-focused `README.md`, refreshed native RC.3 public media, `RECIPE.md` manual install instructions, and `v0.1.0-rc.3` release packaging (`Task 21E`).
+- Owner approved RC.3 implementation and redistribution of all 24 Space material icons under the Pixel Mine Artwork License; awaiting explicit public release authorization before pushing or tagging `v0.1.0-rc.3`.
 
 ## Phase 22 — Global Agent Monitor across Spaces
 
 - Plan and build a global view of agents across Spaces while keeping scope and current-Space activity clear.
-- Pending future requirements and authorization; no implementation in Task 21D.4.
+- Planned roadmap item only; not yet implemented.
 
 ## Phase 23 — Interactive Characters and Environment
 
 - Extend character and environment interaction following owner-approved designs.
-- Preserve navigation, workplace behavior and artwork integrity. No implementation in Task 21D.4.
+- Preserve navigation, workplace behavior, and artwork integrity. Planned roadmap item only; not yet implemented.
 
 ## Phase 24 — Performance Benchmark, Rendering Optimization and Scalability Validation
 
-- Establish representative benchmarks, measure rendering costs and validate scalability before optimization.
-- No implementation or new monitoring timers in Task 21D.4.
+- Establish representative benchmarks, measure rendering costs, and validate scalability before optimization.
+- Planned roadmap item only; not yet implemented.
 
 ## Longer-term considerations
 

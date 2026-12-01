@@ -9,8 +9,9 @@
     "bundledInRuntimeZip": false
   },
   "license": "Pixel Mine Artwork License (LICENSES/ARTWORK-LICENSE.txt)",
-  "ownerRedistributionApprovalRequested": true,
-  "legalClearanceNote": "AI generation alone does not prove legal clearance or exclusive copyright. Explicit owner approval is requested for redistribution of these 24 new material icons under the existing Pixel Mine Artwork License before public release.",
+  "ownerRedistributionApproved": true,
+  "ownerRedistributionApprovedDate": "2026-12-01",
+  "legalClearanceNote": "AI generation alone does not prove legal clearance or exclusive copyright. Owner approved redistribution of these 24 material icons under the existing Pixel Mine Artwork License for v0.1.0-rc.3.",
   "bundledSizes": [
     24,
     48

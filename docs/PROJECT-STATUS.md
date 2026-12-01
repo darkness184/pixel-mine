@@ -11,7 +11,8 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 - **Previous Accepted Checkpoints:**
   - `2eef5ec` — Public `v0.1.0-rc.2` release (`Task 20C.2`)
   - `f86cffb` — Universal theme compatibility fixes (`Task 21A`, personal runtime upgrade accepted in `Task 21B`)
-- **Active Task:** `Task 21D.4` — Eight adaptive character theme families; local rc.3 candidate and personal runtime upgrade, pending owner acceptance (not published).
+  - `fe976d9` — Eight adaptive character theme families (`Task 21D.4`, owner-approved)
+- **Active Task:** `Task 21E` — Simplified `README.md`, refreshed native RC.3 public media, `v0.1.0-rc.3` (*Material & Adaptive Theme Update*) release notes and deterministic package prepared locally (`RC.3 READY FOR PUBLICATION`; not yet published).
 - **Repository Separation:** The public `pixel-mine` repository remains independent from the private development repository (`PUBLIC_RELEASE_BUILD = true`).
 
 ---
@@ -78,10 +79,9 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ## 6. Roadmap and Publication Restrictions
 
-- **Phase 21:** Complete adaptive themes, owner acceptance and explicitly authorized rc.3 release.
+- **Phase 21:** `v0.1.0-rc.3` (*Material & Adaptive Theme Update*) implementation, 24 Space material icons redistribution approval, simplified `README.md`, refreshed native public media, release notes, and deterministic package (`pixel-mine-v0.1.0-rc.3.zip`) are prepared locally (`RC.3 READY FOR PUBLICATION`).
 - **Phase 22:** Global Agent Monitor across Spaces.
 - **Phase 23:** Interactive Characters and Environment.
 - **Phase 24:** Performance Benchmark, Rendering Optimization and Scalability Validation.
-- Phase 22–24 are roadmap items only; Task 21D.4 implements none of them.
-- Do not push, publish, modify main branches or release tags without explicit authorization. rc.2 remains published; rc.3 remains a local candidate.
-- Task 21D.4 authorizes a checksum-backed minimal personal runtime upgrade preserving provider overrides and terminals, with no regular Herdr restart. It does not authorize artwork regeneration or broader personal configuration changes.
+- Phase 22–24 are roadmap items only; none are implemented in `v0.1.0-rc.3`.
+- Do not push, publish, merge public `main`, or create/modify release tags (`v0.1.0-rc.1`, `v0.1.0-rc.2`, `v0.1.0-rc.3`) without explicit owner publication authorization.
