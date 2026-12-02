@@ -14,48 +14,43 @@
   - `adbb7f24a82fd0df0223ce7d85e7de8348e414bc` — Task `23E.2` Approved World Expansion & Terrain Integration
   - `35b57aa539cc19f745eec8aade152d354a2fcec9` — Task `23E.3` Ocean Seam Fix & Native Visual Acceptance
   - `18d8b50c6dd8d897a862bc3cc201d3dedb291ff7` — Task `23F` Swimming & Environment Interaction
-- **Completed Task:** `23G` — Automatic Two-Way Boat Travel
-- **Status:** **23G COMPLETE — AUTOMATIC BOAT TRAVEL READY FOR OWNER REVIEW**
-- **Next Task:** Owner reviews `23G` native screenshots & journey GIF → proceed to Task `23H.1` (Optional Character Interaction Sprite Brief & Approval Gate) when authorized.
+  - `c536243bfab923890ed1853956c2aaea96c3f125` — Task `23G` Automatic Two-Way Boat Travel
+- **Completed Task:** `23H.1` — Dedicated Interaction Animation Artwork Preparation (docs + scratch reference pack only; zero production code, allowlist, or runtime artwork changes)
+- **Status:** **23H.1 — ANIMATION REFERENCE PACK READY FOR ARTWORK CREATION**
+- **Next Task:** Owner creates/reviews pilot **Thunder Kimono** `interact.png` (and any additional character sheets), approves exact manifest SHA-256 & redistribution terms → execute Task `23H.2`.
 
 ---
 
-## Automatic Ferry Architecture (`23G`)
+## Proposed Optional Interaction Atlas Contract (`interact.png`)
 
-- **New Module (`mods/pixel-mine/world-ferry.js`, allowlisted in `scripts/package-release.py`):**
-  - Manages **exactly one** automatic ferry per active Space along the approved 4-waypoint sea channel `F0(424,932) ↔ F1(468,1124) ↔ F2(684,1316) ↔ F3(880,1396)` (`~698` map units, hull clearance `Rx=64, Ry=36`).
-  - **Verified Capacity:** `FERRY_CAPACITY = 2` (two natural cockpit seats inside `ferry-boat.png` behind the glowing lantern: East/Cell 0 `[(-14,-10), (-36,-12)]`, West/Cell 1 `[(+14,-10), (+36,-12)]`; zero sprite distortion).
-  - **State Machine:** `docked → boarding → sailing → arriving → disembarking → docked`, plus automatic **empty-boat repositioning** when the opposite dock has waiting passengers. Remains docked when there is no travel demand.
-  - **Documented Constants:** `FERRY_FRAME_MS = 50`, `FERRY_SPEED = 78` units/sec (`~8.9 s` crossing), `FERRY_BOARDING_MS = 900`, `FERRY_ARRIVING_MS = 450`, `FERRY_DISEMBARKING_MS = 650`, `FERRY_WAIT_TIMEOUT_MS = 18000`, `FERRY_REQUEST_COOLDOWN_MS = 22000`, `FERRY_AUTO_POLL_MS = 6500`.
-  - **Fair FIFO Queues & Personality Requests:** Deduplicates requests per actor, enforces `FERRY_REQUEST_COOLDOWN_MS` (no loop-boarding), weights requests by `boatPreference` (`eager 1.5×`, `neutral 1.0×`, `reluctant 0.45×`) and cross-island favorite zones without stranding actors on Quiet Hideout.
-  - **Authoritative Position Writer (`mods/pixel-mine/world-motion-2d.js`):** Added bounded `boardFerry`, `moveFerryPassenger`, and `disembarkFerry` intents; `WorldMotion2D` remains the sole canonical `(x, y)` writer so Camera `Follow` & `Locate` track passengers smoothly mid-voyage.
-  - **Explicit Ownership Arbitration (`mods/pixel-mine/world-pickup.js`):** Picking up a queued/boarding actor cancels its ferry request cleanly; mid-ocean pickup while sailing is safely blocked (`canPickupWorker` returns `false` while aboard, preserving single-click terminal focus).
-  - **Safe Interruption:** `Blocked`/`Error` escalation immediately recovers the passenger to the nearest validated dock without mutating native agent status; actor deletion never resurrects; `setInteractionsEnabled(false)`, `reducedMotion`, Space switch, Cards switch, `Escape`, and `close()` settle all passengers cleanly with zero cross-Space leakage.
-  - **Visual Presentation (`mods/pixel-mine/scene.js`, `mods/pixel-mine/world-reactions.js`):** East/West cell selection (`0`/`1`), subtle vertical `bobY`, trailing pixel water wake (`projectFerryWakePixels`), suppressed land shadow while aboard, zero duplicate baked boat at Main Dock, and `boat_riding` marked `wired: true`.
+- **Target Path:** `mods/pixel-mine/sprites/chibi/<id>/interact.png` (Pilot: `thunder/interact.png`)
+- **Dimensions & Format:** **`512 × 640`** (`4 × 5` grid of `128 × 128` cells, 8-bit RGBA PNG, transparent background, `>= 2 px` transparent margin per cell, zero borders/captions).
+- **Rows & Timing:**
+  - Row `0` — `held_struggle` (4 frames, `140 ms`, loop; pickup collar anchor `(64, 24)`)
+  - Row `1` — `shy_refuse` (`0–1` cover-face shy `220 ms`, `2–3` pout/head-shake refusal `200 ms`; foot baseline `y = 122`)
+  - Row `2` — `swim_happy` (4 frames, `220 ms`, loop; active breaststroke, waterline `y = 82` / `64%`)
+  - Row `3` — `swim_fearful` (4 frames, `140 ms`, loop; frantic arms-up panic splash, waterline `y = 80` / `62.5%`)
+  - Row `4` — `sit_rest_ferry` (`0–1` compact seated facing **Right/East**, `2–3` compact seated facing **Left/West**, `320 ms`, loop; seated bottom `y = 118`, `~74%` standing height — respects GPUI's no-`scaleX(-1)` constraint)
+- **23F/23G Visual Polish Proposal (for `23H.2`):**
+  - Compact seated poses + widened cockpit slots (`East [(-10,-14), (-38,-16)]`, `West [(+10,-14), (+38,-16)]`) fit 2 passengers cleanly inside the approved `ferry-boat.png` without resizing the boat.
+  - Context-aware compact Smart Labels during `swimming` and `aboard` states, while keeping `Blocked`/`Error` warning badges full-size and top-layer.
+  - Full Character Creator fallback compatibility: any character with only `atlas.png` + `walk.png` remains 100% functional with zero cross-character substitution.
 
 ---
 
-## Verification Evidence (`23G`)
+## Exported Artwork Reference Pack
 
-- `node --test tests/*.test.mjs`: **490 / 490 PASS** (`486` baseline + `4` comprehensive `23G` test suites in `tests/phase23g-automatic-boat-travel.test.mjs`; `0` failed, `0` skipped)
+- **Archive:** `$HOME/Downloads/pixel-mine-23h-animation-references.zip`
+- **Contents:** `39` verified files (`14,992,349` bytes, `zipfile.testzip() == None`), including `BRIEF.md`, `ANIMATION-SPEC.md`, 3 geometry diagrams (`interact-atlas-grid-512x640.png`, `anchor-and-waterline-geometry.png`, `ferry-seating-geometry-overlay.png`), unmodified pilot Thunder Kimono `atlas.png`/`walk.png`/metadata, original `atlas.png`/`walk.png` for all 7 other built-in characters, approved `ferry-boat.png`, 23F/23G native screenshots + `ferry-journey-23g.gif`, and character schema/renderer reference files.
+- **ZIP SHA-256:** `263A8762816C9C8F8B8507E25FCB9AF6123702FAFEEA66AFF1E4C7080459B6D6`
+
+---
+
+## Unaffected Baseline Validation (Reused from Clean `23G` Checkpoint `c536243`)
+
+- `node --test tests/*.test.mjs`: **490 / 490 PASS** (`0` failed, `0` skipped)
 - `node --check mods/**/*.js`: **51 / 51 PASS**
 - `python scripts/validate-character.py --all`: **8 / 8 OK** (`0` errors, `0` warnings)
-- `herdr-app check` (source + extracted candidate package): **6 / 6 PASS**
-- Strict deterministic public candidate package (`scratch/phase23/package/pixel-mine-v0.1.0-rc.5-candidate.zip`): **176 files**, `deterministicDoubleBuildMatch: true`, `extractedVerificationMatch: true`, SHA-256 `50C1DC28BF5BCEE3786EF0FD8826A60F49169F4C6A3BB7BE305B4CFC013934E1`
-- Runtime Artwork Integrity: **95 / 95** PNGs intact (`92` original `v0.1.0-rc.4` + `3` approved `23E.2`, zero pixel edits)
+- `herdr-app check` (source + extracted package): **6 / 6 PASS**
+- Runtime Artwork Integrity: **95 / 95 PNGs** unchanged (`92` original `v0.1.0-rc.4` + `3` approved `23E.2`)
 - Theme Variants: **16 / 16** | Periodic Timers (`cx.timer.every`): **5 total (unchanged)** | `PUBLIC_RELEASE_BUILD = true`
-- Isolated Native Herdr `0.1.18` Evidence (`scratch/phase23/qa-23g/`, `overlays: []`, `errors: []`, 5/5 unique SHA-256 + 18-frame native GIF):
-  - **Unmodified extracted RC.5 package:** `shots/native-docked-idle-23g.png` (single ferry peacefully docked at `F0`, zero errors)
-  - **Disposable QA-harness-triggered live 2-passenger bidirectional voyage:**
-    - `shots/01-boarding-main-dock.png`
-    - `shots/02-sailing-east-two-passengers.png` (2 passengers seated visibly, East cell 0, wake ripples, Camera Follow active, clean Main Dock water with zero duplicate boat)
-    - `shots/03-arrived-hideout-disembark.png` (arrived at Quiet Hideout Dock `F3`, West cell 1)
-    - `shots/04-return-sailing-west.png` (Solar Lantern exploring Quiet Hideout while Thunder Kimono sails West back toward Main Island)
-    - `ferry-journey-23g.gif` (18-frame animated native GIF of the complete journey)
-
----
-
-## Remaining Limitations & Deferred Scope
-
-- Dedicated sitting/riding character frames (`interact.png`) remain deferred to Task `23H` (existing `atlas.png` sprites used cleanly inside the boat cockpit now).
-- Personal Herdr runtime was never modified.
