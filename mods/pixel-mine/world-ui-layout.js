@@ -356,9 +356,12 @@ export function layoutStageLabels(projected, workers, {
     if (!worker) continue;
     const kind = statusKindOf(worker);
     const prio = labelPriority(pos, worker);
-    const fullRequired = !!worker.active || !!worker.hovered;
     const isWarning = kind === 'error' || kind === 'blocked';
-    items.push({ pos, worker, kind, prio, fullRequired, isWarning, localNeighbors: 0 });
+    const compactContext = !!(pos.aboard || pos.swimming);
+    // Normal swimming/aboard passengers stay compact even if their tab is active;
+    // intentional hover inspection and Blocked/Error warnings always preserve full visibility.
+    const fullRequired = !!worker.hovered || (!!worker.active && (!compactContext || isWarning));
+    items.push({ pos, worker, kind, prio, fullRequired, isWarning, compactContext, localNeighbors: 0 });
   }
 
   // Measure actual screen-space congestion rather than total registered worker count alone.
@@ -502,7 +505,7 @@ export function layoutStageLabels(projected, workers, {
   };
 
   for (const item of items) {
-    const { pos, worker, kind, prio, fullRequired, isWarning, localNeighbors } = item;
+    const { pos, worker, kind, prio, fullRequired, isWarning, compactContext, localNeighbors } = item;
     const dupIdx = duplicateIndexByKey.get(pos.key) ?? null;
     const names = resolveNames(worker, dupIdx);
     const crowded = denseViewport || localNeighbors >= 1;
@@ -510,13 +513,16 @@ export function layoutStageLabels(projected, workers, {
     // Choose desired mode sequence based on priority + actual screen-space congestion:
     // - Selected / Hovered: full name + status (degrades only if physically impossible)
     // - Blocked / Error: clear amber/red warning (degrades to warning-compact "! Blocked" / "! Error", never "! A...er")
+    // - Swimming / Aboard (normal): compact single-line pill or dot indicator (never giant 2-line card)
     // - Crowded Idle / Working: compact status indicator directly beside actor (neutral for Idle, purple for Working)
     // - Sparse Idle / Working: readable short name pill (degrades to indicator on local collision)
     let modeOrder;
     if (fullRequired) {
       modeOrder = isWarning ? ['full', 'warning', 'warning-compact'] : ['full', 'compact', 'indicator'];
     } else if (isWarning) {
-      modeOrder = crowded ? ['warning', 'warning-compact'] : ['warning', 'warning-compact'];
+      modeOrder = ['warning', 'warning-compact'];
+    } else if (compactContext) {
+      modeOrder = ['compact', 'indicator'];
     } else if (crowded) {
       modeOrder = ['indicator'];
     } else {

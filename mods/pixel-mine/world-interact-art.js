@@ -44,8 +44,12 @@ export const INTERACT_ANIMATIONS = Object.freeze({
   sit_left: Object.freeze({ row: 4, columns: Object.freeze([2, 3]), duration: 320, loop: true }),
 });
 
-// Presentation-only seated ferry scale (fits 2 seated passengers naturally inside approved 128x128 ferry-boat.png)
-export const SEATED_FERRY_SPRITE_SCALE = 0.84;
+// Presentation-only ferry projection & seated passenger scales (Task 23H.3):
+// Projects approved 128x128 ferry-boat.png cells at 1.55x and seated passengers at 0.64x
+// so two seated passengers sit clearly side-by-side inside the wooden cockpit without
+// overlapping faces or obscuring the bow lantern (zero artwork pixel modification).
+export const FERRY_BOAT_RENDER_SCALE = 1.55;
+export const SEATED_FERRY_SPRITE_SCALE = 0.64;
 
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {

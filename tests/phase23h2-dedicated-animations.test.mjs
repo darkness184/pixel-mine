@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 import {
   DEFAULT_INTERACT_IDS,
+  FERRY_BOAT_RENDER_SCALE,
+  INTERACT_ANCHORS,
   INTERACT_ANIMATIONS,
   INTERACT_SHEET,
   SEATED_FERRY_SPRITE_SCALE,
@@ -17,7 +19,10 @@ import {
   validInteractPng,
 } from '../mods/pixel-mine/world-interact-art.js';
 import { SHIPPED_WORLD_DIGESTS } from '../mods/pixel-mine/world-asset-digests.js';
-import { FERRY_PASSENGER_SLOTS } from '../mods/pixel-mine/world-ferry.js';
+import { FERRY_PASSENGER_SLOTS, passengerSeatPosition } from '../mods/pixel-mine/world-ferry.js';
+import { WorldMotion2D } from '../mods/pixel-mine/world-motion-2d.js';
+import { WorldStageController } from '../mods/pixel-mine/world-stage.js';
+import { layoutStageLabels } from '../mods/pixel-mine/world-ui-layout.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -103,12 +108,98 @@ test('23H.2: pose selection follows exact row/column/timing contract, directiona
   assert.equal(sitRight.index, 1);
   assert.equal(sitLeft.row, 4);
   assert.equal(sitLeft.index, 3);
-  assert.equal(SEATED_FERRY_SPRITE_SCALE, 0.84);
-  assert.equal(Math.abs(FERRY_PASSENGER_SLOTS.right[1].dx - FERRY_PASSENGER_SLOTS.right[0].dx), 28);
+  assert.equal(FERRY_BOAT_RENDER_SCALE, 1.55);
+  assert.equal(SEATED_FERRY_SPRITE_SCALE, 0.64);
+  assert.equal(Math.abs(FERRY_PASSENGER_SLOTS.right[1].dx - FERRY_PASSENGER_SLOTS.right[0].dx), 50);
+  assert.equal(Math.abs(FERRY_PASSENGER_SLOTS.left[1].dx - FERRY_PASSENGER_SLOTS.left[0].dx), 50);
 
   // Blocked / Error warnings NEVER overridden by decorative interact poses
   assert.equal(resolveInteractPoseForActor({ interactSpec: INTERACT_SHEET, statusKind: 'blocked', swimSample: { panic: true, elapsedMs: 100 } }), undefined);
   assert.equal(resolveInteractPoseForActor({ interactSpec: INTERACT_SHEET, statusKind: 'error', aboard: true, facing: 'right', now: 100 }), undefined);
   assert.equal(interactPose(INTERACT_SHEET, 'nonexistent', 0), undefined);
   assert.equal(Object.keys(INTERACT_ANIMATIONS).length, 7);
+});
+
+test('23H.3: WorldStageController propagates aboard/swimming and resolves dedicated seated frames with clean 2-passenger separation at 100% zoom', () => {
+  const motion = new WorldMotion2D({ rng: () => 0.5 });
+  const workers = [
+    { key: 'a1', status: { label: 'Idle' }, character: { id: 'thunder' } },
+    { key: 'a2', status: { label: 'Idle' }, character: { id: 'golden' } },
+  ];
+  motion.sync({ space: 's1', workers, now: 1000 });
+  const boatX = 600;
+  const boatY = 1220;
+
+  for (const facing of ['right', 'left']) {
+    const seat0 = passengerSeatPosition(boatX, boatY, facing, 0);
+    const seat1 = passengerSeatPosition(boatX, boatY, facing, 1);
+    assert.equal(motion.boardFerry('a1', seat0, 1100), true);
+    assert.equal(motion.boardFerry('a2', seat1, 1100), true);
+    motion.moveFerryPassenger('a1', seat0.x, seat0.y, facing);
+    motion.moveFerryPassenger('a2', seat1.x, seat1.y, facing);
+
+    const stage = new WorldStageController({ width: 430, height: 390, mode: 'explore', zoom: 1.0 });
+    stage.setWorldBounds(1536, 1568);
+    stage.sync({ space: 's1', keys: ['a1', 'a2'], width: 430, height: 390, motion });
+    stage.locateActor('a1', { follow: false });
+    const projected = stage.projected();
+    assert.equal(projected.length, 2);
+
+    // Depth ordering: rear seat (a2, smaller y) paints before front seat (a1, larger y)
+    assert.equal(projected[0].key, 'a2');
+    assert.equal(projected[1].key, 'a1');
+    assert.equal(projected[0].aboard, true, 'WorldStageController must propagate aboard=true');
+    assert.equal(projected[1].aboard, true, 'WorldStageController must propagate aboard=true');
+
+    // Both passengers resolve dedicated Row 4 sit_right / sit_left frames (NOT standing atlas.png!)
+    const expectedAnim = facing === 'left' ? 'sit_left' : 'sit_right';
+    const expectedCols = facing === 'left' ? [2, 3] : [0, 1];
+    for (const pos of projected) {
+      const pose = resolveInteractPoseForActor({
+        interactSpec: INTERACT_SHEET,
+        statusKind: 'idle',
+        aboard: pos.aboard,
+        facing: pos.facing,
+        now: 1200,
+      });
+      assert.equal(pose?.sheet, 'interact.png');
+      assert.equal(pose?.row, 4);
+      assert.equal(pose?.animId, expectedAnim);
+      assert.equal(pose?.seated, true);
+      assert.ok(expectedCols.includes(pose?.index));
+    }
+
+    // Visual separation at 100% zoom: horizontal separation >= 20px vs ~22px visible seated width (clear faces & bow lantern)
+    const dxPx = Math.abs(projected[1].screenX - projected[0].screenX);
+    const seatedCellPx = Math.round(stage.spriteSize * SEATED_FERRY_SPRITE_SCALE);
+    const boatCellPx = Math.round(128 * stage.camera.scale * FERRY_BOAT_RENDER_SCALE);
+    assert.ok(dxPx >= 20, `Expected >=20px horizontal seat separation at 100% zoom, got ${dxPx}`);
+    assert.ok(seatedCellPx <= Math.round(boatCellPx * 0.5), `Seated cell (${seatedCellPx}px) must fit compactly inside boat (${boatCellPx}px)`);
+    assert.equal(INTERACT_ANCHORS.seated[1], 118);
+  }
+});
+
+test('23H.3: aboard Smart Labels stay compact even when active, while Blocked/Error warnings and intentional hover expand cleanly', () => {
+  const projected = [
+    { key: 'p1', visible: true, screenX: 200, screenY: 200, aboard: true, swimming: false, isFollowed: true },
+    { key: 'p2', visible: true, screenX: 178, screenY: 198, aboard: true, swimming: false, isFollowed: false },
+  ];
+  const makeWorkers = ({ p2Status = { label: 'Idle', kind: 'idle' }, p2Hovered = false } = {}) => new Map([
+    ['p1', { name: 'codex-1', displayName: 'Thunder Kimono', character: { id: 'thunder', name: 'Thunder Kimono' }, status: { label: 'Idle', kind: 'idle' }, active: false, hovered: false }],
+    ['p2', { name: 'codex-2', displayName: 'Solar Lantern', character: { id: 'golden', name: 'Solar Lantern' }, status: p2Status, active: true, hovered: p2Hovered }],
+  ]);
+
+  // 1. Normal sailing (even with p2 active tab): neither passenger gets a full 2-line card!
+  const normal = layoutStageLabels(projected, makeWorkers(), { stageWidth: 430, stageHeight: 390, spriteSize: 62, zoom: 1.0 });
+  assert.notEqual(normal.get('p1')?.mode, 'full');
+  assert.notEqual(normal.get('p2')?.mode, 'full');
+  assert.ok(['compact', 'indicator'].includes(normal.get('p2')?.mode));
+
+  // 2. Blocked / Error while aboard: warning priority ALWAYS preserves full/warning badge!
+  const blocked = layoutStageLabels(projected, makeWorkers({ p2Status: { label: 'Blocked', kind: 'blocked' } }), { stageWidth: 430, stageHeight: 390, spriteSize: 62, zoom: 1.0 });
+  assert.ok(['full', 'warning', 'warning-compact'].includes(blocked.get('p2')?.mode));
+
+  // 3. Intentional hover inspection while aboard: expands cleanly to full!
+  const hovered = layoutStageLabels(projected, makeWorkers({ p2Hovered: true }), { stageWidth: 430, stageHeight: 390, spriteSize: 62, zoom: 1.0 });
+  assert.equal(hovered.get('p2')?.mode, 'full');
 });
