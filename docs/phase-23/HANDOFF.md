@@ -1,5 +1,24 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.3A.1 checkpoint - 2026-12-03
+
+- **Starting Checkpoint:** `c7ca919a008ee8fec288e464b33027840d10fc25` (clean tree on `feat/interactive-character-environment`; zero production runtime changes in `23J.3A.1`).
+- **Tracked Reusable Native E2E Suite Added (`tests/e2e/windows/`):**
+  - `tests/e2e/windows/win32_driver.py` — safe isolated `HERDR_APP_HOME` + `HC_SOCKET` session manager and Win32 `PostMessageW` driver (`WM_MOUSEMOVE`, `WM_LBUTTONDOWN/UP`, `WM_MOUSEWHEEL`, `WM_KEYDOWN/UP`, DPI-aware `HWND` targeting, atomic-retry `shared.json` reader).
+  - `tests/e2e/windows/run_native_e2e.py` — configurable CLI runner (`--package-dir`, `--output-dir`, `--group <all|pointer|environment|ferry|camera|settings|rc4|lifecycle|custom-fallback>`, `--timeout-scale`) producing machine-readable `native-e2e-results.json`, screenshots, and demo GIF strictly outside version control.
+  - `tests/e2e/windows/README.md` — dependencies, safety guarantees, and exact commands for full and per-group runs.
+- **Validation (Strictly Separated):**
+  - **Unit / Controller Tests (`node --test tests/*.test.mjs`):** **502 / 502 PASS** (`0` failed, `0` skipped).
+  - **Disposable Ninth-Character Checks (reused from unchanged `516af19` authoring contract + `E2E-H1` native fallback):** **19 / 19 PASS** controller checks + **`E2E-H1` PASS** native missing-`interact.png` fallback swim.
+  - **Native E2E Suite (`tests/e2e/windows/run_native_e2e.py --group all` against extracted RC.5 candidate):** **19 / 20 PASS** in single consolidated run (`scratch/phase23/qa-23j3a1/native-e2e-results.json`, `errors: []`), covering `E2E-A1..A6` (sprite/label focus, proximity `shy_blush`/`avoid`/`curious` + Row 1 pose, double-click-and-hold pickup/struggle/drag/land-drop, `Escape` cancel, background pan), `E2E-B1/B3/B4` (favorite `torii-courtyard` & disliked `tea-house-patio` drops, wooden dock land classification, water drop + automatic shore recovery), `E2E-C1` (naturally generated `autoPoll` ferry boarding & sailing with zero controller injection), `E2E-D1..D3` (Fit Island, `WM_MOUSEWHEEL` zoom, keyboard nav, pickup at 85% zoom), `E2E-E1..E2` (native Effects popup & personality persistence across window restart), `E2E-F1..F2` (Cards/World toggle, 2nd Space Current-Space scoping), `E2E-G1` (Space switch + layout reload + `tab.close` cleanup), and `E2E-H1` (missing `interact.png` fallback). `E2E-B2` (pickup while swimming) passed at Fit zoom (`enteredSwim=True, pickedAndLanded=True`) and showed a viewport-bottom-edge grab sensitivity at 100% zoom when the swimmer drifts to `screenY ~ 378`.
+  - **Physical-Device Acceptance (Explicitly Deferred to Owner):** Human pointer/double-click/wheel timing feel, OS System Light/Dark appearance transitions, interactive personality editor clicking feel, and personal Herdr runtime acceptance remain deferred to owner manual verification.
+  - **Packaging & Invariants:** `tests/e2e/windows/` excluded from public runtime ZIP (`TEST_FILES_IN_ZIP: []`); strict deterministic RC.5 candidate unchanged (`185` files, `12,270,222` bytes, SHA-256 `5075AF43598C31512310E89CE2CC4B82DD795840BDBC8D64842E9B7F41DB79B9`, `deterministicDoubleBuildMatch: true`, `extractedVerificationMatch: true`); `52 / 52` `node --check`, `8 / 8` `validate-character.py --all`, `6 / 6` `herdr-app check`, `103` PNGs, `16` themes, `5` timers, `PUBLIC_RELEASE_BUILD = true`.
+- **Minimal Personal Runtime Update Plan (Unchanged from `23J.3A` — Awaiting Separate Owner Approval, NOT Applied):**
+  - Replace 4 files in `$HOME/.config/herdr-app/mods/pixel-mine/`: `main.js`, `scene.js`, `world-interact-art.js`, `world-proximity.js`.
+- **Status:** **23J.3A.1 COMPLETE — REUSABLE NATIVE E2E SUITE READY**
+
+---
+
 ## Task 23J.3A checkpoint - 2026-12-03
 
 - **Starting Checkpoint:** `59b6d7e0337f13800540bdd72a65e53aebd0048b` (clean tree on `feat/interactive-character-environment`).
