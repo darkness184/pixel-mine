@@ -12,7 +12,7 @@ import { WalkController, worldLaneBounds } from './world-movement.js';
 import { WorldMotion2D } from './world-motion-2d.js';
 import { WorldSocialController } from './world-social.js';
 import { WorldActivityController } from './world-activities.js';
-import { PersonalityStore, KNOWN_ZONES_EXPANDED } from './world-personality.js';
+import { PersonalityStore, KNOWN_ZONES_EXPANDED, PERSONALITY_TRAITS, WATER_PREFERENCES, BOAT_PREFERENCES, REACTION_INTENSITIES } from './world-personality.js';
 import { WorldReactionState } from './world-reactions.js';
 import { WorldProximityController } from './world-proximity.js';
 import { WorldPickupController } from './world-pickup.js';
@@ -125,6 +125,9 @@ export default class Mine extends View {
       this.nameInput = createNameInput(resolveCharacterName(worker, character, shared));
       this.nameEditorFocus = Object.fromEntries(['save', 'cancel', 'reset'].map(id => [id, cx.focus_handle()]));
       this.nameInput.on('submit', (_event, cx) => this.finishCharacterName('save', cx));
+    }
+    if (part === 'character-picker') {
+      this.personalityFocus = new Map(['configure', 'back', 'trait', 'waterPreference', 'boatPreference', 'reactionIntensity', 'random', 'reset', ...[0, 1, 2].flatMap(z => ['favoriteZones-' + z, 'dislikedZones-' + z])].map(id => ['personality-' + id, cx.focus_handle()]));
     }
     if (part === 'world-settings') {
       this.shelfSettingsFocus = cx.focus_handle();
@@ -461,6 +464,7 @@ export default class Mine extends View {
   async close() {
     this._closed = true;
     this.nameInput?.release();
+    for (const handle of this.personalityFocus?.values() ?? []) handle.release();
     for (const handle of Object.values(this.nameEditorFocus ?? {})) handle.release();
     this.syncCardFocus([], null);
     this.animationTimer?.cancel();
@@ -672,6 +676,7 @@ export default class Mine extends View {
       const assets = await loadInstalledInteractAssets(
         path => readFile(home + '/' + path),
         () => this.readInstalledWorldDigests(),
+        { ids: ROSTER.map(entry => entry.id) },
       );
       if (!this.interactAssets) return;
       this.interactAssets = assets;
@@ -1198,7 +1203,7 @@ export default class Mine extends View {
     const open = action => {
       if (!focusTarget(worker, liveCrew())) return;
       const edit = action === 'edit';
-      openOverlay({ mod: 'pixel-mine', kind: 'dialog', width: edit ? 306 : 280, height: edit ? 162 : 400,
+      openOverlay({ mod: 'pixel-mine', kind: 'dialog', width: edit ? 306 : 280, height: edit ? 162 : Math.max(240, Math.min(600, (globalThis.window?.viewport_size?.()?.height ?? 680) - 80)),
         props: { part: edit ? 'character-name' : 'character-picker', worker } });
     };
     function matches(pressed, action) {
@@ -1370,11 +1375,57 @@ export default class Mine extends View {
         .when(selected, el => el.child(div().text_size(11).child('Selected')));
     });
 
+    const store = globalThis.__pixelMineHost?.personalityStore;
+    const profile = store?.get(selection.id);
+    const apply = (method, value, cx) => {
+      const result = store?.[method]?.(selection.id, value);
+      this.personalityError = result?.ok ? null : (result?.error ?? 'Profile unavailable');
+      globalThis.__pixelMineHost?._cx?.notify?.();
+      cx.notify();
+    };
+    const button = (id, label, action) => div().id(id).px(6).py(3).rounded(4)
+      .bg(t.surface).text_size(11).cursor_pointer().tooltip(label).accessibility_label(label)
+      .track_focus(this.personalityFocus.get(id)).tab_stop(true).focus(el => el.bg(t.selected))
+      .on_key_down((ev, cx) => { if (ev.keystroke === 'enter' || ev.keystroke === 'space') { cx.stop_propagation(); action(cx); } })
+      .on_click((_e, cx) => action(cx)).child(label);
+    const cycle = (field, title, values) => button('personality-' + field,
+      title + ': ' + profile[field], cx => apply('customize', {
+        [field]: values[(values.indexOf(profile[field]) + 1) % values.length],
+      }, cx));
+    const zones = (field, title) => v_flex().gap(3).child(div().text_size(11).child(title))
+      .children([0, 1, 2].map(slot => button('personality-' + field + '-' + slot,
+        (slot + 1) + ': ' + (profile[field][slot] ?? 'None'), cx => {
+          const current = profile[field][slot] ?? null;
+          const pool = [null, ...KNOWN_ZONES_EXPANDED.filter(z => z === current || !profile[field].includes(z))];
+          const chosen = pool[(pool.indexOf(current) + 1) % pool.length];
+          const next = [...profile[field]];
+          next[slot] = chosen;
+          const valid = next.filter(Boolean);
+          const opposite = field === 'favoriteZones' ? 'dislikedZones' : 'favoriteZones';
+          apply('customize', { [field]: valid, [opposite]: profile[opposite].filter(z => !valid.includes(z)) }, cx);
+        })));
+    const editor = profile ? v_flex().gap(4)
+      .child(button('personality-back', 'Back to characters', cx => { this.editPersonality = false; cx.notify(); }))
+      .child(div().font_semibold().text_size(12).child('Character personality'))
+      .child(div().text_size(10).text_color(t.dim).child('Shared by agents with this character definition.'))
+      .child(cycle('trait', 'Personality', PERSONALITY_TRAITS))
+      .child(cycle('waterPreference', 'Water', WATER_PREFERENCES))
+      .child(cycle('boatPreference', 'Boat', BOAT_PREFERENCES))
+      .child(cycle('reactionIntensity', 'Intensity', REACTION_INTENSITIES))
+      .child(zones('favoriteZones', 'Favorite locations'))
+      .child(zones('dislikedZones', 'Disliked locations'))
+      .child(h_flex().gap(4)
+        .child(button('personality-random', 'Random Personality', cx => apply('reroll', undefined, cx)))
+        .child(button('personality-reset', 'Reset', cx => apply('reset', undefined, cx))))
+      .when(!!this.personalityError, el => el.child(div().text_size(11).child(this.personalityError))) : null;
+
     return v_flex().size_full().p(12).gap(6).bg(t.chrome).text_color(t.foreground)
       .child(div().font_semibold().child('Choose character'))
       .child(div().truncate().text_size(11).child(worker.name))
       .child(v_flex().id('character-choices').flex_1().min_h(0).gap(6)
-        .overflow_y_scrollbar().children(choices));
+        .overflow_y_scrollbar()
+        .when(!this.editPersonality, el => el.children(choices).when(!!editor, el => el.child(button('personality-configure', 'Configure personality', cx => { this.editPersonality = true; cx.notify(); }))))
+        .when(!!this.editPersonality && !!editor, el => el.child(editor)));
   }
 
   mineHeading(name, t, width, spaceWorkerCount = 0) {

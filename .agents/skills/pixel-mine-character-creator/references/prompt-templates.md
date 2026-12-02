@@ -78,3 +78,7 @@ Keep feet aligned within ±5 px of the portrait idle foot Y baseline. Zero grid 
   - `error`: Tangled silk ribbon puff with startled chibi expression.
 - **Click Reaction (`character-click-vfx.js`):** 620 ms `butterfly` pixel burst cycling pastel prism hues (`#FF85B3`, `#FFD166`, `#7AE582`, `#74C0FC`, `#C084FC`) + soft aura ring.
 - **Next Gate:** Wait for user visual approval of the Concept Preview before generating `atlas.png`, `walk.png`, card art PNGs, and code integration.
+
+## Optional Phase 23 interaction artwork
+
+Standard atlas and walk prompts remain sufficient. If the owner separately approves dedicated interaction artwork, derive the prompt grid, poses and anchors from [interaction-contract.md](interaction-contract.md) and current `world-interact-art.js`: 512 x 640, four columns, five rows. Do not use the obsolete four-row proposal. Preserve the approved identity, transparent margins and provenance gate.

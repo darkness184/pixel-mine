@@ -48,3 +48,7 @@ Source: `mods/pixel-mine/card-theme.js`, `mods/pixel-mine/card-view.js` & `scrip
 - Add new runtime files (`atlas.png`, `walk.png`, `<id>.png`, `<id>-frame.png`) to `RUNTIME_ALLOWLIST` in `scripts/package-release.py`.
 - Record creator, tool, source inputs, license grant, originality verification, and SHA-256 digests in `ASSET_LICENSES.md`.
 - Validate cleanly with `python scripts/validate-character.py --character <id>`.
+
+## Phase 23 interactions
+
+See [interaction-contract.md](interaction-contract.md) for saved version-1 profiles, shared reaction IDs and optional 512 x 640 interact.png export constraints. Standard atlas/walk characters remain valid.

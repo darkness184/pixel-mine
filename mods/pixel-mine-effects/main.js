@@ -104,7 +104,7 @@ export default class EffectsPanel extends View {
           .text_color(t.dim).text_size(12).cursor_pointer().hover(s => s.bg(t.hover))
           .on_click(() => closeOverlay()).child('Close')))
       .child(row('Ambient Effects', 'Petals, sparkles, lantern', 'popup-ambient-toggle', ambient, (v, cx) => this.toggleAmbient(v, cx)))
-      .child(row('Character Interactions', 'Greetings, conversations, celebrations', 'popup-interaction-toggle', interact, (v, cx) => this.toggleInteract(v, cx)))
+      .child(row('Character Interactions', 'Proximity, pickup, swimming and ferry reactions', 'popup-interaction-toggle', interact, (v, cx) => this.toggleInteract(v, cx)))
       .child(row('World Skill Effects', 'Skill bursts and victory effects', 'popup-skill-vfx-toggle', skillVfx, (v, cx) => this.toggleSkillVfx(v, cx)))
       .child(div().text_size(10).text_color(t.dim).child('Decorative only — real agent work always wins. Closes on outside click or Esc.'))
       .child(div().flex_1());

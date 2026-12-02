@@ -85,3 +85,9 @@ The Character Creation Skill will automatically:
 - **Mandatory provenance record:** Every submitted character must include a complete entry in [ASSET_LICENSES.md](../ASSET_LICENSES.md) listing creator, tool(s), reference inputs (if any), explicit license grant, and file SHA-256 digests.
 - **Visual approval required:** `@darkness184` approves the visual concept before full asset integration, and final sprites must be verified at actual sidebar sizes (`52 px` narrow and `62–68 px` standard).
 - **Automated validation:** Run `python scripts/validate-character.py --character <id>` and `node --test tests/*.test.mjs` before opening a pull request.
+
+## Character interaction settings
+
+Open a Card character picker and choose **Configure personality** for its currently assigned character. Controls cycle through valid trait, water, boat and intensity values; location slots cycle through valid zones. Changes save immediately and apply to all agents using that character definition. Random Personality explicitly rerolls and saves; Reset restores a repeatable valid baseline. The existing Effects ? Character Interactions toggle controls the shared engine. Reduced-motion behavior and native agent status remain authoritative.
+
+Character authors should read `.agents/skills/pixel-mine-character-creator/references/interaction-contract.md`. Standard atlas and walk sheets remain sufficient; dedicated interaction artwork is optional. An exported version-1 profile can be validated using `python scripts/validate-character.py --character <id> --personality-profile <profile.json>`; it is not automatically imported into user preferences.
