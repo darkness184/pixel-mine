@@ -123,6 +123,7 @@ export class WorldPickupController {
     reactions = null,
     personalityStore = null,
     swim = null,
+    ferry = null,
     enabled = true,
     reducedMotion = false,
     rng = Math.random,
@@ -134,6 +135,7 @@ export class WorldPickupController {
     this.reactions = reactions;
     this.personalityStore = personalityStore;
     this.swim = swim;
+    this.ferry = ferry;
     this.enabled = !!enabled;
     this.reducedMotion = !!reducedMotion;
     this.rng = typeof rng === 'function' ? rng : Math.random;
@@ -181,8 +183,10 @@ export class WorldPickupController {
     this.reducedMotion = !!reducedMotion;
   }
 
-  canPickupWorker(worker, { isOverview = false, fromLabel = false } = {}) {
+  canPickupWorker(worker, { isOverview = false, fromLabel = false, actorKey = null } = {}) {
     if (!this.enabled || isOverview || fromLabel || !worker) return false;
+    const key = actorKey ?? worker.key ?? null;
+    if (key && this.ferry?.isAboard?.(key)) return false; // Never detach sailing passenger mid-ocean
     const status = worker.agentStatus ?? worker.status?.kind ?? 'unknown';
     const elig = evaluateInteractionEligibility({
       status,
@@ -210,7 +214,7 @@ export class WorldPickupController {
       // One held actor at a time; ignore nested presses while holding
       return { mode: 'ignored' };
     }
-    if (!this.canPickupWorker(worker, { isOverview, fromLabel })) {
+    if (!this.canPickupWorker(worker, { isOverview, fromLabel, actorKey })) {
       this.cancelPendingClickOnly();
       return { mode: 'immediate-focus' };
     }
@@ -320,12 +324,13 @@ export class WorldPickupController {
   promoteToHeld({ motion, now = Date.now() } = {}) {
     if (this.phase !== 'arming' || !this.candidate) return false;
     const { actorKey, worker, originPos, anchorOffset } = this.candidate;
-    if (!this.canPickupWorker(worker)) {
+    if (!this.canPickupWorker(worker, { actorKey })) {
       this.cancelTimers();
       this.resetGestureState();
       return false;
     }
-    // If re-picking up a swimming actor, hand off ownership cleanly and preserve last safe land as originPos.
+    // Cancel any pending dock queue/boarding if picked up on dock; hand off swimming cleanly if in water.
+    this.ferry?.cancelQueueOrBoarding?.(actorKey, 'pickup', now);
     const waterSafeLand = this.swim?.releaseForPickup?.(actorKey, now) ?? null;
     const effectiveOrigin = waterSafeLand ?? originPos;
     if (motion && !motion.beginHeld?.(actorKey, now)) {

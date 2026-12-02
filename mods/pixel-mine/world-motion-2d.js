@@ -336,7 +336,7 @@ export class WorldMotion2D {
         this.stats.regionsVisited.add(actor.region);
       }
 
-      if (actor.held || actor.swimming) {
+      if (actor.held || actor.swimming || actor.aboard) {
         actor.eligible = false;
         actor.workplaceReady = false;
         continue;
@@ -1877,6 +1877,55 @@ export class WorldMotion2D {
     return true;
   }
 
+  // Authoritative ferry passenger intents (Task 23G): WorldMotion2D remains sole canonical (x, y) writer.
+  boardFerry(key, seatPos, now = 0) {
+    const actor = this.actors.get(key);
+    if (!actor || !seatPos || !Number.isFinite(seatPos.x) || !Number.isFinite(seatPos.y)) return false;
+    this.stopActorInPlace(actor, now, { interrupted: true });
+    actor.held = false;
+    actor.swimming = false;
+    actor.aboard = true;
+    actor.state = 'boat';
+    actor.x = Math.max(0, Math.min(EXPANDED_WORLD_WIDTH, Math.round(seatPos.x)));
+    actor.y = Math.max(0, Math.min(EXPANDED_WORLD_HEIGHT, Math.round(seatPos.y)));
+    actor.region = 'ferry';
+    actor.route = null;
+    actor.phase = 0;
+    actor.nextOpportunityAt = undefined;
+    return true;
+  }
+
+  moveFerryPassenger(key, x, y, facing = null) {
+    const actor = this.actors.get(key);
+    if (!actor || !actor.aboard || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+    const nx = Math.max(0, Math.min(EXPANDED_WORLD_WIDTH, Math.round(x)));
+    const ny = Math.max(0, Math.min(EXPANDED_WORLD_HEIGHT, Math.round(y)));
+    if (nx === actor.x && ny === actor.y && (!facing || facing === actor.facing)) return false;
+    if (facing === 'left' || facing === 'right') actor.facing = facing;
+    actor.x = nx;
+    actor.y = ny;
+    actor.region = 'ferry';
+    return true;
+  }
+
+  disembarkFerry(key, landPos, now = 0) {
+    const actor = this.actors.get(key);
+    if (!actor) return false;
+    if (landPos && Number.isFinite(landPos.x) && Number.isFinite(landPos.y) && isExpandedPointWalkable(landPos.x, landPos.y)) {
+      actor.x = Math.round(landPos.x);
+      actor.y = Math.round(landPos.y);
+      actor.region = expandedRegionAt(actor.x, actor.y) ?? landPos.region ?? actor.region;
+    }
+    actor.aboard = false;
+    actor.held = false;
+    actor.swimming = false;
+    actor.state = 'rest';
+    actor.phase = 0;
+    actor.route = null;
+    actor.nextOpportunityAt = now + this.randRange(this.restMinMs, this.restMaxMs);
+    return true;
+  }
+
   position(key) {
     const actor = this.actors.get(key);
     if (!actor) return undefined;
@@ -1899,6 +1948,7 @@ export class WorldMotion2D {
       eligible: actor.eligible,
       workplace: actor.workplace,
       swimming: !!actor.swimming,
+      aboard: !!actor.aboard,
     };
   }
 

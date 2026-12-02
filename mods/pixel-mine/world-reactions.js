@@ -300,7 +300,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'sit_rest', row: 3 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'idle', frame: 0 }),
     reducedMotionFallback: Object.freeze({ effect: 'none', motionIntent: 'none' }),
-    wired: false, // Wired in 23G
+    wired: true, // Wired in 23G
   }),
 });
 
