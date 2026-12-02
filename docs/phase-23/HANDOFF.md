@@ -1,5 +1,21 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.1 checkpoint - 2026-12-03
+
+- Task 23I accepted at `516af19e2f0a392a3a14e76d9e50d073ac75cfb6`; runtime source remains unchanged. This checkpoint is documentation/evidence only.
+- Isolated clean extracted RC.5 package verified on Desktop 0.1.18 with separate application home/XDG/core pipe. No personal installation, host/core update, push, merge, tag, publication or 23J.2 execution.
+- Full suite 500/500; extracted ninth-ID controller checks 19/19; syntax 52; strict built-ins 8; source/extracted mod checks 6; approved PNGs 103/103 unchanged (original RC.4 92 separately verified); themes 16; periodic timers 5.
+- ZIP `scratch/phase23/package-23j1/pixel-mine-v0.1.0-rc.5-candidate.zip`: 185 files, 12,269,760 bytes, SHA-256 `6E07EBB28AF8B5B309459374F6EDEAFA94FA5F31826CC7B8313B4BEA3A11A110`. Strict double-build, extraction, all manifest entries/public flag and fixture/private-data exclusion pass.
+- Native packaged/harness lifecycle checks, two-passenger round trip, status interruption, removal, exact cross-Space native focus, Current-Space scope, saved profile remount/restart, sixteen theme captures and 16-agent dense smoke passed. Final disable left no transient ownership/queues/reactions. Base-profile production files still match the extracted package byte-for-byte.
+- Separate ninth-character/corrupt-optional-art profile verified fallback. That profile has explicit authoring/test instrumentation; it is not the public package.
+- No confirmed production regression. Physical input tool unavailable; real gestures, wheel/Tab, actual OS appearance transitions and full short-window interaction remain owner acceptance in 23J.3.
+- Complete A01-A24 matrix, native artifact paths and evidence classification: [ACCEPTANCE-23J1.md](ACCEPTANCE-23J1.md).
+- Minimal read-only personal inventory: 19 added + 10 replaced files proposed; exclude personal provider-scope (false flag). Three Spaces/six terminals observed without errors; all inspected file hashes remain unchanged. [PERSONAL-UPGRADE-PLAN.md](PERSONAL-UPGRADE-PLAN.md) contains the not-executed backup/hot-reload/rollback procedure. Rollback template tested only against disposable files.
+- Consolidated review: `scratch/phase23/qa-23j1/review-contact-sheet.png`; native GIF: `scratch/phase23/qa-23j1/native-ferry-roundtrip.gif` (78 frames, 43.35 sampled seconds, real capture intervals).
+- Status: **23J.1 COMPLETE - RC.5 CANDIDATE READY FOR PERSONAL INSTALLATION APPROVAL**. Await explicit authorization before Task 23J.2; no owner physical acceptance is inferred.
+
+---
+
 ## Task 23I checkpoint ? 2026-12-03
 
 - Branch: `feat/interactive-character-environment`; accepted starting HEAD `ddb4f16aa4d5125c7f7023ebd9dadded66632110` (clean before work).
@@ -38,7 +54,7 @@
 
 ---
 
-## Current State
+## Historical accepted 23H.3 state
 
 - **Active Branch:** `feat/interactive-character-environment` (branched from published `v0.1.0-rc.4` at `2548eebdaa7ab5316be4497728c32cdaf8bd85bd`)
 - **Previous Checkpoints:**

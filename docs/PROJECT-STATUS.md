@@ -7,12 +7,13 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 ## Current Phase 23 checkpoint (2026-12-03)
 
 RC.4 is published. Active branch: `feat/interactive-character-environment`, RC.5 in development.
-Tasks 23A?23H.3 were accepted at `ddb4f16`; Task 23I adds personality controls and creator
-interaction compatibility for owner review. Current verification: 500 tests, 52 JS syntax
-checks, eight strict characters, 103 unchanged PNGs, 16 themes, five periodic timers and
-six source/extracted mod checks. See [Phase 23 handoff](phase-23/HANDOFF.md) for native
-evidence, package checksum and unresolved physical-input acceptance. Personal Herdr is
-unchanged. Task 23J and publication are not authorized by this checkpoint.
+Tasks 23A-23I accepted at runtime `516af19`; Task 23J.1 isolated integration is complete.
+Verification: 500 tests, 19 custom extracted controller checks, 52 syntax checks, eight strict
+characters, 103 unchanged PNGs, 16 themes, five periodic timers and six native mod checks.
+The deterministic candidate has 185 files. See [Phase 23 handoff](phase-23/HANDOFF.md) and
+[acceptance matrix](phase-23/ACCEPTANCE-23J1.md) for exact evidence and limitations.
+Personal Herdr is unchanged. Task 23J.2 requires explicit installation approval; physical
+owner input checks remain Task 23J.3. No publication authorization is inferred.
 
 The older release history below is retained as historical context; this block supersedes
 its outdated active-branch/task statements.
