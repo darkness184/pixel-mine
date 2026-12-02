@@ -167,6 +167,7 @@ RUNTIME_ALLOWLIST = (
     "mods/pixel-mine/world-camera.js",
     "mods/pixel-mine/world-depth.js",
     "mods/pixel-mine/world-expressions.js",
+    "mods/pixel-mine/world-ferry.js",
     "mods/pixel-mine/world-motion-2d.js",
     "mods/pixel-mine/world-movement.js",
     "mods/pixel-mine/world-navigation.js",

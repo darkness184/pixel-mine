@@ -3,6 +3,7 @@ import { projectClickPixels } from './character-click-vfx.js';
 import { projectProximityPixels } from './world-proximity.js';
 import { projectHeldPixels } from './world-pickup.js';
 import { projectEnvironmentPixels, projectSwimPixels } from './world-swim.js';
+import { projectFerryWakePixels } from './world-ferry.js';
 import { workerNameTooltip } from './character-names.js';
 import { div, image } from 'gpui-kit';
 import { h_flex, v_flex, Popup } from 'gpui-base';
@@ -907,6 +908,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   heldReactionFor = null,
   swimSampleFor = null,
   envSampleFor = null,
+  ferrySnapshot = null,
   onCharacterMouseUp = null,
   onCharacterHover = null,
   previousLabels = null,
@@ -981,7 +983,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         const worker = workers.get(item.pos.key);
         if (!worker) continue;
         const swimSample = swimSampleFor?.(item.pos.key) ?? null;
-        if (depthEnabled && !swimSample) {
+        if (depthEnabled && !swimSample && !item.pos.aboard) {
           const shadow = groundContactShadow(item.pos, spriteSize, cam);
           if (shadow) worldLayers.push(shadow);
         }
@@ -1132,15 +1134,25 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
     expandedMapLayers.push(
       image(QUIET_HIDEOUT_PLACEMENT.asset).absolute().left(hx).top(hy).w(hw).h(hh),
     );
-    // Exactly one independent ferry boat docked at Main Dock mooring F0 (424, 932) in 23E.2
-    const mooring = FERRY_ROUTE_WAYPOINTS[0];
+    // Exactly one dynamic ferry boat per Space (docked at F0/F3 or sailing along F0..F3 with East/West cell & wake)
+    const ferryPos = ferrySnapshot ?? FERRY_ROUTE_WAYPOINTS[0];
+    const ferryBob = ferrySnapshot?.bobY ?? 0;
+    const ferryCellIdx = ferrySnapshot?.cellIndex === 1 ? 1 : 0;
+    if (ferrySnapshot?.moving) {
+      const wakePixels = projectFerryWakePixels(ferrySnapshot, stage);
+      for (const wp of wakePixels) {
+        expandedMapLayers.push(
+          div().absolute().left(wp.x).top(wp.y).w(wp.w).h(wp.h).bg(wp.color).opacity(wp.opacity),
+        );
+      }
+    }
     const boatCellW = Math.max(1, Math.round(FERRY_BOAT_SPEC.cellW * cam.scale));
     const boatCellH = Math.max(1, Math.round(FERRY_BOAT_SPEC.cellH * cam.scale));
-    const boatLeft = Math.round(cam.offsetX + (mooring.x - FERRY_BOAT_SPEC.pivotX) * cam.scale);
-    const boatTop = Math.round(cam.offsetY + (mooring.y - FERRY_BOAT_SPEC.pivotY) * cam.scale);
+    const boatLeft = Math.round(cam.offsetX + (ferryPos.x - FERRY_BOAT_SPEC.pivotX) * cam.scale);
+    const boatTop = Math.round(cam.offsetY + (ferryPos.y - FERRY_BOAT_SPEC.pivotY) * cam.scale + ferryBob);
     expandedMapLayers.push(
       div().id('world-ferry-boat').absolute().left(boatLeft).top(boatTop).w(boatCellW).h(boatCellH).overflow_hidden()
-        .child(image(FERRY_BOAT_SPEC.asset).absolute().left(0).top(0).w(boatCellW * 2).h(boatCellH)),
+        .child(image(FERRY_BOAT_SPEC.asset).absolute().left(ferryCellIdx === 1 ? -boatCellW : 0).top(0).w(boatCellW * 2).h(boatCellH)),
     );
   }
 

@@ -17,6 +17,7 @@ import { WorldReactionState } from './world-reactions.js';
 import { WorldProximityController } from './world-proximity.js';
 import { WorldPickupController } from './world-pickup.js';
 import { WorldSwimController } from './world-swim.js';
+import { WorldFerryController } from './world-ferry.js';
 import {
   EXPANDED_WORLD_ASSETS,
   EXPANDED_WORLD_HEIGHT,
@@ -246,10 +247,23 @@ export default class Mine extends View {
           }
         },
       });
+      this.worldFerry = new WorldFerryController({
+        reactions: this.worldReactions,
+        personalityStore: this.personalityStore,
+        enabled: interactionEnabled,
+        reducedMotion,
+        onStateChange: () => {
+          if (this._cx && !this._inRender) {
+            this.scheduleAnimation(this._cx);
+            this._cx.notify();
+          }
+        },
+      });
       this.worldPickup = new WorldPickupController({
         reactions: this.worldReactions,
         personalityStore: this.personalityStore,
         swim: this.worldSwim,
+        ferry: this.worldFerry,
         enabled: interactionEnabled,
         reducedMotion,
         scheduleDeadline: (ms, fn) => (checking() ? null : this._cx?.timer?.after?.(ms, () => fn()) ?? null),
@@ -345,6 +359,7 @@ export default class Mine extends View {
     this.worldProximity?.clearApproachState(now);
     this.worldPickup?.cancelAll(reason, { motion: this.worldMotion2D, now });
     this.worldSwim?.settleAll(reason, { motion: this.worldMotion2D, now });
+    this.worldFerry?.settleAll(reason, { motion: this.worldMotion2D, now });
     this.worldReactions?.settleAll(reason, now);
     const hasActivityState = !!(
       this.worldActivities && (
@@ -417,6 +432,7 @@ export default class Mine extends View {
     this.worldProximity?.setEnabled(next, now);
     this.worldPickup?.setEnabled(next, { motion: this.worldMotion2D, now });
     this.worldSwim?.setEnabled(next, { motion: this.worldMotion2D, now });
+    this.worldFerry?.setEnabled(next, { motion: this.worldMotion2D, now });
     this.worldReactions?.setEnabled(next, now);
     if (!next) {
       this.environmentVisit?.suspend(now);
@@ -450,6 +466,7 @@ export default class Mine extends View {
     this.worldProximity?.close(Date.now());
     this.worldPickup?.close(this.worldMotion2D, Date.now());
     this.worldSwim?.close({ motion: this.worldMotion2D, now: Date.now() });
+    this.worldFerry?.close({ motion: this.worldMotion2D, now: Date.now() });
     this.stageFocus?.release?.();
     this.worldReactions?.close(Date.now());
     this.personalityStore?.clearCache();
@@ -561,7 +578,8 @@ export default class Mine extends View {
       const pDelay = this.worldProximity?.nextFrameDelay?.(now) ?? null;
       const hDelay = this.worldPickup?.nextFrameDelay?.() ?? null;
       const swDelay = this.worldSwim?.nextFrameDelay?.(now) ?? null;
-      delay = [mDelay, cDelay, sDelay, aDelay, pDelay, hDelay, swDelay].reduce(
+      const fDelay = this.worldFerry?.nextFrameDelay?.() ?? null;
+      delay = [mDelay, cDelay, sDelay, aDelay, pDelay, hDelay, swDelay, fDelay].reduce(
         (acc, v) => (v === null ? acc : (acc === null ? v : Math.min(acc, v))),
         null,
       );
@@ -675,6 +693,7 @@ export default class Mine extends View {
       if (isExpandedWorldReady(verified)) {
         this.worldStage?.setWorldBounds(EXPANDED_WORLD_WIDTH, EXPANDED_WORLD_HEIGHT);
         this.personalityStore?.setKnownZones(KNOWN_ZONES_EXPANDED);
+        this.worldFerry?.setExpandedReady(true);
         const spaceId = this.worldStage?.space;
         if (spaceId) {
           try {
@@ -816,6 +835,12 @@ export default class Mine extends View {
           now: rxNow,
         });
         this.worldSwim?.sync({
+          spaceId: activeSpaceId,
+          workers: crewMap,
+          motion: this.worldMotion2D,
+          now: rxNow,
+        });
+        this.worldFerry?.sync({
           spaceId: activeSpaceId,
           workers: crewMap,
           motion: this.worldMotion2D,
@@ -1559,6 +1584,7 @@ export default class Mine extends View {
       this._inRender = true;
       try {
         this.worldSwim?.tick(now, { motion: this.worldMotion2D });
+        this.worldFerry?.tick(now, { motion: this.worldMotion2D });
       } finally {
         this._inRender = false;
       }
@@ -1691,6 +1717,7 @@ export default class Mine extends View {
           heldReactionFor: this.worldPickup?.isHeld() ? key => this.worldPickup.sampleFor(key, now) : null,
           swimSampleFor: this.worldSwim?.isSwimming() ? key => this.worldSwim.sampleFor(key, now) : null,
           envSampleFor: this.worldSwim?.hasActiveVisuals(now) ? key => this.worldSwim.environmentSampleFor(key, now) : null,
+          ferrySnapshot: this.worldFerry?.snapshot(now) ?? null,
           stageFocus: this.stageFocus,
           onCharacterMouseUp: (event, opts) => {
             if (opts?.cx) this._cx = opts.cx;
@@ -1862,12 +1889,14 @@ export default class Mine extends View {
           onStageEscape: cx2 => {
             const pickupActive = !!this.worldPickup?.isGestureActive();
             const swimActive = !!this.worldSwim?.isSwimming();
-            if (!pickupActive && !swimActive) return;
+            const ferryActive = !!this.worldFerry?.isActive();
+            if (!pickupActive && !swimActive && !ferryActive) return;
             cx2.stop_propagation();
             const ts = Date.now();
             const res = this.worldPickup?.cancelAll('escape', { motion: this.worldMotion2D, now: ts });
-            const settled = this.worldSwim?.settleAll('escape', { motion: this.worldMotion2D, now: ts }) ?? 0;
-            if (res?.cancelled || settled > 0) {
+            const settledSwim = this.worldSwim?.settleAll('escape', { motion: this.worldMotion2D, now: ts }) ?? 0;
+            const settledFerry = this.worldFerry?.settleAll('escape', { motion: this.worldMotion2D, now: ts }) ?? 0;
+            if (res?.cancelled || settledSwim > 0 || settledFerry > 0) {
               this.scheduleAnimation(cx2);
               cx2.notify();
             }
