@@ -169,8 +169,20 @@ def validate_one(repo_root: Path, char_id: str, roster_ids: list[str], allow_pen
     walk_digest = digests.get("walk")
     if walk_rel not in digests_text:
         errors.append(f"world-asset-digests.js: missing digest entry for {walk_rel}")
-    elif walk_digest and walk_digest not in digests_text:
+
+    # Optional dedicated interaction atlas (512x640 RGBA8, 4x5 128x128): validated strictly ONLY when present
+    if walk_digest and walk_digest not in digests_text:
         errors.append(f"world-asset-digests.js: SHA-256 mismatch for {walk_rel} (expected {walk_digest})")
+
+    interact_path = repo_root / f"mods/pixel-mine/sprites/chibi/{char_id}/interact.png"
+    if interact_path.exists():
+        inter_ok, inter_errs, inter_digest = inspect_png(interact_path, (512, 640, 8, 6))
+        if not inter_ok:
+            for e in inter_errs:
+                errors.append(f"interact.png: {e}")
+        inter_rel = f"mods/pixel-mine/sprites/chibi/{char_id}/interact.png"
+        if inter_digest and inter_rel in digests_text and inter_digest not in digests_text:
+            errors.append(f"world-asset-digests.js: digest mismatch for {inter_rel}")
 
     for rel in (
         f"mods/pixel-mine/sprites/chibi/{char_id}/atlas.png",

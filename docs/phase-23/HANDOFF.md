@@ -15,42 +15,40 @@
   - `35b57aa539cc19f745eec8aade152d354a2fcec9` — Task `23E.3` Ocean Seam Fix & Native Visual Acceptance
   - `18d8b50c6dd8d897a862bc3cc201d3dedb291ff7` — Task `23F` Swimming & Environment Interaction
   - `c536243bfab923890ed1853956c2aaea96c3f125` — Task `23G` Automatic Two-Way Boat Travel
-- **Completed Task:** `23H.1` — Dedicated Interaction Animation Artwork Preparation (docs + scratch reference pack only; zero production code, allowlist, or runtime artwork changes)
-- **Status:** **23H.1 — ANIMATION REFERENCE PACK READY FOR ARTWORK CREATION**
-- **Next Task:** Owner creates/reviews pilot **Thunder Kimono** `interact.png` (and any additional character sheets), approves exact manifest SHA-256 & redistribution terms → execute Task `23H.2`.
+  - `c3acdcd3fc774c0e3ff227b595b318a242812247` — Task `23H.1` Dedicated Interaction Animation Artwork Preparation
+- **Completed Task:** `23H.2` — Integrate Complete Character Interaction Artwork (all 8 approved `512 × 640` RGBA8 `interact.png` atlases + runtime pose resolution, graceful fallback, compact seated ferry presentation, and context-aware Smart Labels)
+- **Status:** **23H.2 COMPLETE — APPROVED ANIMATIONS AND FALLBACKS VERIFIED**
+- **Next Task:** Task `23I` (final Phase 23 polish, RC.5 readiness verification, and release prep — awaiting explicit owner instruction).
 
 ---
 
-## Proposed Optional Interaction Atlas Contract (`interact.png`)
+## Integrated Interaction Artwork & Runtime Summary (`23H.2`)
 
-- **Target Path:** `mods/pixel-mine/sprites/chibi/<id>/interact.png` (Pilot: `thunder/interact.png`)
-- **Dimensions & Format:** **`512 × 640`** (`4 × 5` grid of `128 × 128` cells, 8-bit RGBA PNG, transparent background, `>= 2 px` transparent margin per cell, zero borders/captions).
-- **Rows & Timing:**
-  - Row `0` — `held_struggle` (4 frames, `140 ms`, loop; pickup collar anchor `(64, 24)`)
-  - Row `1` — `shy_refuse` (`0–1` cover-face shy `220 ms`, `2–3` pout/head-shake refusal `200 ms`; foot baseline `y = 122`)
-  - Row `2` — `swim_happy` (4 frames, `220 ms`, loop; active breaststroke, waterline `y = 82` / `64%`)
-  - Row `3` — `swim_fearful` (4 frames, `140 ms`, loop; frantic arms-up panic splash, waterline `y = 80` / `62.5%`)
-  - Row `4` — `sit_rest_ferry` (`0–1` compact seated facing **Right/East**, `2–3` compact seated facing **Left/West**, `320 ms`, loop; seated bottom `y = 118`, `~74%` standing height — respects GPUI's no-`scaleX(-1)` constraint)
-- **23F/23G Visual Polish Proposal (for `23H.2`):**
-  - Compact seated poses + widened cockpit slots (`East [(-10,-14), (-38,-16)]`, `West [(+10,-14), (+38,-16)]`) fit 2 passengers cleanly inside the approved `ferry-boat.png` without resizing the boat.
-  - Context-aware compact Smart Labels during `swimming` and `aboard` states, while keeping `Blocked`/`Error` warning badges full-size and top-layer.
-  - Full Character Creator fallback compatibility: any character with only `atlas.png` + `walk.png` remains 100% functional with zero cross-character substitution.
-
----
-
-## Exported Artwork Reference Pack
-
-- **Archive:** `$HOME/Downloads/pixel-mine-23h-animation-references.zip`
-- **Contents:** `39` verified files (`14,992,349` bytes, `zipfile.testzip() == None`), including `BRIEF.md`, `ANIMATION-SPEC.md`, 3 geometry diagrams (`interact-atlas-grid-512x640.png`, `anchor-and-waterline-geometry.png`, `ferry-seating-geometry-overlay.png`), unmodified pilot Thunder Kimono `atlas.png`/`walk.png`/metadata, original `atlas.png`/`walk.png` for all 7 other built-in characters, approved `ferry-boat.png`, 23F/23G native screenshots + `ferry-journey-23g.gif`, and character schema/renderer reference files.
-- **ZIP SHA-256:** `263A8762816C9C8F8B8507E25FCB9AF6123702FAFEEA66AFF1E4C7080459B6D6`
+- **Approved Bundle Verified:** `pixel-mine-23h-all-characters.zip` (SHA-256 `F80C12D917DFB9E61EB60E469A1A89A7FB7C49247D52B88D13C2718318EDE1F2`), `MANIFEST.json` (SHA-256 `171C439B162233B9341EFB5D6AF928CC611580E89CB7A47455F3D406C1995ED9`), licensed under `Pixel Mine Artwork License`.
+- **Runtime PNGs Integrated (byte-for-byte, zero pixel edits, `103` total runtime PNGs = `95` prior + `8` new):**
+  - `mods/pixel-mine/sprites/chibi/thunder/interact.png` (`7EC903C7022C82F9C4DE2CA9C64DFD96D2870AB7531CE4A685984D1134604F4B`)
+  - `mods/pixel-mine/sprites/chibi/golden/interact.png` (`EACCD5CAD04804FECDF57A2B583BCEAE390BEB9AA7083E24AEBC75D4330E4C09`)
+  - `mods/pixel-mine/sprites/chibi/amber/interact.png` (`09DB52E5E4B233BB2222F3A0D4927F90CBBD4A367957C7B8CA9386CA2032CDAC`)
+  - `mods/pixel-mine/sprites/chibi/lavender/interact.png` (`7D2AB47077FF03392028E40ACD5130D32CE54B110DEDD373968D6C286820931C`)
+  - `mods/pixel-mine/sprites/chibi/sakura/interact.png` (`E5EFDACA9663F0633B7BA23F3B0B1DE01B19A1466B9BC8D74BE73BD574949E20`)
+  - `mods/pixel-mine/sprites/chibi/nao-star/interact.png` (`2CA12D94DC01429D093E9BA2691E9A7B5C3F9D2390E0851C7250CE1DEA0DA16B`)
+  - `mods/pixel-mine/sprites/chibi/luna-moon/interact.png` (`0A08D7D563EDBA9C0FF5D53A20A9A43DF246731616263FE04FD7D5ADFB31BB8F`)
+  - `mods/pixel-mine/sprites/chibi/prism-hanfu/interact.png` (`F9372264B0187DF1F638926DD0086820BD9AD6FD45A4458D5BC583784520F006`)
+- **Runtime & Presentation Highlights:**
+  - `mods/pixel-mine/world-interact-art.js`: validates `512 × 640` RGBA8 PNG/CRC + shipped digest fallback (`loadInstalledInteractAssets`), resolves `held_struggle`, `shy_refuse`, `pout_refuse`, `swim_happy`, `swim_fearful`, `sit_right`, and `sit_left` with zero cross-character substitution and clean degradation to `atlas.png`/`walk.png` when absent or corrupt.
+  - `mods/pixel-mine/scene.js`: aligns pre-cropped swimming frames (`y=82/80`) directly to water surface without double-cropping while retaining `62%` `overflow_hidden` fallback clipping; renders seated ferry passengers at `0.84×` scale (`sit_right` East / `sit_left` West, zero CSS mirroring); applies compact dot Smart Labels during `swimming`/`aboard` while keeping `Blocked`/`Error` warning badges full-size.
+  - `mods/pixel-mine/world-ferry.js`: widened cockpit passenger offsets (`East [(-10,-14), (-38,-16)]`, `West [(+10,-14), (+38,-16)]`) so 2 seated passengers fit cleanly inside `ferry-boat.png`.
+  - Provenance, Validator, & Packaging: updated `ASSET_LICENSES.md` (`#96–#103`), `mods/pixel-mine/world-asset-digests.js`, `scripts/validate-character.py` (optional `interact.png` validation), `scripts/package-release.py` (`185` packaged files), `tests/public-packaging.test.mjs`, and `tests/phase23h2-dedicated-animations.test.mjs`.
 
 ---
 
-## Unaffected Baseline Validation (Reused from Clean `23G` Checkpoint `c536243`)
+## Verification Evidence (`23H.2`)
 
-- `node --test tests/*.test.mjs`: **490 / 490 PASS** (`0` failed, `0` skipped)
-- `node --check mods/**/*.js`: **51 / 51 PASS**
+- `node --test tests/*.test.mjs`: **493 / 493 PASS** (`0` failed, `0` skipped)
+- `node --check mods/**/*.js`: **52 / 52 PASS**
 - `python scripts/validate-character.py --all`: **8 / 8 OK** (`0` errors, `0` warnings)
-- `herdr-app check` (source + extracted package): **6 / 6 PASS**
-- Runtime Artwork Integrity: **95 / 95 PNGs** unchanged (`92` original `v0.1.0-rc.4` + `3` approved `23E.2`)
+- `herdr-app check` (3 source + 3 extracted package mods): **6 / 6 PASS**
+- Strict Public Package (`pixel-mine-v0.1.0-rc.5-candidate.zip`): **185 files**, `12,267,807` bytes, SHA-256 `2B580862D32BA210FA48592DE09D2751DB9ABAF1E7F9F0AC843517769207EB02`, `deterministicDoubleBuildMatch: true`, `extractedVerificationMatch: true`
+- Runtime Artwork Integrity: **103 / 103 PNGs** (`95` prior unchanged + `8` approved `interact.png`)
 - Theme Variants: **16 / 16** | Periodic Timers (`cx.timer.every`): **5 total (unchanged)** | `PUBLIC_RELEASE_BUILD = true`
+- Isolated Native Herdr `0.1.18` Visual QA (`scratch/phase23/qa-23h2/`): verified unobstructed unmodified RC.5 package (`overlays: []`, `errors: []`), dedicated `swim_happy` / `swim_fearful` waterline alignment + compact labels, `held_struggle`, missing-`interact.png` fallback (`amber`), full-size `Blocked` badge preservation, and 2-passenger compact seated ferry East (`sit_right`) & West (`sit_left`) + 18-frame native GIF (`ferry-seated-23h2.gif`, `errors: []`).

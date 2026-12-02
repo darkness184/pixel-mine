@@ -45,8 +45,8 @@ test('strict --profile public packaging succeeds on cleared repository with publ
     const man = JSON.parse(fs.readFileSync(manPath, 'utf-8'));
     assert.equal(man.profile, 'public');
     assert.equal(man.publishablePublicRelease, true);
-    assert.equal(man.fileCount, 176);
-    for (const module of ['world-ferry', 'world-personality', 'world-pickup', 'world-proximity', 'world-reactions', 'world-swim', 'world-terrain']) {
+    assert.equal(man.fileCount, 185);
+    for (const module of ['world-ferry', 'world-interact-art', 'world-personality', 'world-pickup', 'world-proximity', 'world-reactions', 'world-swim', 'world-terrain']) {
       assert.ok(man.entries.some(entry => entry.path === 'mods/pixel-mine/' + module + '.js'));
     }
     for (const artFile of ['ferry-boat.png', 'main-dock-water-patch.png', 'quiet-hideout-island.png']) {

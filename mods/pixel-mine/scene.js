@@ -4,6 +4,7 @@ import { projectProximityPixels } from './world-proximity.js';
 import { projectHeldPixels } from './world-pickup.js';
 import { projectEnvironmentPixels, projectSwimPixels } from './world-swim.js';
 import { projectFerryWakePixels } from './world-ferry.js';
+import { SEATED_FERRY_SPRITE_SCALE, resolveInteractPoseForActor } from './world-interact-art.js';
 import { workerNameTooltip } from './character-names.js';
 import { div, image } from 'gpui-kit';
 import { h_flex, v_flex, Popup } from 'gpui-base';
@@ -586,7 +587,11 @@ function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMou
   const isWorking = statusKind === 'working';
   const badgeColor = active && status.color === t.dim
     ? (t.muted && t.muted !== t.dim ? t.muted : t.foreground) : status.color;
-  const mode = placed.mode;
+  // Context-aware compact Smart Labels during swimming & ferry riding (never hides Blocked/Error alerts!)
+  const mode = ((pos.swimming || pos.aboard) && !isError && !isBlocked && placed.mode !== 'indicator')
+    ? 'compact'
+    : placed.mode;
+  const compactText = placed.shortText ?? (placed.displayName ?? worker.displayName ?? character.name).split(/\s+/)[0];
   let labelEl;
   if (mode === 'indicator') {
     const dotColor = isWorking ? (status.color ?? t.accent ?? '#B88CFF') : (t.muted ?? t.dim ?? '#9E93B8');
@@ -608,7 +613,7 @@ function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMou
       .bg(t.chrome).opacity(0.92).border_1().border_color(t.border).hover(s => s.border_color(t.accent))
       .overflow_hidden().whitespace_nowrap().text_size(9).text_color(t.muted ?? t.foreground)
       .child(div().size(4).flex_none().rounded_full().bg(badgeColor))
-      .child(div().min_w(0).overflow_hidden().whitespace_nowrap().truncate().child(placed.shortText));
+      .child(div().min_w(0).overflow_hidden().whitespace_nowrap().truncate().child(compactText));
   } else {
     const fullName = placed.displayName ?? worker.displayName ?? character.name;
     const borderCol = isError || isBlocked ? status.color : (active || pos.isFollowed ? t.accent : status.color);
@@ -847,21 +852,58 @@ function buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, 
   return { sprite, effect, footShift };
 }
 
-function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover, proximitySample = null, heldSample = null, swimSample = null) {
+function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover, proximitySample = null, heldSample = null, swimSample = null, envSample = null, now = 0) {
   const { character, status } = worker;
-  const { sprite, effect, footShift } = buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, groupAura);
+  const effectiveSize = pos.aboard ? Math.max(24, Math.round(spriteSize * SEATED_FERRY_SPRITE_SCALE)) : spriteSize;
+  const interact = resolveInteractPoseForActor({
+    interactSpec: worker.interact,
+    statusKind: worker.agentStatus ?? status?.kind ?? 'idle',
+    heldSample,
+    swimSample,
+    proximitySample,
+    envSample,
+    aboard: !!pos.aboard,
+    facing: pos.facing,
+    now,
+  });
+
+  let sprite;
+  let effect;
+  let footShift;
+  if (interact) {
+    sprite = atlasSprite({ ...interact, id: character.id }, effectiveSize);
+    effect = worker.effect;
+    footShift = 0;
+  } else {
+    ({ sprite, effect, footShift } = buildActorSpriteContent(pos, worker, animation, effectiveSize, effectiveSize / STAGE_SPRITE_SIZE, groupAura));
+  }
+
   const offsetX = heldSample?.offsetX ?? 0;
   const offsetY = (proximitySample?.offsetY ?? 0) + (heldSample?.liftY ?? 0) + (swimSample?.bobY ?? 0);
-  const clipHeight = swimSample ? Math.max(12, Math.round(spriteSize * (swimSample.clipRatio ?? 0.62))) : spriteSize;
-  const spriteBody = swimSample
-    ? div().w(spriteSize).h(clipHeight).overflow_hidden().child(sprite)
-    : sprite;
+
+  // Avoid double-cropping dedicated pre-cropped swimming frames (y=82/80 inside 128x128 cell);
+  // retain 62% overflow_hidden waterline crop for fallback atlas.png sprites!
+  let boxH = effectiveSize;
+  let spriteBody = sprite;
+  let topPx;
+  if (swimSample && interact?.preCroppedWaterline) {
+    // Dedicated swim_happy / swim_fearful: align cell waterline (~64%) to pos.screenY without double cropping
+    const waterlineOffset = Math.round(effectiveSize * (swimSample.panic ? 80 / 128 : 82 / 128));
+    topPx = Math.round(pos.screenY - waterlineOffset + offsetY);
+  } else if (swimSample) {
+    boxH = Math.max(12, Math.round(effectiveSize * (swimSample.clipRatio ?? 0.62)));
+    spriteBody = div().w(effectiveSize).h(boxH).overflow_hidden().child(sprite);
+    topPx = Math.round(pos.screenY - boxH + offsetY);
+  } else {
+    topPx = Math.round(pos.screenY - effectiveSize + footShift + offsetY);
+  }
+
   // No hover background, ring, or opacity shift on the sprite wrapper: preserves crisp pixel silhouette.
   const tile = div().id('world-worker-' + pos.key).absolute()
     .on_hover((hovered, cx) => onHover?.(pos.key, hovered, cx))
-    .left(Math.round(pos.screenX - spriteSize / 2 + offsetX))
-    .top(Math.round(pos.screenY - clipHeight + (swimSample ? 0 : footShift) + offsetY))
-    .w(spriteSize).h(clipHeight).cursor_pointer()
+    .left(Math.round(pos.screenX - effectiveSize / 2 + offsetX))
+    .top(topPx)
+    .w(effectiveSize).h(boxH).cursor_pointer()
     .tooltip(workerNameTooltip(worker, worker.displayName ?? character.name, status.label))
     .accessibility_label(`${worker.name}, ${worker.displayName ?? character.name}, ${status.label}`)
     .when(!!effect, el => el.child(skillPixels(effect, true)))
@@ -909,6 +951,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   swimSampleFor = null,
   envSampleFor = null,
   ferrySnapshot = null,
+  now = Date.now(),
   onCharacterMouseUp = null,
   onCharacterHover = null,
   previousLabels = null,
@@ -983,11 +1026,12 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         const worker = workers.get(item.pos.key);
         if (!worker) continue;
         const swimSample = swimSampleFor?.(item.pos.key) ?? null;
+        const envSample = envSampleFor?.(item.pos.key) ?? null;
         if (depthEnabled && !swimSample && !item.pos.aboard) {
           const shadow = groundContactShadow(item.pos, spriteSize, cam);
           if (shadow) worldLayers.push(shadow);
         }
-        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover, proximityReactionFor?.(item.pos.key) ?? null, heldReactionFor?.(item.pos.key) ?? null, swimSample));
+        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover, proximityReactionFor?.(item.pos.key) ?? null, heldReactionFor?.(item.pos.key) ?? null, swimSample, envSample, now));
       }
     }
     // Layer 1.5: Smart per-actor visibility pass above foreground occluders ONLY for priority workers
