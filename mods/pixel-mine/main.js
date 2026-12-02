@@ -43,6 +43,7 @@ import {
   isCompactShelfEnabled,
 } from './world-ui-layout.js';
 import { loadInstalledWalkAssets } from './world-walk.js';
+import { loadInstalledInteractAssets } from './world-interact-art.js';
 import { CharacterClickPress, CharacterClickVFX } from './character-click-vfx.js';
 import { SKILL_VFX_KEY, SkillVFXController } from './skill-vfx.js';
 import { chibiSprite } from './chibi-sprites.js';
@@ -187,6 +188,7 @@ export default class Mine extends View {
       this.cameraMenuOpen = false;
       this._measuredStageBox = null;
       this.walkAssets = new Map();
+      this.interactAssets = new Map();
       this.occlusionAssets = new Set();
       this.backgroundAssets = new Set();
       this.expandedWorldAssets = new Set();
@@ -288,7 +290,10 @@ export default class Mine extends View {
       this._cx = cx;
     }
     if (part === 'mine' && !checking()) {
-      if (this.viewMode === 'world') this.prepareWalkAssets(cx);
+      if (this.viewMode === 'world') {
+        this.prepareWalkAssets(cx);
+        this.prepareInteractAssets(cx);
+      }
       this.quotaCache = new QuotaCache({
         read: key => sessionStorage.getItem(key),
         write: (key, value) => sessionStorage.setItem(key, value),
@@ -485,6 +490,7 @@ export default class Mine extends View {
       for (const handle of Object.values(this.brandFocus)) handle.release();
     }
     this.walkAssets = null;
+    this.interactAssets = null;
     this.occlusionAssets = null;
     this.backgroundAssets = null;
     this.expandedWorldAssets = null;
@@ -654,6 +660,21 @@ export default class Mine extends View {
       const assets = await loadInstalledWalkAssets(path => readFile(home + '/' + path), verifyWindows);
       if (!this.walkAssets) return;
       this.walkAssets = assets;
+      if (this.viewMode === 'world') cx.notify();
+    });
+  }
+
+  prepareInteractAssets(cx) {
+    if (this.interactAssetsRequested || checking()) return;
+    this.interactAssetsRequested = true;
+    cx.spawn(async cx => {
+      const home = appHome();
+      const assets = await loadInstalledInteractAssets(
+        path => readFile(home + '/' + path),
+        () => this.readInstalledWorldDigests(),
+      );
+      if (!this.interactAssets) return;
+      this.interactAssets = assets;
       if (this.viewMode === 'world') cx.notify();
     });
   }
@@ -1373,7 +1394,10 @@ export default class Mine extends View {
           this.interactions.onSpaceSwitch(Date.now());
           this.viewMode = mode;
           try { setShared(WORLD_VIEW_KEY, mode); } catch {}
-          if (mode === 'world') this.prepareWalkAssets(cx);
+          if (mode === 'world') {
+            this.prepareWalkAssets(cx);
+            this.prepareInteractAssets(cx);
+          }
           else {
             this.refreshSelectedModels(cx);
             this.pauseWorldMovement();
@@ -1419,7 +1443,8 @@ export default class Mine extends View {
       const rawDecoration = this.interactions.worldDecoration(key, now, this.animation.durations.happy,
         socialVisible && this.animation.isIdle(key));
       return [key, {
-        ...worker, character, displayName: resolveCharacterName(worker, character, shared), walk: this.walkAssets?.get(character.id), agentStatus: kind,
+        ...worker, character, displayName: resolveCharacterName(worker, character, shared),
+        walk: this.walkAssets?.get(character.id), interact: this.interactAssets?.get(character.id), agentStatus: kind,
         visitStatus: agentAnimationStatus(worker.status, outcomes.get(worker.address)),
         status: cardStatus(kind, t), active: focusedPanes.has(worker.pane), hovered: this.hoveredWorldWorker === key,
         decoration: experimentalStage && rawDecoration?.kind !== 'celebration' ? null : rawDecoration,
@@ -1718,6 +1743,7 @@ export default class Mine extends View {
           swimSampleFor: this.worldSwim?.isSwimming() ? key => this.worldSwim.sampleFor(key, now) : null,
           envSampleFor: this.worldSwim?.hasActiveVisuals(now) ? key => this.worldSwim.environmentSampleFor(key, now) : null,
           ferrySnapshot: this.worldFerry?.snapshot(now) ?? null,
+          now,
           stageFocus: this.stageFocus,
           onCharacterMouseUp: (event, opts) => {
             if (opts?.cx) this._cx = opts.cx;
