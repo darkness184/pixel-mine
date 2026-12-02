@@ -1,5 +1,23 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.3A checkpoint - 2026-12-03
+
+- **Starting Checkpoint:** `59b6d7e0337f13800540bdd72a65e53aebd0048b` (clean tree on `feat/interactive-character-environment`).
+- **Native UI E2E Runner Established:** Built `scratch/phase23/qa-23j3a/run_native_e2e.py` using genuine OS-level Win32 `PostMessageW` (`WM_MOUSEMOVE`, `WM_LBUTTONDOWN`, `WM_LBUTTONUP`, `WM_KEYDOWN`) directed strictly at an isolated Herdr Desktop `0.1.18` window (separate `HERDR_APP_HOME`, XDG paths, and `HC_SOCKET` named pipe; zero physical mouse takeover, zero personal Herdr changes, zero controller injection).
+- **Confirmed Owner-Reported Defects Reproduced & Fixed:**
+  1. **Defect #1 — Mouse Proximity Reaction Not Observable:** `WorldProximityController.sampleFor()` returned `{ id, ... }` without `reactionId` or `elapsedMs`, while `resolveInteractPoseForActor()` read `proximitySample.reactionId` (`undefined`), preventing dedicated `shy_refuse`/`pout_refuse` Row 1 poses from ever rendering; pixel VFX also lacked dark contrast backing at sidebar scale. **Fix:** Exposed `reactionId` and `elapsedMs` in `mods/pixel-mine/world-proximity.js`, added contrast-backed proximity pixel VFX, and accepted `proximitySample.reactionId ?? proximitySample.id` in `mods/pixel-mine/world-interact-art.js`.
+  2. **Defect #2 — Sprite Single-Click Never Focused Terminal (and Double-Click Pickup Stalled):** In GPUI-Kit `0.7.1`, chaining `.on_mouse_up('left', ...)` and `.on_click(...)` on the same element caused `.on_click` to consume mouse-up internally (`0` `onCharacterMouseUp` events fired in live native trace). Eligible `idle`/`working` sprites stayed stuck in `worldPickup.phase === 'first_down'` forever, never scheduling deferred focus or entering `awaiting_second`, whereas name labels (`fromLabel: true`) bypassed `first_down` and focused immediately. `scheduleDeadline` also ignored the live `timerCx` passed to `cx.timer.after`. **Fix:** Advanced `first_down -> awaiting_second` inside `focusWorker` (and off-sprite `onStageWindowMouseUp`) with live `cx` and forwarded `timerCx` in `scheduleDeadline` (`mods/pixel-mine/scene.js`, `mods/pixel-mine/main.js`).
+- **Verification (Separated by Evidence Type):**
+  - **Automated Unit / Controller Tests (`node --test tests/*.test.mjs`):** **502 / 502 PASS** (`0` failed, `0` skipped — preserves all 500 baseline tests + 2 new `23J.3A` regression tests in `tests/phase23j3a-interaction-regressions.test.mjs`).
+  - **Win32 Native UI E2E (`scratch/phase23/qa-23j3a/run_native_e2e.py` against extracted RC.5 candidate):** **10 / 10 PASS** (`E2E-A1` sprite single-click focus, `E2E-A2` label single-click focus, `E2E-A3` mouse proximity `shy_refuse` + VFX, `E2E-A4` double-click-and-hold pickup/struggle/drag/land-drop, `E2E-A5` Escape cancel, `E2E-A6` background camera pan without conflict, `E2E-B1` real OS water-drop/swimming/shore-recovery, `E2E-D1` Fit Island zoom, `E2E-F1` Cards/World switch, `E2E-G1` actor removal cleanup; `errors: []`).
+  - **Artifacts:** `scratch/phase23/qa-23j3a/native-e2e-results.json`, `scratch/phase23/qa-23j3a/TEST-SUMMARY.md`, `scratch/phase23/qa-23j3a/before/before-repro-report.json`, `scratch/phase23/qa-23j3a/before-after-comparison.png`, `scratch/phase23/qa-23j3a/native-interactions-demo.gif`.
+  - **Invariants & Packaging:** `52 / 52` `node --check`, `8 / 8` `validate-character.py --all`, `6 / 6` `herdr-app check` (source + extracted), `103 / 103` runtime PNGs unchanged, `16` themes, `5` periodic timers, `PUBLIC_RELEASE_BUILD = true`, strict deterministic RC.5 candidate ZIP (`185` files, `12,270,222` bytes, SHA-256 `5075AF43598C31512310E89CE2CC4B82DD795840BDBC8D64842E9B7F41DB79B9`, `deterministicDoubleBuildMatch: true`, `extractedVerificationMatch: true`).
+- **Minimal Personal Runtime Update Plan (Awaiting Separate Owner Approval — NOT Applied):**
+  - Replace only **4 files** inside `$HOME/.config/herdr-app/mods/pixel-mine/`: `main.js`, `scene.js`, `world-interact-art.js`, `world-proximity.js` (zero artwork, theme, layout, shared state, or personal `provider-scope.js` changes; existing RC.4 backup remains intact; native hot-reload applies cleanly without restarting Herdr or terminals).
+- **Status:** **23J.3A COMPLETE — NATIVE E2E REGRESSIONS FIXED AND VERIFIED**
+
+---
+
 ## Task 23J.2 checkpoint - 2026-12-03
 
 - Owner explicitly authorized personal RC.5 installation. Starting checkpoint `3062ba6b327763f0e6eafb0ab9418ad7894e3659`, clean tree. Installed runtime implementation remains `516af19e2f0a392a3a14e76d9e50d073ac75cfb6`.
