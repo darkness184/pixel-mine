@@ -336,7 +336,7 @@ export class WorldMotion2D {
         this.stats.regionsVisited.add(actor.region);
       }
 
-      if (actor.held) {
+      if (actor.held || actor.swimming) {
         actor.eligible = false;
         actor.workplaceReady = false;
         continue;
@@ -1792,6 +1792,7 @@ export class WorldMotion2D {
     const actor = this.actors.get(key);
     if (!actor) return false;
     this.stopActorInPlace(actor, now, { interrupted: true });
+    actor.swimming = false;
     actor.held = true;
     actor.state = 'held';
     actor.nextOpportunityAt = undefined;
@@ -1819,6 +1820,55 @@ export class WorldMotion2D {
       actor.y = Math.round(pos.y);
       actor.region = expandedRegionAt(actor.x, actor.y) ?? pos.region ?? actor.region;
     }
+    actor.held = false;
+    actor.swimming = false;
+    actor.state = 'rest';
+    actor.phase = 0;
+    actor.route = null;
+    actor.nextOpportunityAt = now + this.randRange(this.restMinMs, this.restMaxMs);
+    return true;
+  }
+
+  // Authoritative swimming intents (Task 23F): WorldMotion2D remains sole canonical (x, y) writer.
+  beginSwim(key, waterPos, now = 0) {
+    const actor = this.actors.get(key);
+    if (!actor || !waterPos || !Number.isFinite(waterPos.x) || !Number.isFinite(waterPos.y)) return false;
+    this.stopActorInPlace(actor, now, { interrupted: true });
+    actor.held = false;
+    actor.swimming = true;
+    actor.state = 'swim';
+    actor.x = Math.max(0, Math.min(EXPANDED_WORLD_WIDTH, Math.round(waterPos.x)));
+    actor.y = Math.max(0, Math.min(EXPANDED_WORLD_HEIGHT, Math.round(waterPos.y)));
+    actor.region = 'water';
+    actor.route = null;
+    actor.phase = 0;
+    actor.nextOpportunityAt = undefined;
+    return true;
+  }
+
+  stepSwim(key, x, y, facing = null) {
+    const actor = this.actors.get(key);
+    if (!actor || !actor.swimming || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+    const nx = Math.max(0, Math.min(EXPANDED_WORLD_WIDTH, Math.round(x)));
+    const ny = Math.max(0, Math.min(EXPANDED_WORLD_HEIGHT, Math.round(y)));
+    if (nx === actor.x && ny === actor.y) return false;
+    if (facing === 'left' || facing === 'right') actor.facing = facing;
+    else if (Math.abs(nx - actor.x) >= 2) actor.facing = nx < actor.x ? 'left' : 'right';
+    actor.x = nx;
+    actor.y = ny;
+    actor.region = 'water';
+    return true;
+  }
+
+  finishSwim(key, landPos, now = 0) {
+    const actor = this.actors.get(key);
+    if (!actor) return false;
+    if (landPos && Number.isFinite(landPos.x) && Number.isFinite(landPos.y) && isExpandedPointWalkable(landPos.x, landPos.y)) {
+      actor.x = Math.round(landPos.x);
+      actor.y = Math.round(landPos.y);
+      actor.region = expandedRegionAt(actor.x, actor.y) ?? landPos.region ?? actor.region;
+    }
+    actor.swimming = false;
     actor.held = false;
     actor.state = 'rest';
     actor.phase = 0;
@@ -1848,6 +1898,7 @@ export class WorldMotion2D {
       corridorHeld: this.corridors.corridorHeldBy(actor.key),
       eligible: actor.eligible,
       workplace: actor.workplace,
+      swimming: !!actor.swimming,
     };
   }
 

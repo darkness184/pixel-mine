@@ -22,6 +22,7 @@ import { DRAG_THRESHOLD_PX } from './world-camera.js';
 import { corridorAt } from './world-traffic.js';
 import { evaluateInteractionEligibility } from './world-reactions.js';
 import { findSafeAvoidDestination } from './world-proximity.js';
+import { findIntraIslandDropMove, resolveLandDropBehavior } from './world-swim.js';
 
 // Documented gesture & presentation thresholds
 export const DOUBLE_CLICK_WINDOW_MS = 260;
@@ -121,6 +122,7 @@ export class WorldPickupController {
   constructor({
     reactions = null,
     personalityStore = null,
+    swim = null,
     enabled = true,
     reducedMotion = false,
     rng = Math.random,
@@ -131,6 +133,7 @@ export class WorldPickupController {
   } = {}) {
     this.reactions = reactions;
     this.personalityStore = personalityStore;
+    this.swim = swim;
     this.enabled = !!enabled;
     this.reducedMotion = !!reducedMotion;
     this.rng = typeof rng === 'function' ? rng : Math.random;
@@ -322,6 +325,9 @@ export class WorldPickupController {
       this.resetGestureState();
       return false;
     }
+    // If re-picking up a swimming actor, hand off ownership cleanly and preserve last safe land as originPos.
+    const waterSafeLand = this.swim?.releaseForPickup?.(actorKey, now) ?? null;
+    const effectiveOrigin = waterSafeLand ?? originPos;
     if (motion && !motion.beginHeld?.(actorKey, now)) {
       this.cancelTimers();
       this.resetGestureState();
@@ -337,7 +343,7 @@ export class WorldPickupController {
       profile,
       status,
       verifiedAvailable: worker.verifiedAvailable !== false,
-      zone: originPos.region ?? null,
+      zone: effectiveOrigin.region ?? null,
       reducedMotion: this.reducedMotion,
       now,
       rng: this.rng,
@@ -348,7 +354,8 @@ export class WorldPickupController {
       actorKey,
       charId,
       status,
-      originPos,
+      originPos: effectiveOrigin,
+      dragStartPos: { x: originPos.x, y: originPos.y },
       pressPos: this.candidate?.pressPos ? { x: this.candidate.pressPos.x, y: this.candidate.pressPos.y } : null,
       anchorOffset,
       startedAt: now,
@@ -397,8 +404,9 @@ export class WorldPickupController {
       // Prefer window-space event.position delta (shared identically by on_mouse_down and on_window_mouse_move
       // in Herdr 0.1.18; immune to child-div vs stage-canvas local_position frame-of-reference mismatch).
       const scale = stage.camera?.scale > 0 ? stage.camera.scale : 1;
-      targetX = clamp(Math.round(this.held.originPos.x + (winPos.x - this.held.pressPos.x) / scale), 0, boundsW);
-      targetY = clamp(Math.round(this.held.originPos.y + (winPos.y - this.held.pressPos.y) / scale), 0, boundsH);
+      const startPos = this.held.dragStartPos ?? this.held.originPos;
+      targetX = clamp(Math.round(startPos.x + (winPos.x - this.held.pressPos.x) / scale), 0, boundsW);
+      targetY = clamp(Math.round(startPos.y + (winPos.y - this.held.pressPos.y) / scale), 0, boundsH);
     } else if (local && Number.isFinite(local.x) && Number.isFinite(local.y)) {
       const mapPt = stage.screenToMap(local.x, local.y);
       targetX = clamp(Math.round(mapPt.x + (this.held.anchorOffset?.x ?? 0)), 0, boundsW);
@@ -436,41 +444,83 @@ export class WorldPickupController {
       return { changed: true, action: 'actor-removed' };
     }
 
-    const resolved = findSafeLandDrop(actor.x, actor.y, originPos, motion.actors, actorKey);
+    const expanded = (stage?.cam?.mapHeight ?? EXPANDED_WORLD_HEIGHT) > MAP_HEIGHT;
+    const terrainAtDrop = classifyTerrain(actor.x, actor.y, { expanded });
+
+    // Task 23F: Valid water drop transitions into splash -> swim -> exit (bridge & dock remain land!)
+    if (terrainAtDrop.kind === 'water' && terrainAtDrop.swimmable && this.swim) {
+      this.reactions?.interruptActor(actorKey, 'water-entry', now);
+      const waterRes = this.swim.tryEnterWater({
+        actorKey,
+        charId,
+        status,
+        verifiedAvailable: true,
+        x: actor.x,
+        y: actor.y,
+        originPos,
+        motion,
+        expanded,
+        now,
+      });
+      if (waterRes.entered) {
+        this.onStateChange?.('water-dropped', actorKey);
+        return { changed: true, action: 'water-dropped', swim: waterRes };
+      }
+    }
+
+    const resolved = findSafeLandDrop(actor.x, actor.y, originPos, motion.actors, actorKey, { expanded });
     motion.dropHeld?.(actorKey, resolved, now);
 
-    // Clear held reaction & play drop landing / happy reaction
+    // Clear held reaction & evaluate personality-aware land/zone behavior (favorite/disliked/neutral)
     this.reactions?.interruptActor(actorKey, reason, now);
     const profile = this.personalityStore?.get?.(charId) ?? null;
-    this.reactions?.triggerEvent(actorKey, {
-      trigger: 'drop',
+    const behavior = resolveLandDropBehavior({
+      zone: resolved.region,
+      island: resolved.island,
       profile,
       status,
-      verifiedAvailable: true,
-      zone: resolved.region ?? null,
       reducedMotion: this.reducedMotion,
-      now,
       rng: this.rng,
     });
+    if (behavior.reactionId) {
+      this.reactions?.triggerEvent(actorKey, {
+        trigger: behavior.reactionId === 'rest' ? 'environment' : 'drop',
+        reactionId: behavior.reactionId,
+        profile,
+        status,
+        verifiedAvailable: true,
+        zone: resolved.region ?? null,
+        reducedMotion: this.reducedMotion,
+        now,
+        rng: this.rng,
+      });
+    }
+    this.swim?.recordEnvironmentState?.(actorKey, behavior, now);
 
-    // Personality-based post-drop behavior for Idle actors (leave disliked zone or explore)
-    if (status === 'idle' && !this.reducedMotion && profile && motion.requestProximityStep) {
-      const inDisliked = Array.isArray(profile.dislikedZones) && profile.dislikedZones.includes(resolved.region);
-      const inFav = Array.isArray(profile.favoriteZones) && profile.favoriteZones.includes(resolved.region);
-      if (inDisliked || (!inFav && (profile.trait === 'curious' || profile.trait === 'playful') && this.rng() < 0.45)) {
-        const nextSpot = findSafeAvoidDestination(
-          { key: actorKey, x: resolved.x, y: resolved.y, facing: actor.facing },
-          { x: resolved.x + (inDisliked ? 12 : -12), y: resolved.y },
-          motion.actors,
-        );
-        if (nextSpot) {
-          motion.requestProximityStep(actorKey, nextSpot, { purpose: 'post-drop-move', now });
-        }
+    // Personality-based post-drop intra-island move (never crosses water by land walk!)
+    if (behavior.shouldMove && status === 'idle' && !this.reducedMotion && motion.requestProximityStep) {
+      const nextSpot = findIntraIslandDropMove(
+        { x: resolved.x, y: resolved.y },
+        {
+          island: resolved.island,
+          actors: motion.actors,
+          selfKey: actorKey,
+          away: behavior.disposition === 'leave_disliked',
+          expanded,
+          rng: this.rng,
+        },
+      ) ?? findSafeAvoidDestination(
+        { key: actorKey, x: resolved.x, y: resolved.y, facing: actor.facing },
+        { x: resolved.x + (behavior.disposition === 'leave_disliked' ? 12 : -12), y: resolved.y },
+        motion.actors,
+      );
+      if (nextSpot) {
+        motion.requestProximityStep(actorKey, nextSpot, { purpose: 'post-drop-move', now });
       }
     }
 
     this.onStateChange?.('dropped', actorKey);
-    return { changed: true, action: 'dropped', resolved };
+    return { changed: true, action: 'dropped', resolved, behavior };
   }
 
   // Cancel active hold/gesture safely (Escape, blur, Space/view switch, toggle-off, Blocked/Error, removal).

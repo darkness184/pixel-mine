@@ -232,7 +232,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'swim', row: 2 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'happy', frame: 1 }),
     reducedMotionFallback: Object.freeze({ effect: 'water_ring_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23F
+    wired: true, // Wired in 23F
   }),
   swimming: Object.freeze({
     id: 'swimming',
@@ -249,7 +249,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'swim', row: 2 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'idle', frame: 0 }),
     reducedMotionFallback: Object.freeze({ effect: 'water_ring_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23F
+    wired: true, // Wired in 23F
   }),
   panic: Object.freeze({
     id: 'panic',
@@ -266,7 +266,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'swim', row: 2 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'blocked', frame: 0 }),
     reducedMotionFallback: Object.freeze({ effect: 'water_ring_static', motionIntent: 'none' }),
-    wired: false, // Wired in 23F
+    wired: true, // Wired in 23F
   }),
   rest: Object.freeze({
     id: 'rest',
@@ -283,7 +283,7 @@ export const REACTION_CATALOG = Object.freeze({
     dedicatedAsset: Object.freeze({ sheet: 'interact.png', group: 'sit_rest', row: 3 }),
     fallbackPose: Object.freeze({ sheet: 'atlas.png', animation: 'idle', frame: 0 }),
     reducedMotionFallback: Object.freeze({ effect: 'none', motionIntent: 'none' }),
-    wired: false, // Wired in 23F
+    wired: true, // Wired in 23F
   }),
   boat_riding: Object.freeze({
     id: 'boat_riding',
