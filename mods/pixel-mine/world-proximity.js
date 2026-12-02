@@ -367,6 +367,8 @@ export class WorldProximityController {
     }
     return {
       id: rec.reaction.id,
+      reactionId: rec.reaction.id,
+      elapsedMs: elapsed,
       effect: rec.reaction.effect,
       progress,
       offsetY,
@@ -413,39 +415,48 @@ export function projectProximityPixels(sample, pos, spriteSize) {
     case 'blush_spark':
     case 'blush_static':
       return [
-        px(-12, 16, 4, 2, '#FF8AC8', alpha * 0.85),
-        px(8, 16, 4, 2, '#FF8AC8', alpha * 0.85),
-        px(-4, -8, 3, 3, '#FFB3D9'),
-        px(3, -11, 2, 2, '#FFE0F0'),
+        px(-13, 15, 6, 4, '#2A1230', alpha * 0.72),
+        px(7, 15, 6, 4, '#2A1230', alpha * 0.72),
+        px(-12, 16, 4, 2, '#FF7EC4', alpha * 0.96),
+        px(8, 16, 4, 2, '#FF7EC4', alpha * 0.96),
+        px(-6, -12, 6, 6, '#2A1230', alpha * 0.78),
+        px(-5, -11, 4, 4, '#FF9AD0'),
+        px(2, -14, 5, 5, '#2A1230', alpha * 0.78),
+        px(3, -13, 3, 3, '#FFE0F0'),
       ];
     case 'sweat_drop':
     case 'sweat_static':
       return [
-        px(13, -4, 3, 5, '#7AD7FF'),
-        px(14, -6, 2, 2, '#E0F7FF'),
-        px(13, 2, 3, 2, '#4BA8E8'),
+        px(11, -7, 7, 12, '#1A1228', alpha * 0.8),
+        px(12, -5, 5, 7, '#7AD7FF'),
+        px(13, -6, 3, 2, '#E0F7FF'),
+        px(12, 2, 5, 2, '#4BA8E8'),
       ];
     case 'exclaim_spark':
     case 'exclaim_static':
       return [
-        px(-1, -14, 3, 7, '#FFE066'),
+        px(-3, -16, 7, 16, '#1E122B', alpha * 0.82),
+        px(-1, -15, 3, 8, '#FFE066'),
         px(-1, -5, 3, 3, '#FFF6C8'),
-        px(-7, -11, 2, 2, '#FFB74D'),
-        px(5, -11, 2, 2, '#FFB74D'),
+        px(-9, -12, 3, 3, '#FFB74D'),
+        px(7, -12, 3, 3, '#FFB74D'),
       ];
     case 'question_spark':
     case 'question_static':
       return [
-        px(-2, -14, 5, 2, '#C9B6FF'),
-        px(1, -12, 2, 3, '#C9B6FF'),
-        px(-1, -9, 3, 2, '#E8DCFF'),
-        px(-1, -5, 2, 2, '#F5F0FF'),
+        px(-4, -16, 9, 15, '#1E122B', alpha * 0.82),
+        px(-2, -14, 5, 2, '#D7C4FF'),
+        px(1, -12, 2, 3, '#D7C4FF'),
+        px(-1, -9, 3, 2, '#EFE6FF'),
+        px(-1, -5, 2, 2, '#FFFFFF'),
       ];
     case 'leaf_puff':
       return [
-        px(-8, -6, 3, 3, '#FF9AD0'),
-        px(6, -9, 3, 2, '#72FF9F'),
-        px(0, -12, 2, 2, '#FFE0F0'),
+        px(-10, -8, 6, 6, '#1E122B', alpha * 0.75),
+        px(-9, -7, 4, 4, '#FF9AD0'),
+        px(5, -11, 6, 5, '#1E122B', alpha * 0.75),
+        px(6, -10, 4, 3, '#72FF9F'),
+        px(-1, -14, 4, 4, '#FFE0F0'),
       ];
     default:
       return [];

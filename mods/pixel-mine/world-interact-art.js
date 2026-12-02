@@ -181,7 +181,7 @@ export function resolveInteractPoseForActor({
     return interactPose(interactSpec, 'pout_refuse', envSample.elapsedMs ?? now);
   }
   if (proximitySample) {
-    const id = proximitySample.reactionId;
+    const id = proximitySample.reactionId ?? proximitySample.id;
     if (id === 'shy_blush' || id === 'hide') {
       return interactPose(interactSpec, 'shy_refuse', proximitySample.elapsedMs ?? now);
     }

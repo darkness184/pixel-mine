@@ -572,16 +572,15 @@ function groundContactShadow(pos, spriteSize, cam) {
       .rounded_full().bg('#090512').opacity(0.38));
 }
 
-function bindCharacterPress(el, worker, trackWorker, focusWorker, onMouseUp, { fromLabel = false } = {}) {
+function bindCharacterPress(el, worker, trackWorker, focusWorker, _onMouseUp, { fromLabel = false } = {}) {
   return el.on_mouse_down('left', (event, cx) => {
     cx.stop_propagation();
     trackWorker(worker, event, { fromLabel, cx });
-  }).on_mouse_up('left', (event, cx) => onMouseUp?.(event, { worker, fromLabel, cx }))
-    .on_click((_event, cx) => {
-      cx.stop_propagation();
-      focusWorker(worker, cx, { fromLabel });
-      cx.notify();
-    });
+  }).on_click((event, cx) => {
+    cx.stop_propagation();
+    focusWorker(worker, cx, { fromLabel, event });
+    cx.notify();
+  });
 }
 
 function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMouseUp, onHover) {

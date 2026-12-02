@@ -271,17 +271,20 @@ export default class Mine extends View {
         ferry: this.worldFerry,
         enabled: interactionEnabled,
         reducedMotion,
-        scheduleDeadline: (ms, fn) => (checking() ? null : this._cx?.timer?.after?.(ms, () => fn()) ?? null),
+        scheduleDeadline: (ms, fn) => (checking() ? null : this._cx?.timer?.after?.(ms, timerCx => {
+          if (timerCx) this._cx = timerCx;
+          fn(timerCx);
+        }) ?? null),
         onSingleClickCommit: worker => this.commitWorkerFocus(worker, this._cx),
         onPickupStarted: () => {
           try { this.stageFocus?.focus?.(); } catch {}
-          if (this._cx) {
+          if (this._cx && !this._inRender) {
             this.scheduleAnimation(this._cx);
             this._cx.notify();
           }
         },
         onStateChange: () => {
-          if (this._cx) {
+          if (this._cx && !this._inRender) {
             this.scheduleAnimation(this._cx);
             this._cx.notify();
           }
@@ -1539,12 +1542,28 @@ export default class Mine extends View {
       }
     };
     const focusWorker = (worker, cx2, opts = {}) => {
+      if (cx2) this._cx = cx2;
       const pressed = this.pressedWorldWorker;
       this.pressedWorldWorker = null;
-      if (experimentalStage && !opts.fromLabel &&
-          (this._lastPickupDownMode === 'first-down' || this._lastPickupDownMode === 'arming-pickup' || this.worldPickup?.isGestureActive())) {
-        // Deferred single-click or active double-click-and-hold pickup owns focus arbitration.
-        return;
+      if (experimentalStage && !opts.fromLabel) {
+        if (this.worldPickup?.phase === 'first_down') {
+          // GPUI's on_click consumes mouse-up on the same element; advance first_down -> awaiting_second here
+          // with the live event cx so single-click focus commits reliably after DOUBLE_CLICK_WINDOW_MS
+          // while double-click-and-hold pickup can still arm on the 2nd press.
+          this.characterClickPress.move(opts.event?.position);
+          const upRes = this.worldPickup.onActorMouseUp({
+            actorKey: animationKey(worker),
+            event: opts.event,
+            now: Date.now(),
+          });
+          if (upRes?.mode === 'awaiting-second' || upRes?.mode === 'cancelled-moved') {
+            return;
+          }
+        }
+        if (this._lastPickupDownMode === 'arming-pickup' || this.worldPickup?.isGestureActive()) {
+          // Active double-click-and-hold pickup owns focus arbitration.
+          return;
+        }
       }
       if (experimentalStage && !this.characterClickPress.confirm(animationKey(worker))) return;
       if (!pressed || !focusTarget(pressed, [worker])) return;
@@ -1939,6 +1958,7 @@ export default class Mine extends View {
             if (wasDragging) { this.saveCameraPreference(spaceId); cx2.notify(); }
           },
           onStageWindowMouseMove: (event, cx2) => {
+            if (cx2) this._cx = cx2;
             if (!this.worldPickup?.isGestureActive()) return;
             const res = this.worldPickup.onWindowMouseMove({
               event,
@@ -1951,7 +1971,17 @@ export default class Mine extends View {
               cx2.notify();
             }
           },
-          onStageWindowMouseUp: (_event, cx2) => {
+          onStageWindowMouseUp: (event, cx2) => {
+            if (cx2) this._cx = cx2;
+            if (this.worldPickup?.phase === 'first_down') {
+              // Handle pointer release outside sprite bounds so first_down can never remain stuck.
+              const actorKey = this.worldPickup.candidate?.actorKey;
+              if (actorKey) {
+                this.worldPickup.onActorMouseUp({ actorKey, event, now: Date.now() });
+              }
+              this.pressedWorldWorker = null;
+              return;
+            }
             if (!this.worldPickup?.isGestureActive()) return;
             const res = this.worldPickup.releaseDrop({
               stage: this.worldStage,
