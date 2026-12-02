@@ -2,6 +2,7 @@ import { isLightTheme } from './card-view.js';
 import { projectClickPixels } from './character-click-vfx.js';
 import { projectProximityPixels } from './world-proximity.js';
 import { projectHeldPixels } from './world-pickup.js';
+import { projectEnvironmentPixels, projectSwimPixels } from './world-swim.js';
 import { workerNameTooltip } from './character-names.js';
 import { div, image } from 'gpui-kit';
 import { h_flex, v_flex, Popup } from 'gpui-base';
@@ -845,21 +846,25 @@ function buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, 
   return { sprite, effect, footShift };
 }
 
-function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover, proximitySample = null, heldSample = null) {
+function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover, proximitySample = null, heldSample = null, swimSample = null) {
   const { character, status } = worker;
   const { sprite, effect, footShift } = buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, groupAura);
   const offsetX = heldSample?.offsetX ?? 0;
-  const offsetY = (proximitySample?.offsetY ?? 0) + (heldSample?.liftY ?? 0);
+  const offsetY = (proximitySample?.offsetY ?? 0) + (heldSample?.liftY ?? 0) + (swimSample?.bobY ?? 0);
+  const clipHeight = swimSample ? Math.max(12, Math.round(spriteSize * (swimSample.clipRatio ?? 0.62))) : spriteSize;
+  const spriteBody = swimSample
+    ? div().w(spriteSize).h(clipHeight).overflow_hidden().child(sprite)
+    : sprite;
   // No hover background, ring, or opacity shift on the sprite wrapper: preserves crisp pixel silhouette.
   const tile = div().id('world-worker-' + pos.key).absolute()
     .on_hover((hovered, cx) => onHover?.(pos.key, hovered, cx))
     .left(Math.round(pos.screenX - spriteSize / 2 + offsetX))
-    .top(Math.round(pos.screenY - spriteSize + footShift + offsetY))
-    .size(spriteSize).cursor_pointer()
+    .top(Math.round(pos.screenY - clipHeight + (swimSample ? 0 : footShift) + offsetY))
+    .w(spriteSize).h(clipHeight).cursor_pointer()
     .tooltip(workerNameTooltip(worker, worker.displayName ?? character.name, status.label))
     .accessibility_label(`${worker.name}, ${worker.displayName ?? character.name}, ${status.label}`)
     .when(!!effect, el => el.child(skillPixels(effect, true)))
-    .child(sprite)
+    .child(spriteBody)
     .when(!!effect, el => el.child(skillPixels(effect, false)));
   return bindCharacterPress(tile, worker, trackWorker, focusWorker, onMouseUp, { fromLabel: false });
 }
@@ -900,6 +905,8 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   clickReactionFor = null,
   proximityReactionFor = null,
   heldReactionFor = null,
+  swimSampleFor = null,
+  envSampleFor = null,
   onCharacterMouseUp = null,
   onCharacterHover = null,
   previousLabels = null,
@@ -973,11 +980,12 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
       } else {
         const worker = workers.get(item.pos.key);
         if (!worker) continue;
-        if (depthEnabled) {
+        const swimSample = swimSampleFor?.(item.pos.key) ?? null;
+        if (depthEnabled && !swimSample) {
           const shadow = groundContactShadow(item.pos, spriteSize, cam);
           if (shadow) worldLayers.push(shadow);
         }
-        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover, proximityReactionFor?.(item.pos.key) ?? null, heldReactionFor?.(item.pos.key) ?? null));
+        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover, proximityReactionFor?.(item.pos.key) ?? null, heldReactionFor?.(item.pos.key) ?? null, swimSample));
       }
     }
     // Layer 1.5: Smart per-actor visibility pass above foreground occluders ONLY for priority workers
@@ -1039,6 +1047,26 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
     const sample = heldReactionFor(pos.key);
     if (!sample) return [];
     const pixels = projectHeldPixels(sample, pos, spriteSize);
+    return pixels.filter(({ x, y, w, h }) =>
+      !hudBounds.some(rect => x < rect.x + rect.w && x + w > rect.x && y < rect.y + rect.h && y + h > rect.y))
+      .map(({ x, y, w, h, color, opacity }) =>
+        div().absolute().left(x).top(y).w(w).h(h).bg(color).opacity(opacity));
+  }) : [];
+
+  const swimLayers = (!isOverview && swimSampleFor) ? visibleProjected.flatMap(pos => {
+    const sample = swimSampleFor(pos.key);
+    if (!sample) return [];
+    const pixels = projectSwimPixels(sample, pos, spriteSize);
+    return pixels.filter(({ x, y, w, h }) =>
+      !hudBounds.some(rect => x < rect.x + rect.w && x + w > rect.x && y < rect.y + rect.h && y + h > rect.y))
+      .map(({ x, y, w, h, color, opacity }) =>
+        div().absolute().left(x).top(y).w(w).h(h).bg(color).opacity(opacity));
+  }) : [];
+
+  const envLayers = (!isOverview && envSampleFor) ? visibleProjected.flatMap(pos => {
+    const sample = envSampleFor(pos.key);
+    if (!sample) return [];
+    const pixels = projectEnvironmentPixels(sample, pos, spriteSize);
     return pixels.filter(({ x, y, w, h }) =>
       !hudBounds.some(rect => x < rect.x + rect.w && x + w > rect.x && y < rect.y + rect.h && y + h > rect.y))
       .map(({ x, y, w, h, color, opacity }) =>
@@ -1147,6 +1175,8 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         .children(worldLayers)
         .children(proximityLayers)
         .children(heldLayers)
+        .children(swimLayers)
+        .children(envLayers)
         .children(clickLayers)
         .children(labelLayers)
         .when(!!overviewCue, el2 => el2.child(overviewCue))
