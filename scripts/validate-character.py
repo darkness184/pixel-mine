@@ -121,6 +121,41 @@ def key_present(source: str, char_id: str) -> bool:
     return bool(re.search(rf"(?:['\"]{escaped}['\"]|\b{escaped}\b)\s*:", source))
 
 
+def validate_personality_profile(raw: object, char_id: str, repo_root: Path) -> list[str]:
+    """Strict authoring validation, separate from defensive runtime normalization."""
+    if not isinstance(raw, dict):
+        return ["Personality must be an object"]
+    errors = []
+    choices = {
+        "trait": {"shy", "playful", "curious", "calm", "grumpy", "timid"},
+        "waterPreference": {"lover", "neutral", "shy", "fearful"},
+        "boatPreference": {"eager", "neutral", "reluctant"},
+        "reactionIntensity": {"low", "medium", "high"},
+    }
+    if raw.get("version") != 1 or raw.get("characterId") != char_id:
+        errors.append("Personality version/characterId must match version 1 and selected character")
+    for field, allowed in choices.items():
+        if not isinstance(raw.get(field), str) or raw[field] not in allowed:
+            errors.append(f"Personality {field}: invalid authored value")
+    nav = (repo_root / "mods/pixel-mine/world-navigation.js").read_text(encoding="utf-8")
+    regions = nav.split("export const WALKABLE_REGIONS =", 1)[1].split("export const OBSTACLES", 1)[0]
+    zones = set(re.findall(r"id:\s*'([^']+)'", regions)) | {"hideout-dock", "hideout-garden", "hideout-shelter"}
+    valid_lists = {}
+    for field in ("favoriteZones", "dislikedZones"):
+        values = raw.get(field)
+        if not isinstance(values, list) or len(values) > 3 or any(not isinstance(v, str) or v not in zones for v in values):
+            errors.append(f"Personality {field}: expected up to three valid zone IDs")
+        elif len(set(values)) != len(values):
+            errors.append(f"Personality {field}: duplicate zones")
+        else:
+            valid_lists[field] = set(values)
+    if valid_lists.get("favoriteZones", set()) & valid_lists.get("dislikedZones", set()):
+        errors.append("Personality favorite and disliked zones conflict")
+    if not isinstance(raw.get("customized"), bool):
+        errors.append("Personality customized must be boolean")
+    return errors
+
+
 def validate_one(repo_root: Path, char_id: str, roster_ids: list[str], allow_pending_provenance: bool) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
@@ -223,6 +258,7 @@ def validate_one(repo_root: Path, char_id: str, roster_ids: list[str], allow_pen
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate Pixel Mine character contracts and provenance.")
+    parser.add_argument("--personality-profile", help="Optional authored version-1 JSON profile; requires --character")
     parser.add_argument("--repo-root", default=str(Path(__file__).resolve().parents[1]))
     parser.add_argument("--character", help="Validate a single character ID.")
     parser.add_argument("--all", action="store_true", help="Validate every character registered in ROSTER.")
@@ -241,6 +277,15 @@ def main() -> int:
     if duplicate_ids:
         global_errors.append(f"chibi-roster.js: duplicate character ID(s) detected: {', '.join(duplicate_ids)}")
     global_errors.extend(validate_pack_contract(repo_root))
+    if args.personality_profile:
+        if not args.character or args.all:
+            parser.error("--personality-profile requires --character without --all")
+        try:
+            raw = json.loads(Path(args.personality_profile).read_text(encoding="utf-8"))
+            global_errors.extend(validate_personality_profile(raw, args.character, repo_root))
+        except (OSError, ValueError) as exc:
+            global_errors.append(f"Personality profile unreadable: {exc}")
+
 
     if args.all:
         targets = list(dict.fromkeys(roster_ids))

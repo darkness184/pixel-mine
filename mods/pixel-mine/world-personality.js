@@ -339,6 +339,7 @@ export class PersonalityStore {
       return { ok: false, profile: null, error: 'invalid-character-id' };
     }
     const key = personalityStorageKey(characterId);
+    this.get(characterId); // Load schema protection before any explicit write.
     if (this.protectedKeys.has(key)) {
       return { ok: false, profile: this.cache.get(characterId) ?? null, error: 'unsupported-version' };
     }
@@ -359,6 +360,7 @@ export class PersonalityStore {
       fallbackRng: () => 0.25,
       manifestDefaults: this.manifestDefaultsFor(characterId),
     });
+    if (JSON.stringify(base) === JSON.stringify(profile)) return { ok: true, profile: base };
     try {
       this.write(key, profile);
     } catch {
@@ -374,6 +376,7 @@ export class PersonalityStore {
       return { ok: false, profile: null, error: 'invalid-character-id' };
     }
     const key = personalityStorageKey(characterId);
+    this.get(characterId); // Load schema protection before any explicit write.
     if (this.protectedKeys.has(key)) {
       return { ok: false, profile: this.cache.get(characterId) ?? null, error: 'unsupported-version' };
     }
@@ -384,6 +387,7 @@ export class PersonalityStore {
       manifestDefaults: this.manifestDefaultsFor(characterId),
       customized: false,
     });
+    if (JSON.stringify(prev) === JSON.stringify(profile)) return { ok: true, profile: prev };
     try {
       this.write(key, profile);
     } catch {
@@ -391,6 +395,11 @@ export class PersonalityStore {
     }
     this.cache.set(characterId, profile);
     return { ok: true, profile };
+  }
+
+  // Reset to a repeatable valid baseline; explicit Random is the only reroll action.
+  reset(characterId) {
+    return this.reroll(characterId, { rng: () => 0.25 });
   }
 
   clearCache() {

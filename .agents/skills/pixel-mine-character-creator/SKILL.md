@@ -65,6 +65,13 @@ See [references/technical-contract.md](references/technical-contract.md) for the
 
 ---
 
+## Phase 23 interaction compatibility
+
+Read [references/interaction-contract.md](references/interaction-contract.md) before integration.
+Include a personality profile and shared-fallback checklist in the concept brief. Standard
+atlas.png and walk.png remain sufficient; dedicated interaction artwork is optional.
+All existing visual approval and artwork provenance gates remain mandatory.
+
 ## Step 2 — Parse Natural Language & Infer Creative Defaults
 
 Extract every cue from the user's description (supporting Vietnamese and English) and fill sensible, cohesive pixel-art defaults for anything omitted:

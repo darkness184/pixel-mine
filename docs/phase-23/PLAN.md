@@ -52,3 +52,7 @@
 - **Gate `23H.1` (Optional Character Interaction Sprites):**
   - Keep `atlas.png` (`512×768`, `4×6` `128×128`) and `walk.png` (`512×256`, `4×2` `128×128`) completely unchanged.
   - Optional extension sheet `interact.png`: `512×512` (`4×4` `128×128`, 8-bit RGBA, valid PNG CRCs, `>= 1 px` transparent margin, shared foot baseline `y ≈ 124`, no borders/captions), rows `0: held_struggle`, `1: shy_refuse`, `2: swim`, `3: sit_rest`.
+
+## Task 23I verification mapping
+
+R08/R13 authoring and persistence regressions: `tests/phase23i-settings.test.mjs` (unchanged writes, reset, future schemas, own-sheet fallback, strict authored profiles and registered-roster asset discovery). R11 reuses existing tested host/controller settlement with no new toggle. Native/fixture evidence and physical-input limitations are recorded in HANDOFF.md; Task 23J remains separate.

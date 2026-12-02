@@ -1,5 +1,43 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23I checkpoint ? 2026-12-03
+
+- Branch: `feat/interactive-character-environment`; accepted starting HEAD `ddb4f16aa4d5125c7f7023ebd9dadded66632110` (clean before work).
+- Implemented the existing Character Picker's personality subpage: shared definition scope, trait/water/boat/intensity controls, three favorite and disliked slots, explicit Random Personality and deterministic Reset. Native focus handles, Enter/Space, scroll fallback, viewport-clamped opening height; no separate Settings View.
+- Reused the master Effects toggle and its existing safe controller settlement; clarified its description. No new toggles, controllers, dependencies, timers or artwork.
+- Store fixes: unchanged edits and repeated resets do not write; edits/rerolls load future-schema protection before writing. Storage failures retain the prior profile. Selection remains event-based, never render-randomized.
+- Optional interaction assets now discover the registered roster instead of only built-in IDs. Existing standard-sheet fallback remains unchanged.
+- Creator skill, technical reference and prompt template link the new interaction contract. Documented actual five-row optional sheet, per-definition saved schema, event-based Shared Reaction Library, authoring registration/Spaces lookup, provenance and fixture exclusion.
+- Added optional `--personality-profile <json>` strict authoring validation alongside `--character`; legacy definitions need no profile file. Rejects invalid values, invalid/obstacle zones, duplicates/conflicts and wrong schema/identity. This validates an authoring export, not a new runtime-loaded manifest.
+
+### Validation
+
+- Full suite: **500/500**, zero failures/skips (`scratch/phase23/23i-tests.txt`), preserving all 495 baseline tests.
+- **52** production JS syntax checks; **8/8** strict built-in characters; **6/6** source/extracted native mod checks (Herdr Desktop **0.1.18**).
+- **103/103** runtime PNGs byte-identical to accepted `ddb4f16`; **16** theme variants and **5** periodic timers unchanged. No theme redesign or provider boundary changes.
+- Strict deterministic double-build and extracted verification: **185 files**, **12,269,760 bytes**, SHA-256 `6E07EBB28AF8B5B309459374F6EDEAFA94FA5F31826CC7B8313B4BEA3A11A110`.
+- Candidate: `scratch/phase23/package-23i/pixel-mine-v0.1.0-rc.5-23i.zip`. Source/extracted public flag true; no fixture/QA files in allowlist/package.
+
+### Disposable ninth character and native evidence
+
+- Isolated application home, XDG paths and unique HC named pipe; no personal runtime changes or personal terminal interruption. Source/package remain eight characters.
+- `custom-ninth` / `QA Ninth` / custom name `Test Wanderer`: test-only unchanged copies of approved Thunder standard atlas, walk and card art, plus test emblem reuse. No new generation, no `interact.png`. Registered via the existing roster/walk/footing/card/VFX/social/digest/allowlist authoring path and canonical Spaces lookup, entirely outside public source.
+- Structural fixture validation passes with **one intentional pending-public-provenance warning** using `--allow-pending-provenance`; no claim that this test alias is cleared for publication. Public built-ins pass strict validation without that flag.
+- Repeated existing proximity/pickup/swim/environment/ferry controller fixtures with the ninth ID: **19/19** synthetic checks (additional to the 500 committed suite), covering preference effects and safe recovery. These are controller tests, not physical interactions.
+- Authentic native captures from the isolated runtime, with explicit harness setup: `scratch/phase23/qa-23i/personality-editor-compact.png`, `personality-light-narrow.png`, `custom-tree-cards-light.png`, `swim-fallback.png`, `ferry-fallback.png`, `held-fallback.png`. Actual native OSC agent data came from a disposable Python session. Profiles and toggle operations were invoked through a QA auxiliary mod; profile editor entry and interaction scenes used clearly isolated harness instrumentation. Captured final native status has `errors: []`; earlier QA-helper initialization errors were fixed, not production errors.
+- Saved ninth profile compared equal across an isolated window restart: `scratch/phase23/qa-23i/restart-profile.json`. The isolated core and terminal were retained; this was not a machine reboot or full core restart.
+- Focused ferry review reused accepted 23H.3 native journey frames (`ferry-route-review.png` contact sheet). Sampled boat hull is clear of rocks and sits beside docks; accepted seated scale/art/route unchanged. This is a review of existing evidence, not new physical route traversal.
+
+### Limitations and owner review
+
+- Computer Use native pipe failed after retry/reset. No physical pointer, keyboard traversal or wheel acceptance is claimed. UI keyboard wiring passed native checks; owner interaction feel and short-window scrolling remain to be accepted.
+- Native Light/Dark editor and 350px sidebar were captured. All sixteen theme files remain unchanged; exhaustive new sixteen-appearance inspection belongs to the separately authorized integration task.
+- Ninth-character land/Cards/tree/swim/ferry are native renders with harness setup. Proximity, drop/environment and full bidirectional recovery are covered by synthetic controller tests, not a complete physical authoring walkthrough.
+- No public/private provider configuration changes, personal installation, host update, push, publication or Task 23J execution.
+- Status: implementation ready for owner review with the above evidence limits. Next task requires separate owner authorization.
+
+---
+
 ## Current State
 
 - **Active Branch:** `feat/interactive-character-environment` (branched from published `v0.1.0-rc.4` at `2548eebdaa7ab5316be4497728c32cdaf8bd85bd`)
