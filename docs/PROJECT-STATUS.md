@@ -12,8 +12,10 @@ Verification: 500 tests, 19 custom extracted controller checks, 52 syntax checks
 characters, 103 unchanged PNGs, 16 themes, five periodic timers and six native mod checks.
 The deterministic candidate has 185 files. See [Phase 23 handoff](phase-23/HANDOFF.md) and
 [acceptance matrix](phase-23/ACCEPTANCE-23J1.md) for exact evidence and limitations.
-Personal Herdr is unchanged. Task 23J.2 requires explicit installation approval; physical
-owner input checks remain Task 23J.3. No publication authorization is inferred.
+Personal Herdr was upgraded in Task 23J.2 using the approved 19-add/10-replace plan,
+verified backup and native hot reload. Personal integrations, preferences and live sessions
+were preserved. Owner physical acceptance remains pending; Task 23J.3/23K and publication
+are not executed or implicitly authorized.
 
 The older release history below is retained as historical context; this block supersedes
 its outdated active-branch/task statements.

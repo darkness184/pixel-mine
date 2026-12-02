@@ -1,5 +1,30 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.2 checkpoint - 2026-12-03
+
+- Owner explicitly authorized personal RC.5 installation. Starting checkpoint `3062ba6b327763f0e6eafb0ab9418ad7894e3659`, clean tree. Installed runtime implementation remains `516af19e2f0a392a3a14e76d9e50d073ac75cfb6`.
+- Reverified the exact approved ZIP SHA-256 `6E07EBB28AF8B5B309459374F6EDEAFA94FA5F31826CC7B8313B4BEA3A11A110` and all 185 individual entries before staging. Exact scope matched: **19 additions, 10 replacements**, no deletions, no unexpected drift. File list is the unchanged 29-row table in [PERSONAL-UPGRADE-PLAN.md](PERSONAL-UPGRADE-PLAN.md).
+- Before the first runtime write, created a timestamped private backup outside this checkout, copied and verified **169 files**, recorded all newly added paths, native Spaces/terminal/pane/focus identities and existing desktop/core process identities. Settings/shared/layout/themes/provider modules are included as private backup evidence. No live core database was copied or changed.
+- Prepared the previously verified executable Rollback.ps1 and exact command before installation. Backup manifest, staged candidate, planned-file list, per-file installed journal, private native snapshots and verification results remain outside the public checkout. Actual backup location is in ignored `scratch/phase23/23j2-backup-location.txt` and returned to the owner locally; no private configuration is committed or packaged.
+- Installed assets and dependencies first, supporting modules next, scene/main entrypoints last, using checksum-verified sibling staging files and atomic replacement. The rollback journal was updated after each committed file. **Native file-watch hot reload succeeded**: no desktop/core/session restart, termination or Herdr update. No rollback was required.
+- Post-installation: **3/3 installed native mod checks**, **52/52 installed syntax checks**, **103/103 approved PNG hashes**, **16/16 themes**, **5 periodic timers**, **zero host runtime errors**. Reused the accepted unchanged runtime's 500-test and 19-custom-check isolated evidence rather than repeating the full integration audit.
+- Preserved personal provider-scope byte-for-byte with `PUBLIC_RELEASE_BUILD = false`; all other non-target backed-up files, including provider/quota modules, settings, layout and themes, retained their hashes. Public source/package still use `PUBLIC_RELEASE_BUILD = true`.
+- All existing shared-state values were equal before/after, including assignments/custom names, materials/tree preferences, camera/view/effects and Pomodoro. Only **two missing personality profiles** initialized in the new versioned namespace. No public defaults overwrote user preferences.
+- Preserved all **three Spaces and six terminals**, exact native terminal/pane IDs, selected Space/focused pane, and existing desktop/core process IDs/start times. Reported native work statuses remain native facts; no terminal actions were used as character interactions.
+- Native private evidence: `native-installed-sidebar.png` and `native-interaction-settings.png` in the private backup directory. Expanded World is visible in the preserved World view. Effects popup opened using native `mod.open`, captured read-only and closed without toggling; focus and overlays returned to their original state. Screenshots/snapshots with personal data were not copied into public source or package. This is native API/render verification, not physical-device acceptance.
+- Existing limitations remain: physical approach/hold/drag/wheel/Tab, short-window controls, actual OS System appearance transitions and owner acceptance of interaction feel. No Task 23J.3 or 23K execution, push, merge, tag or publication.
+- Status: **23J.2 COMPLETE - RC.5 INSTALLED, OWNER MANUAL ACCEPTANCE PENDING**.
+
+### Prepared owner checklist (not claimed passed)
+
+- Mouse proximity and shy/avoid/hide responses; single click versus double-click pickup, held struggle and dragging.
+- Land/water drops, Escape/outside release, swimming/re-pickup/shore recovery and automatic two-way ferry travel.
+- Personality editing, Random Personality, Reset and master interaction toggle.
+- Camera Follow/Locate/zoom/pan; keyboard, mouse-wheel and short-window scrolling/focus.
+- Light/Dark/System appearance transitions, Cards/Current-Space World, tree expand/sort/navigation, materials, names, Pomodoro and personal Antigravity/Codex integrations.
+
+---
+
 ## Task 23J.1 checkpoint - 2026-12-03
 
 - Task 23I accepted at `516af19e2f0a392a3a14e76d9e50d073ac75cfb6`; runtime source remains unchanged. This checkpoint is documentation/evidence only.
