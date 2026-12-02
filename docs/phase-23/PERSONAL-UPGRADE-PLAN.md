@@ -1,4 +1,6 @@
-# RC.5 personal upgrade plan (23J.2 - NOT EXECUTED)
+# RC.5 personal upgrade plan (executed in Task 23J.2)
+
+Execution and private backup/verification record: see the Task 23J.2 checkpoint in [HANDOFF.md](HANDOFF.md). The approved procedure below is retained.
 
 Runtime implementation: `516af19e2f0a392a3a14e76d9e50d073ac75cfb6`.
 Validated ZIP: `scratch/phase23/package-23j1/pixel-mine-v0.1.0-rc.5-candidate.zip`.
