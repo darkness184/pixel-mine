@@ -300,6 +300,9 @@ export class WorldStageController {
           waitReason: liveMotion?.waitReason ?? null,
           waitingForCorridor: liveMotion?.waitingForCorridor ?? null,
           corridorHeld: liveMotion?.corridorHeld ?? null,
+          held: !!liveMotion?.held,
+          swimming: !!liveMotion?.swimming,
+          aboard: !!liveMotion?.aboard,
           social: liveSocial,
           activity: liveActivity,
         });
@@ -316,6 +319,9 @@ export class WorldStageController {
         actor.waitReason = liveMotion.waitReason ?? null;
         actor.waitingForCorridor = liveMotion.waitingForCorridor ?? null;
         actor.corridorHeld = liveMotion.corridorHeld ?? null;
+        actor.held = !!liveMotion.held;
+        actor.swimming = !!liveMotion.swimming;
+        actor.aboard = !!liveMotion.aboard;
         actor.social = liveSocial;
         actor.activity = liveActivity;
       } else {

@@ -4,7 +4,12 @@ import { projectProximityPixels } from './world-proximity.js';
 import { projectHeldPixels } from './world-pickup.js';
 import { projectEnvironmentPixels, projectSwimPixels } from './world-swim.js';
 import { projectFerryWakePixels } from './world-ferry.js';
-import { SEATED_FERRY_SPRITE_SCALE, resolveInteractPoseForActor } from './world-interact-art.js';
+import {
+  FERRY_BOAT_RENDER_SCALE,
+  INTERACT_ANCHORS,
+  SEATED_FERRY_SPRITE_SCALE,
+  resolveInteractPoseForActor,
+} from './world-interact-art.js';
 import { workerNameTooltip } from './character-names.js';
 import { div, image } from 'gpui-kit';
 import { h_flex, v_flex, Popup } from 'gpui-base';
@@ -587,8 +592,8 @@ function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMou
   const isWorking = statusKind === 'working';
   const badgeColor = active && status.color === t.dim
     ? (t.muted && t.muted !== t.dim ? t.muted : t.foreground) : status.color;
-  // Context-aware compact Smart Labels during swimming & ferry riding (never hides Blocked/Error alerts!)
-  const mode = ((pos.swimming || pos.aboard) && !isError && !isBlocked && placed.mode !== 'indicator')
+  // Context-aware compact Smart Labels during swimming & ferry riding (never hides Blocked/Error alerts or intentional hover!)
+  const mode = ((pos.swimming || pos.aboard) && !isError && !isBlocked && !worker.hovered && placed.mode !== 'indicator')
     ? 'compact'
     : placed.mode;
   const compactText = placed.shortText ?? (placed.displayName ?? worker.displayName ?? character.name).split(/\s+/)[0];
@@ -852,7 +857,7 @@ function buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, 
   return { sprite, effect, footShift };
 }
 
-function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover, proximitySample = null, heldSample = null, swimSample = null, envSample = null, now = 0) {
+function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover, proximitySample = null, heldSample = null, swimSample = null, envSample = null, now = 0, ferryBobY = 0) {
   const { character, status } = worker;
   const effectiveSize = pos.aboard ? Math.max(24, Math.round(spriteSize * SEATED_FERRY_SPRITE_SCALE)) : spriteSize;
   const interact = resolveInteractPoseForActor({
@@ -879,10 +884,12 @@ function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAu
   }
 
   const offsetX = heldSample?.offsetX ?? 0;
-  const offsetY = (proximitySample?.offsetY ?? 0) + (heldSample?.liftY ?? 0) + (swimSample?.bobY ?? 0);
+  const offsetY = (proximitySample?.offsetY ?? 0) + (heldSample?.liftY ?? 0) + (swimSample?.bobY ?? 0) + (pos.aboard ? ferryBobY : 0);
 
   // Avoid double-cropping dedicated pre-cropped swimming frames (y=82/80 inside 128x128 cell);
-  // retain 62% overflow_hidden waterline crop for fallback atlas.png sprites!
+  // retain 62% overflow_hidden waterline crop for fallback atlas.png sprites.
+  // For seated ferry passengers, align INTERACT_ANCHORS.seated[1] (118/128) to the cockpit bench
+  // with subtle gunwale rim tuck (114/128) so boots sit inside the wooden hull.
   let boxH = effectiveSize;
   let spriteBody = sprite;
   let topPx;
@@ -894,6 +901,11 @@ function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAu
     boxH = Math.max(12, Math.round(effectiveSize * (swimSample.clipRatio ?? 0.62)));
     spriteBody = div().w(effectiveSize).h(boxH).overflow_hidden().child(sprite);
     topPx = Math.round(pos.screenY - boxH + offsetY);
+  } else if (pos.aboard && interact?.seated) {
+    const seatedAnchorOffset = Math.round(effectiveSize * (INTERACT_ANCHORS.seated[1] / 128));
+    boxH = Math.max(16, Math.round(effectiveSize * (114 / 128)));
+    spriteBody = div().w(effectiveSize).h(boxH).overflow_hidden().child(sprite);
+    topPx = Math.round(pos.screenY - seatedAnchorOffset + offsetY);
   } else {
     topPx = Math.round(pos.screenY - effectiveSize + footShift + offsetY);
   }
@@ -1031,7 +1043,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
           const shadow = groundContactShadow(item.pos, spriteSize, cam);
           if (shadow) worldLayers.push(shadow);
         }
-        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover, proximityReactionFor?.(item.pos.key) ?? null, heldReactionFor?.(item.pos.key) ?? null, swimSample, envSample, now));
+        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover, proximityReactionFor?.(item.pos.key) ?? null, heldReactionFor?.(item.pos.key) ?? null, swimSample, envSample, now, ferrySnapshot?.bobY ?? 0));
       }
     }
     // Layer 1.5: Smart per-actor visibility pass above foreground occluders ONLY for priority workers
@@ -1190,10 +1202,11 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         );
       }
     }
-    const boatCellW = Math.max(1, Math.round(FERRY_BOAT_SPEC.cellW * cam.scale));
-    const boatCellH = Math.max(1, Math.round(FERRY_BOAT_SPEC.cellH * cam.scale));
-    const boatLeft = Math.round(cam.offsetX + (ferryPos.x - FERRY_BOAT_SPEC.pivotX) * cam.scale);
-    const boatTop = Math.round(cam.offsetY + (ferryPos.y - FERRY_BOAT_SPEC.pivotY) * cam.scale + ferryBob);
+    const boatScale = cam.scale * FERRY_BOAT_RENDER_SCALE;
+    const boatCellW = Math.max(1, Math.round(FERRY_BOAT_SPEC.cellW * boatScale));
+    const boatCellH = Math.max(1, Math.round(FERRY_BOAT_SPEC.cellH * boatScale));
+    const boatLeft = Math.round(cam.offsetX + ferryPos.x * cam.scale - FERRY_BOAT_SPEC.pivotX * boatScale);
+    const boatTop = Math.round(cam.offsetY + ferryPos.y * cam.scale - FERRY_BOAT_SPEC.pivotY * boatScale + ferryBob);
     expandedMapLayers.push(
       div().id('world-ferry-boat').absolute().left(boatLeft).top(boatTop).w(boatCellW).h(boatCellH).overflow_hidden()
         .child(image(FERRY_BOAT_SPEC.asset).absolute().left(ferryCellIdx === 1 ? -boatCellW : 0).top(0).w(boatCellW * 2).h(boatCellH)),

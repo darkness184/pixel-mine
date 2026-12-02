@@ -34,15 +34,16 @@ export const FERRY_DOCK_ARRIVAL_RADIUS = 64;
 
 // Passenger seat offsets relative to ferry mooring pivot (64, 92) inside the open wooden cockpit.
 // Cell 0 (right/East): lantern on right bow, cockpit on left; Cell 1 (left/West): lantern on left bow, cockpit on right.
-// Widened 28-unit separation aligns with compact seated poses (0.84x scale) without obscuring the lantern.
+// 50-unit horizontal separation pairs with FERRY_BOAT_RENDER_SCALE (1.55x) and SEATED_FERRY_SPRITE_SCALE (0.64x)
+// so both passengers are individually recognizable inside the cockpit with zero face occlusion and clear bow lantern.
 export const FERRY_PASSENGER_SLOTS = Object.freeze({
   right: Object.freeze([
-    Object.freeze({ dx: -10, dy: -14 }),
-    Object.freeze({ dx: -38, dy: -16 }),
+    Object.freeze({ dx: -16, dy: -20 }),
+    Object.freeze({ dx: -66, dy: -24 }),
   ]),
   left: Object.freeze([
-    Object.freeze({ dx: 10, dy: -14 }),
-    Object.freeze({ dx: 38, dy: -16 }),
+    Object.freeze({ dx: 16, dy: -20 }),
+    Object.freeze({ dx: 66, dy: -24 }),
   ]),
 });
 

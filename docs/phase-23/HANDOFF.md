@@ -16,9 +16,32 @@
   - `18d8b50c6dd8d897a862bc3cc201d3dedb291ff7` — Task `23F` Swimming & Environment Interaction
   - `c536243bfab923890ed1853956c2aaea96c3f125` — Task `23G` Automatic Two-Way Boat Travel
   - `c3acdcd3fc774c0e3ff227b595b318a242812247` — Task `23H.1` Dedicated Interaction Animation Artwork Preparation
-- **Completed Task:** `23H.2` — Integrate Complete Character Interaction Artwork (all 8 approved `512 × 640` RGBA8 `interact.png` atlases + runtime pose resolution, graceful fallback, compact seated ferry presentation, and context-aware Smart Labels)
-- **Status:** **23H.2 COMPLETE — APPROVED ANIMATIONS AND FALLBACKS VERIFIED**
-- **Next Task:** Task `23I` (final Phase 23 polish, RC.5 readiness verification, and release prep — awaiting explicit owner instruction).
+  - `846eb22c144458032a8070aa75644ce7624b270a` — Task `23H.2` Integrate Complete Character Interaction Artwork
+- **Completed Task:** `23H.3` — Ferry Passenger Presentation Fix (propagated `aboard`/`swimming`/`held` flags in `WorldStageController`, refined ferry boat/seated passenger projection scales and cockpit separation, and fixed aboard Smart Label compaction)
+- **Status:** **23H.3 COMPLETE — FERRY PASSENGER PRESENTATION READY FOR OWNER REVIEW**
+- **Next Task:** Task `23I` (final Phase 23 polish, RC.5 readiness verification, and release prep — awaiting owner review of `23H.3` and explicit instruction).
+
+---
+
+## Ferry Presentation Root Causes & Fixes (`23H.3`)
+
+- **Root Cause 1 (`world-stage.js`):** `WorldStageController.sync()` omitted `aboard`, `swimming`, and `held` when syncing from `WorldMotion2D.position(key)`. Consequently `pos.aboard` was always `undefined` in `scene.js`, causing aboard passengers to fall back to standing `atlas.png` frames at 100% scale, render ground shadows, and skip aboard label compaction. **Fix:** Propagated `held`, `swimming`, and `aboard` cleanly in `WorldStageController.sync()`.
+- **Root Cause 2 (Boat-to-Sprite Scale & Seat Separation):** At 100% zoom (`cam.scale = 0.4375`, `spriteSize = 62 px`), unscaled `ferry-boat.png` (`128 × 128`) projected to `56 px` (smaller than a single `62 px` sprite) and `28`-unit seat spacing projected to `12.3 px`, causing the front passenger to obscure the rear passenger and bow lantern. **Fix (zero PNG pixel edits):** Added presentation-only `FERRY_BOAT_RENDER_SCALE = 1.55` (`87 px` boat at 100% zoom), `SEATED_FERRY_SPRITE_SCALE = 0.64` (`40 px` seated cell, `~22 px` visible width), widened `FERRY_PASSENGER_SLOTS` to 50 map units (`East: [(-16,-20), (-66,-24)]`, `West: [(+16,-20), (+66,-24)]` -> `~22 px` separation at 100% zoom), aligned `INTERACT_ANCHORS.seated[1]` (`118/128`) + ferry `bobY` + subtle `114/128` gunwale tuck.
+- **Root Cause 3 (Aboard Smart Labels):** `layoutStageLabels()` treated `worker.active` as `fullRequired` even while aboard/swimming. **Fix:** Compacted normal `aboard`/`swimming` labels to `['compact', 'indicator']` even when their terminal tab is active, while strictly preserving full `Blocked`/`Error` warning badges and intentional hover inspection.
+- **Root Cause 4 (QA GIF Right-Side Cropping):** Fixed `capture_23h3.py` sidebar crop width to scale with actual window DPI (`round(468 * dpi_s)` = `702 px`), capturing the full uncropped bidirectional voyage.
+
+---
+
+## Verification Evidence (`23H.3`)
+
+- `node --test tests/*.test.mjs`: **495 / 495 PASS** (`0` failed, `0` skipped — includes new `23H.3` regression tests for `aboard` propagation, seated frame resolution, 100% zoom separation, and aboard Smart Label priority)
+- `node --check mods/**/*.js`: **52 / 52 PASS**
+- `python scripts/validate-character.py --all`: **8 / 8 OK** (`0` errors, `0` warnings)
+- `herdr-app check` (3 source + 3 extracted package mods): **6 / 6 PASS**
+- Strict Public Package (`pixel-mine-v0.1.0-rc.5-candidate.zip`): **185 files**, `12,268,464` bytes, SHA-256 `0D259914948B5984C0282412B9B131423BB3790D08A6E89CE0D32DDA26259592`, `deterministicDoubleBuildMatch: true`, `extractedVerificationMatch: true`
+- Runtime Artwork Integrity: **103 / 103 PNGs** unchanged (`0` pixel edits)
+- Theme Variants: **16 / 16** | Periodic Timers (`cx.timer.every`): **5 total (unchanged)** | `PUBLIC_RELEASE_BUILD = true`
+- Isolated Native Herdr `0.1.18` Visual QA (`scratch/phase23/qa-23h3/`): visually inspected 100% zoom East (`sit_right`), Quiet Hideout arrival, West (`sit_left`), `Blocked` warning aboard, uncropped 28-frame bidirectional GIF (`ferry-journey-23h3.gif`, `702 × 1039`), and side-by-side before/after close-up (`comparison-before-after-23h3.png`), all with `errors: []`.
 
 ---
 
