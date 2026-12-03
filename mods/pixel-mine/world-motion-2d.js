@@ -27,8 +27,12 @@ import { WORKPLACE_ANCHORS } from './world-workplaces.js';
 import {
   EXPANDED_WORLD_HEIGHT,
   EXPANDED_WORLD_WIDTH,
+  HIDEOUT_SCENIC_DESTINATIONS,
   expandedRegionAt,
+  findExpandedRoute,
   isExpandedPointWalkable,
+  isExpandedSegmentWalkable,
+  islandAt,
 } from './world-terrain.js';
 
 export const ISLAND_WALK_SPEED = 92; // Canonical map units/sec (~40 screen px/s at 395px Explore)
@@ -420,10 +424,13 @@ export class WorldMotion2D {
   }
 
   chooseDestination(actor, { excludeDestId = null } = {}) {
-    const valid = SCENIC_DESTINATIONS.filter(dest => {
+    const onHideout = islandAt(actor.x, actor.y, { expanded: true }) === 'quiet-hideout';
+    const pool = onHideout ? HIDEOUT_SCENIC_DESTINATIONS : SCENIC_DESTINATIONS;
+    const minDist = onHideout ? 42 : MIN_DEST_DISTANCE;
+    const valid = pool.filter(dest => {
       if (excludeDestId && dest.id === excludeDestId) return false;
-      if (!isPointWalkable(dest.x, dest.y)) return false;
-      if (Math.hypot(dest.x - actor.x, dest.y - actor.y) < MIN_DEST_DISTANCE) return false;
+      if (!isExpandedPointWalkable(dest.x, dest.y)) return false;
+      if (Math.hypot(dest.x - actor.x, dest.y - actor.y) < minDist) return false;
       return this.isDestinationFree(dest, actor.key);
     });
     if (valid.length === 0) return null;
@@ -442,7 +449,7 @@ export class WorldMotion2D {
     for (let k = 0; k < tries; k++) {
       const cand = shuffled[(startIdx + k) % shuffled.length];
       if (!fallback) fallback = cand;
-      const route = findRoute({ x: actor.x, y: actor.y }, { x: cand.x, y: cand.y });
+      const route = findExpandedRoute({ x: actor.x, y: actor.y }, { x: cand.x, y: cand.y });
       if (!route.valid || !route.points || route.points.length < 2) continue;
       if (!this.routeHasStationaryBlocker(route.points, actor.key)) return cand;
     }
@@ -450,7 +457,7 @@ export class WorldMotion2D {
     if (otherRegion.length > 0 && basePool.length > otherRegion.length) {
       for (const cand of basePool) {
         if (cand.region === actor.region) {
-          const route = findRoute({ x: actor.x, y: actor.y }, { x: cand.x, y: cand.y });
+          const route = findExpandedRoute({ x: actor.x, y: actor.y }, { x: cand.x, y: cand.y });
           if (route.valid && route.points?.length >= 2 && !this.routeHasStationaryBlocker(route.points, actor.key)) {
             return cand;
           }
@@ -501,7 +508,7 @@ export class WorldMotion2D {
       actor.facing = destination.facing;
       return true;
     }
-    const result = findRoute({ x: actor.x, y: actor.y }, { x: destination.x, y: destination.y },
+    const result = findExpandedRoute({ x: actor.x, y: actor.y }, { x: destination.x, y: destination.y },
       workplace ? { step: 2 } : undefined);
     if (!result.valid || !result.points || result.points.length < 2) {
       this.stats.routeFailures++;
@@ -515,7 +522,7 @@ export class WorldMotion2D {
     for (let i = 1; i < result.points.length; i++) {
       const a = result.points[i - 1];
       const b = result.points[i];
-      if (!isSegmentWalkable(a.x, a.y, b.x, b.y, { step: workplace ? 2 : 4 })) {
+      if (!isExpandedSegmentWalkable(a.x, a.y, b.x, b.y, { step: workplace ? 2 : 4 })) {
         this.stats.routeFailures++;
         actor.retries = Math.min(actor.retries + 1, 5);
         actor.nextOpportunityAt = now + this.randRange(RETRY_MIN_MS, RETRY_MAX_MS);
@@ -541,7 +548,7 @@ export class WorldMotion2D {
     actor.route = {
       ...metrics,
       destinationId: destination.id ?? null,
-      destinationRegion: destination.region ?? regionAt(destination.x, destination.y),
+      destinationRegion: destination.region ?? expandedRegionAt(destination.x, destination.y),
       ...(workplace ? { purpose, holdFacing: destination.facing } : {}),
     };
     if (workplace) actor.workplace = 'travel';
@@ -865,8 +872,8 @@ export class WorldMotion2D {
         // 1. Continuous static ground & obstacle swept validation (strict guard, never bypassed)
         const isApproachStep = actor.route?.purpose === 'meetup' || actor.route?.purpose === 'activity' ||
           actor.route?.purpose === 'workplace';
-        if (!isPointWalkable(sample.x, sample.y, { clearance: GROUND_FOOTPRINT_RADIUS }) ||
-            !isSegmentWalkable(actor.x, actor.y, sample.x, sample.y, { clearance: GROUND_FOOTPRINT_RADIUS, step: isApproachStep ? 1 : 6 })) {
+        if (!isExpandedPointWalkable(sample.x, sample.y, { clearance: GROUND_FOOTPRINT_RADIUS }) ||
+            !isExpandedSegmentWalkable(actor.x, actor.y, sample.x, sample.y, { clearance: GROUND_FOOTPRINT_RADIUS, step: isApproachStep ? 1 : 6 })) {
           this.stats.invalidStepsRejected++;
           const purpose = actor.route?.purpose;
           if ((purpose === 'activity' || purpose === 'meetup' || purpose === 'workplace') && this.tryBoundedApproachReplan(actor)) {
@@ -908,7 +915,7 @@ export class WorldMotion2D {
           if (clearance.blocker && this.trySpliceDetour(actor, clearance.blocker)) {
             const dSample = sampleRoute(actor.route, Math.min(actor.route.totalLength, stepDist));
             const dClr = this.checkSweptClearance(actor, actor.x, actor.y, dSample.x, dSample.y, committedMoves);
-            if (dClr.ok && isSegmentWalkable(actor.x, actor.y, dSample.x, dSample.y, { clearance: GROUND_FOOTPRINT_RADIUS, step: 1 })) {
+            if (dClr.ok && isExpandedSegmentWalkable(actor.x, actor.y, dSample.x, dSample.y, { clearance: GROUND_FOOTPRINT_RADIUS, step: 1 })) {
               const moved = Math.hypot(dSample.x - actor.x, dSample.y - actor.y);
               committedMoves.set(actor.key, { from: { x: actor.x, y: actor.y }, to: { x: dSample.x, y: dSample.y } });
               actor.x = dSample.x;
@@ -917,7 +924,7 @@ export class WorldMotion2D {
               actor.segmentIndex = dSample.segmentIndex;
               if (Math.abs(dSample.dx) > 1.5) actor.facing = dSample.dx < 0 ? 'left' : 'right';
               actor.phase = (actor.traveled / CONTACT_STEP_UNITS) * 2 * actor.frameMs;
-              actor.region = regionAt(actor.x, actor.y) ?? actor.region;
+              actor.region = expandedRegionAt(actor.x, actor.y) ?? actor.region;
               this.stats.regionsVisited.add(actor.region);
               this.stats.totalCanonicalDistance += moved;
               changed = true;
@@ -952,7 +959,7 @@ export class WorldMotion2D {
         actor.segmentIndex = sample.segmentIndex;
         if (Math.abs(sample.dx) > 1.5) actor.facing = sample.dx < 0 ? 'left' : 'right';
         actor.phase = (actor.traveled / CONTACT_STEP_UNITS) * 2 * actor.frameMs;
-        actor.region = regionAt(actor.x, actor.y) ?? actor.region;
+        actor.region = expandedRegionAt(actor.x, actor.y) ?? actor.region;
         this.stats.regionsVisited.add(actor.region);
         this.stats.totalCanonicalDistance += moved;
         changed = true;
@@ -961,11 +968,11 @@ export class WorldMotion2D {
         if (actor.traveled >= total - (workplaceTrip ? 0 : 0.5)) {
           const endPt = actor.route.points[actor.route.points.length - 1];
           // A workplace settles only after its exact endpoint passes the existing swept guard.
-          if (!workplaceTrip && isSegmentWalkable(actor.x, actor.y, endPt.x, endPt.y)) {
+          if (!workplaceTrip && isExpandedSegmentWalkable(actor.x, actor.y, endPt.x, endPt.y)) {
             actor.x = endPt.x;
             actor.y = endPt.y;
           }
-          actor.region = regionAt(actor.x, actor.y) ?? actor.region;
+          actor.region = expandedRegionAt(actor.x, actor.y) ?? actor.region;
           this.stats.regionsVisited.add(actor.region);
           actor.state = 'arrive';
           actor.settleRemaining = SETTLE_MS;
@@ -1745,10 +1752,10 @@ export class WorldMotion2D {
     if (corridorAt(actor.x, actor.y) !== null || this.corridors.holdsAnyCorridor(key)) {
       return { ok: false, reason: 'in-corridor' };
     }
-    if (!isPointWalkable(target.x, target.y)) {
+    if (!isExpandedPointWalkable(target.x, target.y)) {
       return { ok: false, reason: 'target-not-walkable' };
     }
-    const route = findRoute({ x: actor.x, y: actor.y }, { x: target.x, y: target.y }, { step: 4 });
+    const route = findExpandedRoute({ x: actor.x, y: actor.y }, { x: target.x, y: target.y }, { step: 4 });
     if (!route.valid || !route.points || route.points.length < 2) {
       return { ok: false, reason: 'no-valid-route' };
     }
@@ -1761,7 +1768,7 @@ export class WorldMotion2D {
     actor.route = {
       ...metrics,
       destinationId: `${purpose}:${Math.round(target.x)},${Math.round(target.y)}`,
-      destinationRegion: regionAt(target.x, target.y) ?? actor.region,
+      destinationRegion: expandedRegionAt(target.x, target.y) ?? actor.region,
       purpose,
     };
     actor.segmentIndex = 0;

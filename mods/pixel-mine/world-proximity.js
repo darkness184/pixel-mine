@@ -8,8 +8,11 @@ import {
   GROUND_FOOTPRINT_RADIUS,
   findRoute,
   isPointWalkable,
-  isSegmentWalkable,
 } from './world-navigation.js';
+import {
+  isExpandedPointWalkable,
+  isExpandedSegmentWalkable,
+} from './world-terrain.js';
 import { ISLAND_OCCLUDERS } from './world-depth.js';
 import { corridorAt } from './world-traffic.js';
 import { evaluateInteractionEligibility } from './world-reactions.js';
@@ -75,9 +78,9 @@ export function findSafeAvoidDestination(actor, pointerMap, allActors = null, {
       const a = baseAngle + offset;
       const tx = Math.round(actor.x + Math.cos(a) * radius);
       const ty = Math.round(actor.y + Math.sin(a) * radius);
-      if (!isPointWalkable(tx, ty, { clearance })) continue;
+      if (!isExpandedPointWalkable(tx, ty, { clearance })) continue;
       if (corridorAt(tx, ty) !== null) continue;
-      if (!isSegmentWalkable(actor.x, actor.y, tx, ty, { clearance, step: 4 })) continue;
+      if (!isExpandedSegmentWalkable(actor.x, actor.y, tx, ty, { clearance, step: 4 })) continue;
 
       let crowded = false;
       if (allActors) {

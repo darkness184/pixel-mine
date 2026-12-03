@@ -126,6 +126,7 @@ export const HIDEOUT_WAYPOINTS = Object.freeze([
   Object.freeze({ id: 'wp-hideout-garden-w', x: 1126, y: 1396, region: 'hideout-garden' }),
   Object.freeze({ id: 'wp-hideout-garden-c', x: 1216, y: 1404, region: 'hideout-garden' }),
   Object.freeze({ id: 'wp-hideout-rest', x: 1236, y: 1396, region: 'hideout-garden' }),
+  Object.freeze({ id: 'wp-hideout-garden-e', x: 1296, y: 1398, region: 'hideout-garden' }),
   Object.freeze({ id: 'wp-hideout-shelter', x: 1300, y: 1362, region: 'hideout-shelter' }),
 ]);
 
@@ -134,8 +135,9 @@ export const HIDEOUT_WAYPOINT_EDGES = Object.freeze([
   ['wp-hideout-dock-east', 'wp-hideout-garden-w'],
   ['wp-hideout-garden-w', 'wp-hideout-garden-c'],
   ['wp-hideout-garden-c', 'wp-hideout-rest'],
-  ['wp-hideout-rest', 'wp-hideout-shelter'],
-  ['wp-hideout-garden-c', 'wp-hideout-shelter'],
+  ['wp-hideout-rest', 'wp-hideout-garden-e'],
+  ['wp-hideout-garden-c', 'wp-hideout-garden-e'],
+  ['wp-hideout-garden-e', 'wp-hideout-shelter'],
 ]);
 
 // Dock boarding & shore transition anchors (used by 23E.2 validation, 23F swimming, 23G ferry).
@@ -158,6 +160,16 @@ export const HIDEOUT_INTERACTION_ANCHORS = Object.freeze([
   Object.freeze({ id: 'hideout-anchor-garden', zone: 'hideout-garden', region: 'hideout-garden', x: 1156, y: 1404, facing: 'right' }),
   Object.freeze({ id: 'hideout-anchor-rest', zone: 'hideout-rest', region: 'hideout-garden', x: 1236, y: 1396, facing: 'right' }),
   Object.freeze({ id: 'hideout-anchor-shelter', zone: 'hideout-shelter', region: 'hideout-shelter', x: 1300, y: 1362, facing: 'left' }),
+]);
+
+// Scenic local exploration destinations on Quiet Hideout Island (all verified inside HIDEOUT_WALKABLE_REGIONS).
+export const HIDEOUT_SCENIC_DESTINATIONS = Object.freeze([
+  Object.freeze({ id: 'hideout-dock-west', x: 992, y: 1382, region: 'hideout-dock', offThoroughfare: true }),
+  Object.freeze({ id: 'hideout-dock-east', x: 1068, y: 1382, region: 'hideout-dock', offThoroughfare: false }),
+  Object.freeze({ id: 'hideout-garden-west', x: 1126, y: 1396, region: 'hideout-garden', offThoroughfare: true }),
+  Object.freeze({ id: 'hideout-garden-center', x: 1156, y: 1404, region: 'hideout-garden', offThoroughfare: true }),
+  Object.freeze({ id: 'hideout-garden-rest', x: 1236, y: 1396, region: 'hideout-garden', offThoroughfare: true }),
+  Object.freeze({ id: 'hideout-shelter-porch', x: 1300, y: 1362, region: 'hideout-shelter', offThoroughfare: true }),
 ]);
 
 // Bidirectional open-sea ferry route waypoints (validated for Rx=64, Ry=36 hull clearance).
@@ -257,6 +269,25 @@ export function isExpandedPointWalkable(x, y, { clearance = GROUND_FOOTPRINT_RAD
   if (!expanded) return false;
   if (!hideoutRegionAt(x, y)) return false;
   if (hideoutObstacleAt(x, y, clearance)) return false;
+  return true;
+}
+
+// Swept segment walkability across either Main Island or Quiet Hideout Island.
+// Enforces same-island endpoints so characters can NEVER walk across ocean water between islands.
+export function isExpandedSegmentWalkable(ax, ay, bx, by, { clearance = GROUND_FOOTPRINT_RADIUS, step = 4, expanded = true } = {}) {
+  const islandA = islandAt(ax, ay, { expanded });
+  const islandB = islandAt(bx, by, { expanded });
+  if (!islandA || !islandB || islandA !== islandB) return false;
+  if (!isExpandedPointWalkable(ax, ay, { clearance, expanded }) ||
+      !isExpandedPointWalkable(bx, by, { clearance, expanded })) return false;
+  const dist = Math.hypot(bx - ax, by - ay);
+  const steps = Math.max(1, Math.ceil(dist / Math.max(1, step)));
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const sx = ax + (bx - ax) * t;
+    const sy = ay + (by - ay) * t;
+    if (!isExpandedPointWalkable(sx, sy, { clearance, expanded })) return false;
+  }
   return true;
 }
 
