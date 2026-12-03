@@ -403,13 +403,13 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
                 "pixel-mine.character-personality.v1.thunder": {
                     "schemaVersion": 1, "characterId": "thunder", "primaryTrait": "shy",
                     "waterPreference": "love", "boatPreference": "eager",
-                    "favoriteZones": ["torii-courtyard"], "dislikedZones": [],
+                    "favoriteZones": ["hideout-garden", "hideout-shelter"], "dislikedZones": [],
                     "reactionIntensity": "high",
                 },
                 "pixel-mine.character-personality.v1.golden": {
                     "schemaVersion": 1, "characterId": "golden", "primaryTrait": "curious",
                     "waterPreference": "neutral", "boatPreference": "eager",
-                    "favoriteZones": ["wooden-dock"], "dislikedZones": [],
+                    "favoriteZones": ["hideout-garden", "hideout-shelter"], "dislikedZones": [],
                     "reactionIntensity": "high",
                 },
             },
@@ -463,25 +463,76 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
                 post_click(s2.hwnd, *to_client2(bounds2["width"] - 22, 22))
                 time.sleep(0.3)
 
-                # Wait up to 45s for natural autoPoll (6.5s interval) to board & sail!
-                saw_sailing = False
+                # Wait up to 90s for natural autoPoll -> East sailing -> Quiet Hideout disembarkation -> Hideout exploration -> West return!
+                saw_east_sailing = False
+                saw_disembarked_hideout = False
+                saw_hideout_walking = False
+                saw_west_return = False
                 saw_aboard_count = 0
-                for step in range(90):
+                hideout_regions_visited: set[str] = set()
+                hideout_positions: dict[str, list[tuple[int, int]]] = {}
+                timeline: list[dict] = []
+
+                for step in range(180):
                     time.sleep(0.5)
                     of = read_shared_safe(s2.home)["qa.e2e.obs"]
                     ferry = of.get("ferry") or {}
-                    aboard_n = sum(1 for a in of.get("actors", []) if a.get("aboard"))
+                    actors_now = of.get("actors", [])
+                    aboard_n = sum(1 for a in actors_now if a.get("aboard"))
                     saw_aboard_count = max(saw_aboard_count, aboard_n)
+
+                    # Track Hideout presence & post-disembarkation movement
+                    for a in actors_now:
+                        reg = a.get("region") or ""
+                        if reg.startswith("hideout-") and not a.get("aboard"):
+                            saw_disembarked_hideout = True
+                            hideout_regions_visited.add(reg)
+                            pts = hideout_positions.setdefault(a["key"], [])
+                            pt = (a["x"], a["y"])
+                            if not pts or ((pt[0] - pts[-1][0]) ** 2 + (pt[1] - pts[-1][1]) ** 2) ** 0.5 >= 12:
+                                pts.append(pt)
+                            if len(pts) >= 2:
+                                saw_hideout_walking = True
+
                     if ferry.get("moving") or ferry.get("phase") in ("boarding", "sailing", "arriving"):
-                        saw_sailing = True
-                        if step % 6 == 0:
-                            snap(s2, f"c1-ferry-natural-{step:02d}.png")
-                    if saw_sailing and ferry.get("dockedAt") == "hideout" and ferry.get("phase") == "docked":
-                        snap(s2, "c1-ferry-hideout-arrived.png")
+                        if ferry.get("facing") == "right" or not saw_disembarked_hideout:
+                            saw_east_sailing = True
+                        elif saw_disembarked_hideout and ferry.get("facing") == "left":
+                            saw_west_return = True
+                        if step % 3 == 0:
+                            snap(s2, f"c1-ferry-lifecycle-{step:03d}.png")
+                    elif saw_disembarked_hideout and step % 6 == 0:
+                        snap(s2, f"c1-hideout-explore-{step:03d}.png")
+
+                    if step % 4 == 0:
+                        timeline.append({
+                            "tSec": round(step * 0.5, 1),
+                            "ferryPhase": ferry.get("phase"),
+                            "ferryDock": ferry.get("dockedAt"),
+                            "ferryFacing": ferry.get("facing"),
+                            "aboardCount": aboard_n,
+                            "actors": [
+                                {"charId": a.get("charId"), "x": a.get("x"), "y": a.get("y"), "region": a.get("region"), "aboard": a.get("aboard")}
+                                for a in actors_now
+                            ],
+                        })
+
+                    if saw_east_sailing and saw_disembarked_hideout and saw_hideout_walking and saw_west_return:
+                        snap(s2, "c1-ferry-west-return.png")
                         break
+
+                (output_dir / "hideout-movement-timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
                 st_c1 = get_status(s2.env)
-                ok_c1 = saw_sailing and st_c1.get("errors", []) == []
-                record("E2E-C1", "ferry", "2 eager idle actors dragged to wooden dock", "Real OS dock drops + natural autoPoll (no direct requestTravel)", "Ferry naturally boards, sails East, and reaches Quiet Hideout with zero errors", f"sawNaturalSailing={saw_sailing}, maxAboard={saw_aboard_count}, errors={st_c1.get('errors', [])}", "PASS" if ok_c1 else "FAIL")
+                ok_c1 = saw_east_sailing and saw_disembarked_hideout and saw_hideout_walking and st_c1.get("errors", []) == []
+                record(
+                    "E2E-C1",
+                    "ferry",
+                    "2 eager idle actors dragged to wooden dock (favorite=hideout-garden/shelter)",
+                    "Real OS dock drops + natural autoPoll (no forced ferry state)",
+                    "Natural East sailing -> Quiet Hideout disembarkation -> normal Hideout walking/exploration (+ West return when triggered)",
+                    f"east={saw_east_sailing}, maxAboard={saw_aboard_count}, disembarked={saw_disembarked_hideout}, hideoutWalking={saw_hideout_walking}, hideoutRegions={sorted(hideout_regions_visited)}, westReturn={saw_west_return}, errors={st_c1.get('errors', [])}",
+                    "PASS" if ok_c1 else "FAIL",
+                )
         finally:
             s2.close()
 

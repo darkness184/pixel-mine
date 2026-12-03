@@ -1,5 +1,28 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.3D checkpoint - 2026-12-03
+
+- **Starting Checkpoint:** `ee1915c239e94ae49f48b171d1b7192ba1253578` (clean tree on `feat/interactive-character-environment`; personal Herdr untouched).
+- **Confirmed Root Causes (Quiet Hideout Stationary Characters):**
+  1. `WorldMotion2D` (`mods/pixel-mine/world-motion-2d.js`) only queried main-island `SCENIC_DESTINATIONS`, `findRoute`, `isPointWalkable`, `isSegmentWalkable`, and `regionAt`. Once an actor disembarked onto Quiet Hideout Island (`y > 1024`), every destination, walking step, proximity avoid step, and return `ferry-approach` walk to `hideout-dock` was rejected as non-walkable.
+  2. Two `HIDEOUT_WAYPOINT_EDGES` in `mods/pixel-mine/world-terrain.js` (`wp-hideout-rest -> wp-hideout-shelter` and `wp-hideout-garden-c -> wp-hideout-shelter`) clipped the `14`-unit clearance box of `hideout-bench`, rejecting routes to `hideout-shelter`.
+  3. `findSafeAvoidDestination` in `mods/pixel-mine/world-proximity.js` only checked main-island `isPointWalkable`/`isSegmentWalkable`.
+- **Fixes Applied (Zero New Artwork, Zero Terrain Redesign):**
+  - `mods/pixel-mine/world-terrain.js`: exported `HIDEOUT_SCENIC_DESTINATIONS` (6 validated Hideout destinations) and `isExpandedSegmentWalkable` (enforcing same-island endpoints so actors never cross water); added corner waypoint `wp-hideout-garden-e (1296, 1398)` routing cleanly around `hideout-bench`.
+  - `mods/pixel-mine/world-motion-2d.js`: wired `chooseDestination`, `planRouteTo`, `stepActor`, and `requestProximityStep` to `islandAt`, `HIDEOUT_SCENIC_DESTINATIONS`, `findExpandedRoute`, `isExpandedPointWalkable`, `isExpandedSegmentWalkable`, and `expandedRegionAt`.
+  - `mods/pixel-mine/world-proximity.js`: wired `findSafeAvoidDestination` to `isExpandedPointWalkable` and `isExpandedSegmentWalkable`.
+  - `tests/phase23j3d-quiet-hideout-movement.test.mjs`: added focused regression tests verifying Hideout route validity, strict cross-water blocking, multi-region Hideout exploration, proximity avoid, and return `ferry-approach` to `hideout-dock`.
+  - `tests/e2e/windows/run_native_e2e.py`: extended `--group ferry` to record timestamped post-disembarkation Quiet Hideout movement and natural Westbound return travel.
+- **Verification Results:**
+  - **Automated Unit / Controller Tests (`node --test tests/*.test.mjs`):** **504 / 504 PASS** (`0` failed, `0` skipped — preserves all 502 baseline tests + 2 new `23J.3D` tests).
+  - **Native E2E Ferry & Quiet Hideout Lifecycle (`tests/e2e/windows/run_native_e2e.py --group ferry` against extracted candidate):** **PASS** (`east=True`, `disembarked=True`, `hideoutWalking=True`, `hideoutRegions=['hideout-dock', 'hideout-garden']`, `westReturn=True`, `errors=[]`; 16-frame GIF `scratch/phase23/qa-23j3d/native-e2e-demo.gif` + `scratch/phase23/qa-23j3d/hideout-movement-timeline.json`; note: `maxAboard=1` in the natural single-window stochastic roll; two-passenger simultaneous boarding remains verified in unit/controller tests and `23H.3` visual QA).
+  - **Invariants & Packaging:** `52 / 52` `node --check`, `8 / 8` `validate-character.py --all`, `6 / 6` `herdr-app check`, `103` PNGs, `16` themes, `5` timers, `PUBLIC_RELEASE_BUILD = true`, strict deterministic RC.5 candidate ZIP (`185` files, `12,270,714` bytes, SHA-256 `CDB6D4F5A542CA1CCC769C9D27F38292343B955171F4DE50F098A050A455A2C7`, `deterministicDoubleBuildMatch: true`, `extractedVerificationMatch: true`).
+- **Minimal Personal Runtime Patch Plan (Awaiting Separate Owner Approval — NOT Applied):**
+  - Replace only **3 files** inside `$HOME/.config/herdr-app/mods/pixel-mine/`: `world-terrain.js`, `world-motion-2d.js`, `world-proximity.js` (zero changes to `main.js`, `scene.js`, `provider-scope.js`, `settings.json`, `shared.json`, `layouts/`, `themes/`, or PNGs; native hot-reload applies without restarting Herdr or terminals).
+- **Status:** **23J.3D COMPLETE — QUIET HIDEOUT AND FERRY LIFECYCLE VERIFIED**
+
+---
+
 ## Task 23J.3B checkpoint - 2026-12-03
 
 - **Owner Authorization:** Explicitly authorized minimal 4-file personal runtime patch from approved RC.5 candidate ZIP (SHA-256 `5075AF43598C31512310E89CE2CC4B82DD795840BDBC8D64842E9B7F41DB79B9`, runtime checkpoint `c7ca919a008ee8fec288e464b33027840d10fc25`, starting repo HEAD `4d81071f3701734dafe95ed29166f8f25ba90ff2`).
