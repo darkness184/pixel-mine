@@ -1,5 +1,27 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.3B checkpoint - 2026-12-03
+
+- **Owner Authorization:** Explicitly authorized minimal 4-file personal runtime patch from approved RC.5 candidate ZIP (SHA-256 `5075AF43598C31512310E89CE2CC4B82DD795840BDBC8D64842E9B7F41DB79B9`, runtime checkpoint `c7ca919a008ee8fec288e464b33027840d10fc25`, starting repo HEAD `4d81071f3701734dafe95ed29166f8f25ba90ff2`).
+- **Incremental Backup & Rollback:** Created timestamped 4-file backup at `$HOME/pixel-mine-backups/rc5-patch-23j3b-20261203-093108/` with verified pre-patch SHA-256 manifest and syntax-verified atomic `Rollback.ps1`. Existing RC.4 backup (`$HOME/pixel-mine-backups/rc4-before-rc5-20261203-004827`) preserved untouched.
+- **Installed Files (Atomic Sibling-Temp Replacement, 4 Files Only in `$HOME/.config/herdr-app/mods/pixel-mine/`):**
+  - `world-interact-art.js` -> `00FFB1557BC7EF13BE0BB929D900328C8C5ABAEADA36150614D0DCA9127A9AD4`
+  - `world-proximity.js` -> `D080E0B3A4F3D87E8192F016EF1F6C4541604665B6198737C5DF2B0029D0405F`
+  - `scene.js` -> `4F15F8B2596320D1F3C9808B65CCAEC9B5CE603D1F36078781E01FE89A6BFF0C`
+  - `main.js` -> `695ACC49A04A3FD89B6622E63A58F77EA64742E98F2252AB77C409CAA3EE3FF9`
+- **Post-Install Native Verification:**
+  - `herdr-app check` on all 3 installed Pixel Mine mods: **3 / 3 PASS** (`rc=0`).
+  - Live personal Herdr hot-reload: **zero host runtime errors** (`errors: []`, `overlays: []`), zero desktop/core/terminal restarts; all **3 Spaces** and **6 terminals** preserved with identical focused pane and active Antigravity/Codex integrations.
+  - Personal `provider-scope.js` preserved byte-for-byte (`AF69D8258B21CF95D8382A4BDF81F82ACB9C305B6A819FB7EAB1F34781E5BF28`, `PUBLIC_RELEASE_BUILD = false`); **103** Pixel Mine PNGs, **5** Pixel Mine periodic timers, settings/shared state/layouts/themes untouched; **0** test files installed in personal runtime.
+- **Preserved Known Limitations (Owner Manual Acceptance Still Pending):**
+  - Flaky swimmer pickup near the canvas boundary at 100% zoom.
+  - Incomplete native E2E coverage of two-passenger ferry lifecycle.
+  - Incomplete native interaction coverage of personality editing and settings.
+  - Remaining physical-device owner acceptance.
+- **Status:** **23J.3B COMPLETE — VERIFIED INTERACTION FIXES INSTALLED**
+
+---
+
 ## Task 23J.3A.1 checkpoint - 2026-12-03
 
 - **Starting Checkpoint:** `c7ca919a008ee8fec288e464b33027840d10fc25` (clean tree on `feat/interactive-character-environment`; zero production runtime changes in `23J.3A.1`).
