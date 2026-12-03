@@ -371,11 +371,22 @@ export class WorldPickupController {
     return { changed: moved, action: 'drag', x: targetX, y: targetY };
   }
 
-  // Window-wide passive mouse up: drops held actor onto water/land, or cancels off-sprite press safely.
-  releaseDrop({ stage = null, motion = null, now = Date.now(), reason = 'drop' } = {}) {
+  // Window-wide passive mouse up: drops held actor onto water/land, or resolves a short press (< threshold)
+  // into immediate single-click focus (handling GPUI delivering window_mouse_up before on_click, and moving sprites).
+  releaseDrop({ event = null, stage = null, motion = null, now = Date.now(), reason = 'drop' } = {}) {
     if (this.phase === 'pressed') {
+      const cand = this.candidate;
       this.cancelTimers();
       this.resetGestureState();
+      if (reason === 'drop' && cand?.worker) {
+        const pos = event?.position ?? null;
+        if (pos && cand.pressPos) {
+          const moved = Math.hypot(pos.x - cand.pressPos.x, pos.y - cand.pressPos.y);
+          if (moved < PICKUP_DRAG_THRESHOLD_PX) {
+            return { changed: false, action: 'click-focus', worker: cand.worker };
+          }
+        }
+      }
       return { changed: false, action: 'pressed-released' };
     }
     if (this.phase !== 'held' || !this.held) {

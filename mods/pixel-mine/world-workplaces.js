@@ -20,123 +20,129 @@ export const WORKPLACES = Object.freeze([
 
 export const WORKPLACE_ANCHORS = Object.freeze(WORKPLACES.flatMap(site => site.anchors));
 
-// Functional world location registry (Requirement 6: Make World Locations Recognizable).
-// Uses existing artwork & subtle contextual landmark icons + hover descriptions (zero large text overlays).
+// Functional world location registry (Requirement 5: Improve Location Recognition).
+// Uses concise two-line tooltips ("Name\nShort role") and 20x20 readable pixel symbols.
 export const WORLD_LOCATIONS = Object.freeze([
   Object.freeze({
     id: 'workshop',
-    name: 'Forge & Workshop',
-    role: 'Working Area',
+    name: 'Workshop',
+    role: 'Work & craft',
     category: 'work',
     x: 268,
     y: 356,
-    description: 'Primary workstation where active Working agents focus',
+    description: 'Work & craft',
   }),
   Object.freeze({
     id: 'shrine',
     name: 'Shrine Terrace',
-    role: 'Working Area',
-    category: 'work',
+    role: 'Focus & study',
+    category: 'shrine',
     x: 728,
     y: 230,
-    description: 'High focus terrace for quiet concentration and shrine visits',
+    description: 'Focus & study',
   }),
   Object.freeze({
     id: 'torii',
-    name: 'Torii Courtyard',
-    role: 'Social Area',
+    name: 'Courtyard',
+    role: 'Meet & socialize',
     category: 'social',
     x: 736,
     y: 448,
-    description: 'Central gathering plaza where idle characters greet and chat',
+    description: 'Meet & socialize',
   }),
   Object.freeze({
     id: 'teahouse',
-    name: 'Sakura Teahouse',
-    role: 'Rest Area',
+    name: 'Tea House',
+    role: 'Rest & relax',
     category: 'rest',
     x: 232,
     y: 544,
-    description: 'Warm tea courtyard for idle breaks and calm conversation',
+    description: 'Rest & relax',
   }),
   Object.freeze({
     id: 'gazebo',
     name: 'Lakeside Gazebo',
-    role: 'Rest Area',
+    role: 'Rest & relax',
     category: 'rest',
     x: 1214,
     y: 462,
-    description: 'Peaceful waterside pavilion for resting and reflection',
+    description: 'Rest & relax',
   }),
   Object.freeze({
     id: 'mine',
-    name: 'Crystal Mine Trail',
-    role: 'Exploration Area',
+    name: 'Crystal Mine',
+    role: 'Mining & work',
     category: 'explore',
     x: 1188,
     y: 274,
-    description: 'Lantern-lit hillside path for curious island exploration',
+    description: 'Mining & work',
   }),
   Object.freeze({
     id: 'main-dock',
-    name: 'Sakura Ferry Dock',
-    role: 'Ferry Dock',
+    name: 'Ferry Dock',
+    role: 'Travel between islands',
     category: 'ferry',
     x: 456,
     y: 842,
-    description: 'Main island pier connecting to Quiet Hideout by ferry',
+    description: 'Travel between islands',
   }),
   Object.freeze({
     id: 'hideout-dock',
-    name: 'Quiet Hideout Pier',
-    role: 'Ferry Dock',
+    name: 'Hideout Pier',
+    role: 'Travel between islands',
     category: 'ferry',
     x: 944,
     y: 1384,
-    description: 'Hideout boarding dock — summons the ferry back to Sakura Island',
+    description: 'Travel between islands',
     expandedOnly: true,
   }),
   Object.freeze({
     id: 'hideout-sanctuary',
     name: 'Quiet Hideout',
-    role: 'Quiet Hideout',
+    role: 'Secluded sanctuary',
     category: 'hideout',
     x: 1126,
     y: 1320,
-    description: 'Secluded sakura sanctuary for peaceful strolling and shelter',
+    description: 'Secluded sanctuary',
     expandedOnly: true,
   }),
 ]);
 
-// Pure pixel-art Working activity effect (Requirement 4: Make Working Visually Distinct).
+// Pure pixel-art Working activity effect (P1 #4: Improve Working Animation).
 // Driven strictly by the shared animation clock (`now`), zero new periodic timers,
-// and respects `reducedMotion` with a steady minimal accent.
+// crisp dark-backed craft/mining sparks legible at Fit, 50%, and 100% zoom,
+// and respects `reducedMotion` with a steady minimal craft accent.
 export function projectWorkingPixels(pos, spriteSize = 62, now = 0, { reducedMotion = false } = {}) {
   if (!pos || !Number.isFinite(pos.screenX) || !Number.isFinite(pos.screenY)) return [];
-  const scale = Math.max(0.65, Math.min(1.4, spriteSize / 62));
-  const unit = Math.max(2, Math.round(2.5 * scale));
+  const scale = Math.max(0.75, Math.min(1.4, spriteSize / 62));
+  const unit = Math.max(3, Math.round(3.2 * scale));
   const cx = Math.round(pos.screenX);
-  const headY = Math.round(pos.screenY - spriteSize * 0.78);
+  const headY = Math.round(pos.screenY - spriteSize * 0.88);
   const side = pos.facing === 'left' ? -1 : 1;
-  const handX = Math.round(cx + side * spriteSize * 0.28);
-  const handY = Math.round(pos.screenY - spriteSize * 0.36);
+  const handX = Math.round(cx + side * spriteSize * 0.30);
+  const handY = Math.round(pos.screenY - spriteSize * 0.40);
 
   if (reducedMotion) {
     return [
-      { x: handX, y: handY, w: unit, h: unit, color: '#FFD97D', opacity: 0.9 },
-      { x: handX + side * (unit + 1), y: handY - unit, w: unit, h: unit, color: '#C9A6FF', opacity: 0.78 },
+      { x: handX - 1, y: handY - 1, w: unit + 2, h: unit + 2, color: '#1B122B', opacity: 0.75 },
+      { x: handX, y: handY, w: unit, h: unit, color: '#FFD97D', opacity: 0.95 },
     ];
   }
 
-  const phase = Math.floor((now || 0) / 180) % 4;
-  const lift = phase * Math.max(1, Math.round(2 * scale));
-  const altLift = ((phase + 2) % 4) * Math.max(1, Math.round(2 * scale));
+  const phase = Math.floor((now || 0) / 160) % 4;
+  const lift = phase * Math.max(2, Math.round(3 * scale));
+  const altLift = ((phase + 2) % 4) * Math.max(2, Math.round(2.5 * scale));
+  const strike = phase % 2 === 0;
   return [
-    // Rhythmic warm craft spark rising from working hands
-    { x: handX, y: handY - lift, w: unit, h: unit, color: '#FFD97D', opacity: phase === 3 ? 0.45 : 0.95 },
-    { x: handX + side * (unit + 2), y: handY - Math.round(lift * 0.6) - unit, w: unit, h: unit, color: '#FFF3C4', opacity: phase % 2 === 0 ? 0.92 : 0.55 },
-    // Secondary violet focus glint pulsing subtly near head/shoulder
-    { x: cx - side * Math.round(spriteSize * 0.22), y: headY - altLift, w: unit, h: unit, color: '#C9A6FF', opacity: phase === 1 ? 0.9 : 0.48 },
-    { x: handX + side * unit, y: handY + unit - (phase % 2), w: Math.max(2, unit - 1), h: Math.max(2, unit - 1), color: '#FF9AD0', opacity: 0.75 },
+    // Crisp dark-plum contrast halo behind primary craft spark so it pops over bright lanterns
+    { x: handX - 1, y: handY - lift - 1, w: unit + 2, h: unit + 2, color: '#1B122B', opacity: 0.78 },
+    // Rhythmic golden craft/mining spark rising from working hands
+    { x: handX, y: handY - lift, w: unit, h: unit, color: strike ? '#FFF4C8' : '#FFD97D', opacity: phase === 3 ? 0.55 : 0.98 },
+    // Secondary diagonal spark burst on strike frames
+    { x: handX + side * (unit + 2), y: handY - Math.round(lift * 0.7) - unit, w: unit, h: unit, color: '#FFD97D', opacity: strike ? 0.95 : 0.5 },
+    // Violet focus glint pulsing above shoulder/head
+    { x: cx - side * Math.round(spriteSize * 0.22), y: headY - altLift, w: unit, h: unit, color: '#C9A6FF', opacity: phase === 1 || phase === 2 ? 0.95 : 0.5 },
+    // Warm sakura-amber ember near work action
+    { x: handX + side * unit, y: handY + unit - (strike ? 2 : 0), w: Math.max(2, unit - 1), h: Math.max(2, unit - 1), color: '#FF9AD0', opacity: 0.85 },
   ];
 }

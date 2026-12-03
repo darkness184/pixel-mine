@@ -31,8 +31,22 @@ const PROVIDER_IDENTITIES = Object.freeze({
 // exposing any private integration paths, credentials, or quota details.
 export function resolveWorkerProviderIdentity(worker) {
   if (!worker || typeof worker !== 'object') return PROVIDER_IDENTITIES.neutral;
+  if (typeof worker.provider === 'string') {
+    const p = worker.provider.trim().toLowerCase();
+    if (p === 'codex') return PROVIDER_IDENTITIES.codex;
+    if (p === 'antigravity' || p === 'agy') return PROVIDER_IDENTITIES.antigravity;
+    if (p === 'claude') return PROVIDER_IDENTITIES.claude;
+    if (p === 'gemini') return PROVIDER_IDENTITIES.gemini;
+    if (p === 'opencode') return PROVIDER_IDENTITIES.opencode;
+  }
+  if (worker.isCodex) return PROVIDER_IDENTITIES.codex;
+  if (worker.quotaProvider === 'agy') return PROVIDER_IDENTITIES.antigravity;
+  if (worker.isOpenCode) return PROVIDER_IDENTITIES.opencode;
   const hay = [
-    worker.provider,
+    worker.agent,
+    worker.app,
+    worker.program?.key,
+    worker.program?.name,
     worker.agentType,
     worker.tool,
     worker.command,
@@ -44,9 +58,9 @@ export function resolveWorkerProviderIdentity(worker) {
     .toLowerCase();
   if (!hay) return PROVIDER_IDENTITIES.neutral;
   if (/\bcodex\b|openai/.test(hay)) return PROVIDER_IDENTITIES.codex;
+  if (/antigravity|\bagy\b/.test(hay)) return PROVIDER_IDENTITIES.antigravity;
   if (/\bclaude\b|anthropic/.test(hay)) return PROVIDER_IDENTITIES.claude;
   if (/\bgemini\b/.test(hay)) return PROVIDER_IDENTITIES.gemini;
-  if (/antigravity|\bagy\b/.test(hay)) return PROVIDER_IDENTITIES.antigravity;
   if (/opencode/.test(hay)) return PROVIDER_IDENTITIES.opencode;
   return PROVIDER_IDENTITIES.neutral;
 }

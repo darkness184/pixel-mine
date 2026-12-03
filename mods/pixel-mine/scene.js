@@ -593,48 +593,52 @@ function bindCharacterPress(el, worker, trackWorker, focusWorker, _onMouseUp, { 
 function pixelProviderGlyph(provider, t) {
   const px = (x, y, w, h, color) => div().absolute().left(x).top(y).w(w).h(h).bg(color);
   const c = provider?.accent ?? t.muted ?? t.foreground ?? '#CFC4E6';
-  const hi = isLightTheme(t) ? '#3A2D56' : '#FFFFFF';
+  const hi = isLightTheme(t) ? '#2C1F4A' : '#FFFFFF';
   const id = provider?.id ?? 'neutral';
   if (id === 'codex') {
-    // Crisp 7x7 terminal prompt >_ glyph
-    return div().relative().w(7).h(7).flex_none()
-      .child(px(0, 1, 1, 1, c)).child(px(1, 2, 1, 1, c)).child(px(2, 3, 1, 1, hi))
-      .child(px(1, 4, 1, 1, c)).child(px(0, 5, 1, 1, c))
-      .child(px(4, 5, 3, 1, c));
-  }
-  if (id === 'claude') {
-    // Crisp 7x7 warm sunburst/spark glyph
-    return div().relative().w(7).h(7).flex_none()
-      .child(px(3, 0, 1, 7, c)).child(px(0, 3, 7, 1, c))
-      .child(px(1, 1, 1, 1, c)).child(px(5, 1, 1, 1, c))
-      .child(px(1, 5, 1, 1, c)).child(px(5, 5, 1, 1, c))
-      .child(px(3, 3, 1, 1, hi));
-  }
-  if (id === 'gemini') {
-    // Crisp 7x7 4-point star glyph
-    return div().relative().w(7).h(7).flex_none()
-      .child(px(3, 0, 1, 7, c)).child(px(0, 3, 7, 1, c))
-      .child(px(2, 2, 3, 3, c)).child(px(3, 3, 1, 1, hi));
+    // Distinct square terminal prompt >_ silhouette (9x9)
+    return div().relative().w(9).h(9).flex_none()
+      .child(px(0, 1, 2, 1, c)).child(px(1, 2, 2, 1, c)).child(px(2, 3, 2, 2, hi))
+      .child(px(1, 5, 2, 1, c)).child(px(0, 6, 2, 1, c))
+      .child(px(5, 6, 4, 2, c));
   }
   if (id === 'antigravity') {
-    // Crisp 7x7 upward chevron/wing glyph
-    return div().relative().w(7).h(7).flex_none()
-      .child(px(3, 0, 1, 2, hi))
-      .child(px(2, 2, 3, 1, c))
-      .child(px(1, 3, 2, 2, c)).child(px(4, 3, 2, 2, c))
-      .child(px(0, 5, 2, 1, c)).child(px(5, 5, 2, 1, c));
+    // Distinct tall pointed "A" orbital chevron silhouette with bright apex star (9x9)
+    return div().relative().w(9).h(9).flex_none()
+      .child(px(4, 0, 1, 2, hi))
+      .child(px(3, 1, 3, 2, c))
+      .child(px(2, 3, 2, 2, c)).child(px(5, 3, 2, 2, c))
+      .child(px(1, 5, 7, 1, hi))
+      .child(px(1, 6, 2, 3, c)).child(px(6, 6, 2, 3, c));
+  }
+  if (id === 'claude') {
+    // Distinct 8-ray sunburst spark (9x9)
+    return div().relative().w(9).h(9).flex_none()
+      .child(px(4, 0, 1, 9, c)).child(px(0, 4, 9, 1, c))
+      .child(px(1, 1, 2, 2, c)).child(px(6, 1, 2, 2, c))
+      .child(px(1, 6, 2, 2, c)).child(px(6, 6, 2, 2, c))
+      .child(px(3, 3, 3, 3, hi));
+  }
+  if (id === 'gemini') {
+    // Distinct 4-point diamond star (9x9)
+    return div().relative().w(9).h(9).flex_none()
+      .child(px(4, 0, 1, 9, c)).child(px(0, 4, 9, 1, c))
+      .child(px(3, 2, 3, 5, c)).child(px(2, 3, 5, 3, c))
+      .child(px(4, 4, 1, 1, hi));
   }
   if (id === 'opencode') {
-    // Crisp 7x7 code brackets <> glyph
-    return div().relative().w(7).h(7).flex_none()
-      .child(px(1, 2, 1, 1, c)).child(px(0, 3, 1, 1, hi)).child(px(1, 4, 1, 1, c))
-      .child(px(5, 2, 1, 1, c)).child(px(6, 3, 1, 1, hi)).child(px(5, 4, 1, 1, c))
-      .child(px(3, 2, 1, 3, c));
+    // Distinct code brackets <> silhouette (9x9)
+    return div().relative().w(9).h(9).flex_none()
+      .child(px(2, 2, 1, 1, c)).child(px(1, 3, 1, 1, c)).child(px(0, 4, 1, 1, hi)).child(px(1, 5, 1, 1, c)).child(px(2, 6, 1, 1, c))
+      .child(px(6, 2, 1, 1, c)).child(px(7, 3, 1, 1, c)).child(px(8, 4, 1, 1, hi)).child(px(7, 5, 1, 1, c)).child(px(6, 6, 1, 1, c))
+      .child(px(4, 2, 1, 5, c));
   }
-  // Neutral pixel diamond for unknown/generic terminal sessions
-  return div().relative().w(7).h(7).flex_none()
-    .child(px(3, 1, 1, 5, c)).child(px(1, 3, 5, 1, c))
-    .child(px(2, 2, 3, 3, c)).child(px(3, 3, 1, 1, hi));
+  // Neutral hollow pixel ring for unknown/generic terminal sessions (distinct from all provider icons)
+  return div().relative().w(9).h(9).flex_none()
+    .child(px(3, 1, 3, 1, c)).child(px(3, 7, 3, 1, c))
+    .child(px(1, 3, 1, 3, c)).child(px(7, 3, 1, 3, c))
+    .child(px(2, 2, 1, 1, c)).child(px(6, 2, 1, 1, c))
+    .child(px(2, 6, 1, 1, c)).child(px(6, 6, 1, 1, c));
 }
 
 function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMouseUp, onHover) {
@@ -1170,48 +1174,89 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         div().absolute().left(x).top(y).w(w).h(h).bg(color).opacity(opacity));
   }) : [];
 
-  // Subtle functional landmark emblems (Requirement 6: Make World Locations Recognizable).
-  // Compact 14x14 pixel category markers with hover tooltip descriptions; zero permanent text overlays.
+  // Readable 20x20 functional landmark symbols with concise two-line hover tooltips (P1 #5).
   const locationLayers = !isOverview ? WORLD_LOCATIONS.map(loc => {
     if (loc.expandedOnly && !expandedReady) return null;
-    const lx = Math.round(cam.offsetX + loc.x * cam.scale) - 7;
-    const ly = Math.round(cam.offsetY + loc.y * cam.scale) - 7;
-    if (lx < 4 || ly < 4 || lx + 14 > stage.width - 4 || ly + 14 > stage.height - 4) return null;
-    if (hudBounds.some(rect => lx < rect.x + rect.w + 2 && lx + 14 > rect.x - 2 && ly < rect.y + rect.h + 2 && ly + 14 > rect.y - 2)) {
+    const iconBox = 20;
+    const half = 10;
+    const lx = Math.round(cam.offsetX + loc.x * cam.scale) - half;
+    const ly = Math.round(cam.offsetY + loc.y * cam.scale) - half;
+    if (lx < 4 || ly < 4 || lx + iconBox > stage.width - 4 || ly + iconBox > stage.height - 4) return null;
+    if (hudBounds.some(rect => lx < rect.x + rect.w + 2 && lx + iconBox > rect.x - 2 && ly < rect.y + rect.h + 2 && ly + iconBox > rect.y - 2)) {
       return null;
     }
     const palette = loc.category === 'work'
-      ? { rim: '#FFD97D', glyph: '#FFE8A3' }
-      : loc.category === 'social'
-        ? { rim: '#FF9AD0', glyph: '#FFD6EC' }
-        : loc.category === 'rest'
-          ? { rim: '#C9B6FF', glyph: '#EDE4FF' }
-          : loc.category === 'ferry'
-            ? { rim: '#7AD7FF', glyph: '#D6F3FF' }
-            : loc.category === 'hideout'
-              ? { rim: '#F29AC7', glyph: '#FFE0F2' }
-              : { rim: '#8AE6B8', glyph: '#D6FFEA' };
-    const px = (x, y, w, h) => div().absolute().left(x).top(y).w(w).h(h).bg(palette.glyph);
+      ? { rim: '#FFD97D', glyph: '#FFE8A3', hi: '#FFF8DF' }
+      : loc.category === 'shrine'
+        ? { rim: '#FFBE73', glyph: '#FFE0A8', hi: '#FFF6E0' }
+        : loc.category === 'social'
+          ? { rim: '#FF9AD0', glyph: '#FFC4E5', hi: '#FFF0F8' }
+          : loc.category === 'rest'
+            ? { rim: '#C9B6FF', glyph: '#E6DAFF', hi: '#FFFFFF' }
+            : loc.category === 'ferry'
+              ? { rim: '#7AD7FF', glyph: '#BFEAFF', hi: '#F0FAFF' }
+              : loc.category === 'hideout'
+                ? { rim: '#F29AC7', glyph: '#FFD6EC', hi: '#FFF4FA' }
+                : { rim: '#8AE6B8', glyph: '#C4FFE0', hi: '#F0FFF7' };
+    const px = (x, y, w, h, col = palette.glyph) => div().absolute().left(x).top(y).w(w).h(h).bg(col);
     let glyph;
     if (loc.category === 'work') {
-      glyph = div().relative().w(6).h(6).child(px(1, 0, 4, 2)).child(px(2, 2, 2, 4));
+      // Crisp 10x10 workshop hammer icon
+      glyph = div().relative().w(10).h(10)
+        .child(px(1, 1, 7, 3, palette.hi))
+        .child(px(2, 2, 5, 1, palette.glyph))
+        .child(px(4, 4, 2, 5, palette.glyph));
+    } else if (loc.category === 'shrine') {
+      // Crisp 10x10 mini torii gate icon
+      glyph = div().relative().w(10).h(10)
+        .child(px(0, 1, 10, 2, palette.hi))
+        .child(px(1, 4, 8, 1, palette.glyph))
+        .child(px(2, 3, 2, 6, palette.glyph))
+        .child(px(6, 3, 2, 6, palette.glyph));
     } else if (loc.category === 'social') {
-      glyph = div().relative().w(6).h(6).child(px(0, 1, 2, 2)).child(px(4, 1, 2, 2)).child(px(1, 2, 4, 2)).child(px(2, 4, 2, 1));
+      // Crisp 10x10 pixel heart/chat social icon
+      glyph = div().relative().w(10).h(10)
+        .child(px(1, 1, 3, 2, palette.hi)).child(px(6, 1, 3, 2, palette.hi))
+        .child(px(0, 3, 10, 3, palette.glyph))
+        .child(px(2, 6, 6, 2, palette.glyph))
+        .child(px(4, 8, 2, 1, palette.glyph));
     } else if (loc.category === 'rest') {
-      glyph = div().relative().w(6).h(6).child(px(1, 2, 4, 3)).child(px(5, 3, 1, 1)).child(px(2, 0, 1, 1)).child(px(4, 0, 1, 1));
+      // Crisp 10x10 steaming teacup icon
+      glyph = div().relative().w(10).h(10)
+        .child(px(2, 0, 1, 2, palette.hi)).child(px(5, 0, 1, 2, palette.hi))
+        .child(px(1, 3, 6, 5, palette.glyph))
+        .child(px(7, 4, 2, 3, palette.glyph))
+        .child(px(2, 8, 4, 1, palette.hi));
     } else if (loc.category === 'ferry') {
-      glyph = div().relative().w(6).h(6).child(px(2, 0, 2, 4)).child(px(0, 4, 6, 2));
+      // Crisp 10x10 wooden boat + wave icon
+      glyph = div().relative().w(10).h(10)
+        .child(px(4, 1, 1, 4, palette.hi))
+        .child(px(5, 1, 3, 3, palette.glyph))
+        .child(px(1, 5, 8, 2, palette.hi))
+        .child(px(2, 7, 6, 1, palette.glyph))
+        .child(px(0, 9, 10, 1, palette.rim));
     } else if (loc.category === 'hideout') {
-      glyph = div().relative().w(6).h(6).child(px(2, 0, 2, 2)).child(px(0, 2, 6, 2)).child(px(2, 4, 2, 2));
+      // Crisp 10x10 sakura blossom icon
+      glyph = div().relative().w(10).h(10)
+        .child(px(4, 0, 2, 3, palette.glyph))
+        .child(px(4, 7, 2, 3, palette.glyph))
+        .child(px(0, 4, 3, 2, palette.glyph))
+        .child(px(7, 4, 3, 2, palette.glyph))
+        .child(px(3, 3, 4, 4, palette.hi));
     } else {
-      glyph = div().relative().w(6).h(6).child(px(2, 0, 2, 6)).child(px(0, 2, 6, 2));
+      // Crisp 10x10 crystal mine pickaxe/gem icon
+      glyph = div().relative().w(10).h(10)
+        .child(px(4, 0, 2, 2, palette.hi))
+        .child(px(2, 2, 6, 3, palette.glyph))
+        .child(px(1, 5, 8, 2, palette.hi))
+        .child(px(3, 7, 4, 2, palette.glyph));
     }
-    return div().id('world-loc-' + loc.id).absolute().left(lx).top(ly).size(14).rounded(4)
-      .bg('#1A132B').opacity(0.62).border_1().border_color(palette.rim)
-      .hover(s => s.opacity(0.96).border_color('#FFFFFF'))
+    return div().id('world-loc-' + loc.id).absolute().left(lx).top(ly).size(iconBox).rounded(5)
+      .bg('#1A132B').opacity(0.76).border_1().border_color(palette.rim)
+      .hover(s => s.opacity(0.98).border_color('#FFFFFF'))
       .flex().items_center().justify_center()
-      .tooltip(`${loc.name} · ${loc.role} — ${loc.description}`)
-      .accessibility_label(`${loc.name}, ${loc.role}: ${loc.description}`)
+      .tooltip(`${loc.name}\n${loc.role}`)
+      .accessibility_label(`${loc.name}: ${loc.role}`)
       .child(glyph);
   }).filter(Boolean) : [];
 

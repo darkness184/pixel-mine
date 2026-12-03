@@ -23,10 +23,20 @@ export function crewFor(agents, space, panes = [], tabs = [], { allowAntigravity
     const identity = [a.app, a.program?.key, a.program?.name];
     const isCodex = identity.some(value => /^codex\b/i.test(value ?? ''));
     const isAgy = identity.some(value => /^(?:antigravity|agy)(?:\.exe)?(?:$|[ -])/i.test(value ?? ''));
+    const isClaude = identity.some(value => /^claude\b/i.test(value ?? ''));
+    const isGemini = identity.some(value => /^gemini\b/i.test(value ?? ''));
+    const isOpenCode = identity.some(value => /^opencode\b/i.test(value ?? ''));
+    const provider = isCodex ? 'codex'
+      : isAgy ? 'antigravity'
+      : isClaude ? 'claude'
+      : isGemini ? 'gemini'
+      : isOpenCode ? 'opencode'
+      : null;
     return {
       pane: a.pane, address: a.address, space, status: a.status,
+      provider,
       isCodex, quotaProvider: isCodex ? 'codex' : (allowAntigravityQuota && isAgy) ? 'agy' : null,
-      isOpenCode: identity.some(value => /^opencode\b/i.test(value ?? '')),
+      isOpenCode,
       name: a.title || a.program?.name || a.tab_name || 'Miner',
       label: Object.hasOwn(labels, a.status) ? labels[a.status] : 'Status unknown',
     };
