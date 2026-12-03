@@ -159,6 +159,37 @@ def post_double_click_hold_drag(
         time.sleep(0.08)
 
 
+def post_click_drag_pickup(
+    hwnd: int,
+    x0: int,
+    y0: int,
+    x1: int,
+    y1: int,
+    *,
+    hold_s: float = 0.05,
+    steps: int = 8,
+    release: bool = True,
+    cancel_escape: bool = False,
+) -> None:
+    """Click-and-drag pickup gesture: mouse down on sprite, drag >= 6px to lift, move to target, optionally Escape or release."""
+    user32.PostMessageW(hwnd, WM_MOUSEMOVE, 0, pack_lparam(x0, y0))
+    time.sleep(0.04)
+    user32.PostMessageW(hwnd, WM_LBUTTONDOWN, MK_LBUTTON, pack_lparam(x0, y0))
+    time.sleep(min(0.06, hold_s))
+    for i in range(1, steps + 1):
+        cx = round(x0 + (x1 - x0) * (i / steps))
+        cy = round(y0 + (y1 - y0) * (i / steps))
+        user32.PostMessageW(hwnd, WM_MOUSEMOVE, MK_LBUTTON, pack_lparam(cx, cy))
+        time.sleep(0.045)
+    if cancel_escape:
+        time.sleep(0.14)
+        post_key(hwnd, VK_ESCAPE)
+        time.sleep(0.14)
+    if release:
+        user32.PostMessageW(hwnd, WM_LBUTTONUP, 0, pack_lparam(x1, y1))
+        time.sleep(0.08)
+
+
 def post_bg_drag(hwnd: int, x0: int, y0: int, x1: int, y1: int, steps: int = 6) -> None:
     user32.PostMessageW(hwnd, WM_MOUSEMOVE, 0, pack_lparam(x0, y0))
     time.sleep(0.03)
@@ -184,22 +215,39 @@ def read_shared_safe(home: Path, retries: int = 18) -> dict:
 
 
 def dismiss_welcome(hwnd: int, env: dict[str, str], work_dir: Path) -> bool:
-    dpi_s = user32.GetDpiForWindow(hwnd) / 96.0
-    for _ in range(4):
+    for attempt in range(8):
         st = get_status(env)
         if "frame-welcome" not in st.get("overlays", []):
             return True
+        if attempt == 0:
+            post_key(hwnd, VK_ESCAPE)
+            time.sleep(0.25)
+            if "frame-welcome" not in get_status(env).get("overlays", []):
+                return True
         p = work_dir / "_welcome.png"
         run_cli(["shot", str(p)], env)
+        if not p.exists():
+            time.sleep(0.35)
+            continue
         im = Image.open(p).convert("RGB")
         sw, sh = im.size
         cw, ch = client_size(hwnd)
-        mid_x = sw // 2
-        top_y = next((y for y in range(round(44 * dpi_s), sh // 2) if sum(im.getpixel((mid_x, y))) > 105), round(47 * dpi_s))
-        scan_y = min(sh - 1, top_y + round(80 * dpi_s))
-        right_x = next((x for x in range(sw - 20, mid_x + 100, -1) if sum(im.getpixel((x, scan_y))) > 105), round(sw * 0.774))
-        post_click(hwnd, round((right_x - round(33 * dpi_s)) * (cw / sw)), round((top_y + round(26 * dpi_s)) * (ch / sh)))
-        time.sleep(0.4)
+        # Locate the bright 'X' close glyph in the upper-right of the Welcome modal
+        xs, ys = [], []
+        for y in range(int(sh * 0.07), int(sh * 0.16)):
+            for x in range(int(sw * 0.72), int(sw * 0.78)):
+                r, g, b = im.getpixel((x, y))
+                if r + g + b > 260:
+                    xs.append(x)
+                    ys.append(y)
+        if xs and ys:
+            cx_px = round(((min(xs) + max(xs)) / 2) * (cw / sw))
+            cy_px = round(((min(ys) + max(ys)) / 2) * (ch / sh))
+        else:
+            cx_px = round(cw * 0.743)
+            cy_px = round(ch * 0.105)
+        post_click(hwnd, cx_px, cy_px)
+        time.sleep(0.45)
     return "frame-welcome" not in get_status(env).get("overlays", [])
 
 
@@ -306,6 +354,7 @@ class IsolatedHerdrSession:
           pickupPhase: this.worldPickup?.phase ?? null,
           heldKey: this.worldPickup?.held?.actorKey ?? null,
           ferry: this.worldFerry?.snapshot(now) ?? null,
+          labelMode: normalizeWorldLabelMode(this.worldLabelMode ?? shared(WORLD_LABEL_MODE_KEY), DEFAULT_WORLD_LABEL_MODE),
           interactionsEnabled: readEffectPreference(interactionPreferenceKey, this.interactions.enabled),
           reducedMotion: !!this.animation?.reducedMotion,
           actors: projected.map(p => ({

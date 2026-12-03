@@ -74,48 +74,34 @@ test('23J.3A regression: WorldProximityController.sampleFor exposes reactionId &
   assert.ok(vfx.length >= 3 && vfx.length <= 12);
 });
 
-test('23J.3A regression: GPUI click-without-mouse-up advances first_down -> awaiting_second -> single-click focus, and still allows double-click-and-hold pickup', async () => {
-  // 1. Source contract check: scene.js bindCharacterPress passes click event to focusWorker instead of relying on swallowed on_mouse_up
+test('23J.3A/3F regression: GPUI click-without-mouse-up focuses immediately on release, while dragging >= 6px picks up without focusing', async () => {
+  // 1. Source contract check: scene.js bindCharacterPress passes click event to focusWorker; main.js resolves pressed immediately
   const sceneSrc = await fs.readFile(path.join(REPO, 'mods/pixel-mine/scene.js'), 'utf8');
   const mainSrc = await fs.readFile(path.join(REPO, 'mods/pixel-mine/main.js'), 'utf8');
   assert.match(sceneSrc, /focusWorker\(worker,\s*cx,\s*\{\s*fromLabel,\s*event\s*\}\)/);
-  assert.match(mainSrc, /this\.worldPickup\?\.phase === 'first_down'/);
-  assert.match(mainSrc, /after\?\.\(ms,\s*timerCx\s*=>/);
+  assert.match(mainSrc, /this\.worldPickup\?\.phase === 'pressed'/);
 
   // 2. Controller flow when release is delivered via on_click (no separate on_mouse_up)
-  const scheduled = [];
-  const committed = [];
-  const pickup = new WorldPickupController({
-    enabled: true,
-    scheduleDeadline: (ms, fn) => {
-      const task = { ms, fn, cancelled: false, cancel() { this.cancelled = true; } };
-      scheduled.push(task);
-      return task;
-    },
-    onSingleClickCommit: worker => committed.push(worker),
-  });
+  const pickup = new WorldPickupController({ enabled: true });
   const worker = { key: 'a1', pane: 'p1', character: { id: 'thunder' }, agentStatus: 'idle', verifiedAvailable: true };
-  const stage = { position: () => ({ x: 736, y: 548, region: 'torii-courtyard', facing: 'right' }), screenToMap: () => ({ x: 736, y: 548 }) };
+  const stage = {
+    camera: { scale: 1 },
+    position: () => ({ x: 736, y: 548, region: 'torii-courtyard', facing: 'right' }),
+    screenToMap: () => ({ x: 736, y: 548 }),
+  };
 
-  // Single click: down -> click-driven up -> timer fires -> focus committed!
-  const d1 = pickup.onActorMouseDown({ actorKey: 'a1', worker, event: { position: { x: 200, y: 200 }, click_count: 1 }, stage, now: 1000 });
-  assert.equal(d1.mode, 'first-down');
-  assert.equal(pickup.phase, 'first_down');
-  const u1 = pickup.onActorMouseUp({ actorKey: 'a1', event: { position: { x: 200, y: 200 } }, now: 1050 });
-  assert.equal(u1.mode, 'awaiting-second');
-  assert.equal(scheduled.length, 1);
-  assert.equal(scheduled[0].ms, DOUBLE_CLICK_WINDOW_MS);
-  scheduled[0].fn();
-  assert.equal(committed.length, 1);
-  assert.equal(committed[0].pane, 'p1');
+  // Single click: down -> click-driven up (< 6px) -> immediate click-focus (zero timeout delay!)
+  const d1 = pickup.onActorMouseDown({ actorKey: 'a1', worker, event: { position: { x: 200, y: 200 } }, stage, now: 1000 });
+  assert.equal(d1.mode, 'pressed');
+  assert.equal(pickup.phase, 'pressed');
+  const u1 = pickup.onActorMouseUp({ actorKey: 'a1', event: { position: { x: 201, y: 201 } }, now: 1050 });
+  assert.equal(u1.mode, 'click-focus');
+  assert.equal(u1.worker.pane, 'p1');
   assert.equal(pickup.phase, 'idle');
 
-  // Double-click and hold: 1st down -> 1st click-up -> 2nd down within window -> cancels single-click focus & arms pickup!
-  pickup.onActorMouseDown({ actorKey: 'a1', worker, event: { position: { x: 200, y: 200 }, click_count: 1 }, stage, now: 2000 });
-  pickup.onActorMouseUp({ actorKey: 'a1', event: { position: { x: 200, y: 200 } }, now: 2040 });
-  const clickTask = scheduled[scheduled.length - 1];
-  const d2 = pickup.onActorMouseDown({ actorKey: 'a1', worker, event: { position: { x: 200, y: 200 }, click_count: 2 }, stage, now: 2120 });
-  assert.equal(d2.mode, 'arming-pickup');
-  assert.equal(clickTask.cancelled, true, '2nd press must cancel deferred single-click focus');
-  assert.equal(scheduled[scheduled.length - 1].ms, PICKUP_HOLD_MS);
+  // Click-and-drag (>= 6px): down -> move >= 6px -> promotes directly to held (no terminal focus)
+  pickup.onActorMouseDown({ actorKey: 'a1', worker, event: { position: { x: 200, y: 200 } }, stage, now: 2000 });
+  const moveRes = pickup.onWindowMouseMove({ event: { position: { x: 212, y: 200 }, pressed_button: 'left' }, stage, motion: { beginHeld: () => true, moveHeld: () => true }, now: 2040 });
+  assert.equal(pickup.isHeld('a1'), true);
+  assert.equal(moveRes.action, 'drag');
 });

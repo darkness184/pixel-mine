@@ -36,11 +36,14 @@ import { ISLAND_BACKGROUND_ASSETS, loadBackgroundAssets } from './world-backgrou
 import { MapPointerController, WORLD_STAGE_VIEWPORT_KEY, WORLD_STAGE_ZOOM_KEY, ZOOM_LEVELS, cameraSnapshot, restoreCameraSnapshot, resolveSavedStageZoom } from './world-camera.js';
 import { STAGE_SPRITE_SIZE, WORLD_STAGE_CAMERA_KEY, WorldStageController, isExperimentalStageEnabled, isStageDebugEnabled, resolveExplicitStageCameraMode } from './world-stage.js';
 import {
+  DEFAULT_WORLD_LABEL_MODE,
+  WORLD_LABEL_MODE_KEY,
   WORLD_SHELF_COMPACT_KEY,
   computeHeaderLayout,
   computeStageDimensions,
   computeWorldHudBounds,
   isCompactShelfEnabled,
+  normalizeWorldLabelMode,
 } from './world-ui-layout.js';
 import { loadInstalledWalkAssets } from './world-walk.js';
 import { loadInstalledInteractAssets } from './world-interact-art.js';
@@ -215,6 +218,7 @@ export default class Mine extends View {
       this.syncAmbientVisibility(this.windowIsActive(), Date.now());
       const interactionEnabled = readEffectPreference(interactionPreferenceKey, true, { migrate: true });
       readEffectPreference(SKILL_VFX_KEY, true, { migrate: true });
+      this.worldLabelMode = normalizeWorldLabelMode(shared(WORLD_LABEL_MODE_KEY), DEFAULT_WORLD_LABEL_MODE);
       this.interactions = new InteractionController({
         enabled: interactionEnabled, reducedMotion, now: Date.now(),
         seed: (Date.now() & 0xffff) ^ 0x716,
@@ -418,7 +422,18 @@ export default class Mine extends View {
       ambient: this.ambient ? !!this.ambient.enabled : readEffectPreference(ambientPreferenceKey, true),
       interactions: this.interactions ? !!this.interactions.enabled : readEffectPreference(interactionPreferenceKey, true),
       skillVfx: this.isSkillVfxEnabled(),
+      labelMode: normalizeWorldLabelMode(this.worldLabelMode ?? shared(WORLD_LABEL_MODE_KEY), DEFAULT_WORLD_LABEL_MODE),
     };
+  }
+
+  setWorldLabelMode(mode, cx) {
+    if (this._closed) return false;
+    const next = normalizeWorldLabelMode(mode, DEFAULT_WORLD_LABEL_MODE);
+    const prev = normalizeWorldLabelMode(this.worldLabelMode ?? shared(WORLD_LABEL_MODE_KEY), DEFAULT_WORLD_LABEL_MODE);
+    this.worldLabelMode = next;
+    try { setShared(WORLD_LABEL_MODE_KEY, next); } catch {}
+    if (prev !== next) (cx ?? this._cx)?.notify?.();
+    return true;
   }
 
   setAmbientEnabled(enabled, cx) {
@@ -1539,6 +1554,9 @@ export default class Mine extends View {
           now: Date.now(),
         });
         this._lastPickupDownMode = res?.mode ?? 'immediate-focus';
+        if (res?.mode === 'pressed') {
+          try { this.stageFocus?.focus?.(); } catch {}
+        }
       }
     };
     const focusWorker = (worker, cx2, opts = {}) => {
@@ -1546,23 +1564,21 @@ export default class Mine extends View {
       const pressed = this.pressedWorldWorker;
       this.pressedWorldWorker = null;
       if (experimentalStage && !opts.fromLabel) {
-        if (this.worldPickup?.phase === 'first_down') {
-          // GPUI's on_click consumes mouse-up on the same element; advance first_down -> awaiting_second here
-          // with the live event cx so single-click focus commits reliably after DOUBLE_CLICK_WINDOW_MS
-          // while double-click-and-hold pickup can still arm on the 2nd press.
+        if (this.worldPickup?.isHeld()) {
+          // Active drag pickup cancels terminal focus.
+          return;
+        }
+        if (this.worldPickup?.phase === 'pressed') {
+          // Single-click release without dragging: resolve immediately (zero timeout delay!).
           this.characterClickPress.move(opts.event?.position);
           const upRes = this.worldPickup.onActorMouseUp({
             actorKey: animationKey(worker),
             event: opts.event,
             now: Date.now(),
           });
-          if (upRes?.mode === 'awaiting-second' || upRes?.mode === 'cancelled-moved') {
+          if (upRes?.mode !== 'click-focus') {
             return;
           }
-        }
-        if (this._lastPickupDownMode === 'arming-pickup' || this.worldPickup?.isGestureActive()) {
-          // Active double-click-and-hold pickup owns focus arbitration.
-          return;
         }
       }
       if (experimentalStage && !this.characterClickPress.confirm(animationKey(worker))) return;
@@ -1839,6 +1855,7 @@ export default class Mine extends View {
             ctx.notify();
           },
           shelfControls,
+          labelMode: normalizeWorldLabelMode(this.worldLabelMode ?? shared(WORLD_LABEL_MODE_KEY), DEFAULT_WORLD_LABEL_MODE),
           menuOpen: this.cameraMenuOpen,
           setMenuOpen: open => { this.cameraMenuOpen = open; },
           camFocus: this.camFocus,
@@ -1973,21 +1990,13 @@ export default class Mine extends View {
           },
           onStageWindowMouseUp: (event, cx2) => {
             if (cx2) this._cx = cx2;
-            if (this.worldPickup?.phase === 'first_down') {
-              // Handle pointer release outside sprite bounds so first_down can never remain stuck.
-              const actorKey = this.worldPickup.candidate?.actorKey;
-              if (actorKey) {
-                this.worldPickup.onActorMouseUp({ actorKey, event, now: Date.now() });
-              }
-              this.pressedWorldWorker = null;
-              return;
-            }
             if (!this.worldPickup?.isGestureActive()) return;
             const res = this.worldPickup.releaseDrop({
               stage: this.worldStage,
               motion: this.worldMotion2D,
               now: Date.now(),
             });
+            this.pressedWorldWorker = null;
             if (res.changed) {
               this.scheduleAnimation(cx2);
               cx2.notify();

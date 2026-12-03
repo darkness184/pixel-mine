@@ -21,9 +21,16 @@ import { walkPose } from './world-walk.js';
 import { WORLD_SHELF_HEIGHT } from './environment.js';
 import { environmentReaction } from './environment-view.js';
 import { STAGE_SPRITE_SIZE, spreadOverviewMarkers } from './world-stage.js';
-import { avoidWorldHud, computeWorldHudBounds, layoutStageLabels } from './world-ui-layout.js';
+import {
+  DEFAULT_WORLD_LABEL_MODE,
+  avoidWorldHud,
+  computeWorldHudBounds,
+  layoutStageLabels,
+  resolveWorkerProviderIdentity,
+} from './world-ui-layout.js';
 import { CORRIDOR_BY_ID } from './world-traffic.js';
 import { ACTIVITY_SITES, COOPERATIVE_ACTIVITY_SITES } from './world-activities.js';
+import { WORLD_LOCATIONS, projectWorkingPixels } from './world-workplaces.js';
 import { ZOOM_LEVELS } from './world-camera.js';
 import {
   ISLAND_OCCLUDERS,
@@ -583,8 +590,56 @@ function bindCharacterPress(el, worker, trackWorker, focusWorker, _onMouseUp, { 
   });
 }
 
+function pixelProviderGlyph(provider, t) {
+  const px = (x, y, w, h, color) => div().absolute().left(x).top(y).w(w).h(h).bg(color);
+  const c = provider?.accent ?? t.muted ?? t.foreground ?? '#CFC4E6';
+  const hi = isLightTheme(t) ? '#3A2D56' : '#FFFFFF';
+  const id = provider?.id ?? 'neutral';
+  if (id === 'codex') {
+    // Crisp 7x7 terminal prompt >_ glyph
+    return div().relative().w(7).h(7).flex_none()
+      .child(px(0, 1, 1, 1, c)).child(px(1, 2, 1, 1, c)).child(px(2, 3, 1, 1, hi))
+      .child(px(1, 4, 1, 1, c)).child(px(0, 5, 1, 1, c))
+      .child(px(4, 5, 3, 1, c));
+  }
+  if (id === 'claude') {
+    // Crisp 7x7 warm sunburst/spark glyph
+    return div().relative().w(7).h(7).flex_none()
+      .child(px(3, 0, 1, 7, c)).child(px(0, 3, 7, 1, c))
+      .child(px(1, 1, 1, 1, c)).child(px(5, 1, 1, 1, c))
+      .child(px(1, 5, 1, 1, c)).child(px(5, 5, 1, 1, c))
+      .child(px(3, 3, 1, 1, hi));
+  }
+  if (id === 'gemini') {
+    // Crisp 7x7 4-point star glyph
+    return div().relative().w(7).h(7).flex_none()
+      .child(px(3, 0, 1, 7, c)).child(px(0, 3, 7, 1, c))
+      .child(px(2, 2, 3, 3, c)).child(px(3, 3, 1, 1, hi));
+  }
+  if (id === 'antigravity') {
+    // Crisp 7x7 upward chevron/wing glyph
+    return div().relative().w(7).h(7).flex_none()
+      .child(px(3, 0, 1, 2, hi))
+      .child(px(2, 2, 3, 1, c))
+      .child(px(1, 3, 2, 2, c)).child(px(4, 3, 2, 2, c))
+      .child(px(0, 5, 2, 1, c)).child(px(5, 5, 2, 1, c));
+  }
+  if (id === 'opencode') {
+    // Crisp 7x7 code brackets <> glyph
+    return div().relative().w(7).h(7).flex_none()
+      .child(px(1, 2, 1, 1, c)).child(px(0, 3, 1, 1, hi)).child(px(1, 4, 1, 1, c))
+      .child(px(5, 2, 1, 1, c)).child(px(6, 3, 1, 1, hi)).child(px(5, 4, 1, 1, c))
+      .child(px(3, 2, 1, 3, c));
+  }
+  // Neutral pixel diamond for unknown/generic terminal sessions
+  return div().relative().w(7).h(7).flex_none()
+    .child(px(3, 1, 1, 5, c)).child(px(1, 3, 5, 1, c))
+    .child(px(2, 2, 3, 3, c)).child(px(3, 3, 1, 1, hi));
+}
+
 function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMouseUp, onHover) {
   const { character, status, active } = worker;
+  const provider = resolveWorkerProviderIdentity(worker);
   const statusKind = placed.statusKind ?? (status.kind ?? status.label ?? '').toLowerCase();
   const isError = statusKind === 'error';
   const isBlocked = statusKind === 'blocked';
@@ -592,12 +647,19 @@ function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMou
   const badgeColor = active && status.color === t.dim
     ? (t.muted && t.muted !== t.dim ? t.muted : t.foreground) : status.color;
   // Context-aware compact Smart Labels during swimming & ferry riding (never hides Blocked/Error alerts or intentional hover!)
-  const mode = ((pos.swimming || pos.aboard) && !isError && !isBlocked && !worker.hovered && placed.mode !== 'indicator')
+  const mode = ((pos.swimming || pos.aboard) && !isError && !isBlocked && !worker.hovered && placed.mode !== 'indicator' && placed.mode !== 'minimal')
     ? 'compact'
     : placed.mode;
   const compactText = placed.shortText ?? (placed.displayName ?? worker.displayName ?? character.name).split(/\s+/)[0];
   let labelEl;
-  if (mode === 'indicator') {
+  if (mode === 'minimal') {
+    const dotColor = isWorking ? (status.color ?? t.accent ?? '#B88CFF') : badgeColor;
+    const borderCol = active || pos.isFollowed ? t.accent : (isWorking ? dotColor : (t.border ?? '#4A3F66'));
+    labelEl = h_flex().items_center().justify_center().gap(3).px(4).py(2).rounded(4)
+      .bg(t.chrome).opacity(0.9).border_1().border_color(borderCol).hover(s => s.border_color(t.accent))
+      .child(pixelProviderGlyph(provider, t))
+      .child(div().size(5).flex_none().rounded_full().bg(dotColor));
+  } else if (mode === 'indicator') {
     const dotColor = isWorking ? (status.color ?? t.accent ?? '#B88CFF') : (t.muted ?? t.dim ?? '#9E93B8');
     const ringColor = isWorking ? (status.color ?? t.accent ?? '#B88CFF') : (t.border ?? '#4A3F66');
     labelEl = div().size(14).rounded_full().flex().items_center().justify_center()
@@ -621,6 +683,7 @@ function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMou
   } else {
     const fullName = placed.displayName ?? worker.displayName ?? character.name;
     const borderCol = isError || isBlocked ? status.color : (active || pos.isFollowed ? t.accent : status.color);
+    const statusText = provider.id !== 'neutral' ? `${status.label} · ${provider.label}` : status.label;
     labelEl = v_flex().max_w_full().min_w(0).items_center().px(6).py(2).rounded(5)
       .bg(t.chrome).opacity(0.97)
       .border_1().border_color(borderCol).hover(s => s.border_color(t.accent))
@@ -629,7 +692,7 @@ function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMou
         .font_semibold().text_color(t.foreground).child(fullName))
       .child(h_flex().min_w(0).gap(4).items_center().text_color(badgeColor)
         .child(div().size(5).flex_none().rounded_full().bg(badgeColor))
-        .child(div().min_w(0).truncate().child(status.label)));
+        .child(div().min_w(0).truncate().child(statusText)));
   }
 
   const label = v_flex().id('world-label-' + pos.key).absolute()
@@ -843,15 +906,17 @@ function activityCueOverlay(cue, idPrefix = 'world-activity') {
 
 function buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, groupAura) {
   const { character, status, decoration, effect } = worker;
-  const socialFacingPose = !!(pos.social?.greeting || pos.social?.waitingPartner) && status.label === 'Idle';
-  const activityFacingPose = !!(pos.activity?.performing || pos.activity?.waitingPartner) && status.label === 'Idle';
-  const plantedFacing = socialFacingPose || activityFacingPose;
-  const walk = (pos.state === 'walk' || pos.state === 'arrive' || plantedFacing)
-    ? walkPose(worker.walk, pos.facing, (pos.state === 'arrive' || plantedFacing) ? 0 : (pos.phase ?? 0))
+  // Only render walk.png during actual movement ('walk'). Stationary arrival, social interactions,
+  // and landmark activities MUST use stationary atlas poses (never frozen mid-stride walk Frame 0).
+  const walk = pos.state === 'walk'
+    ? walkPose(worker.walk, pos.facing, pos.phase ?? 0)
     : undefined;
+  const socialDeco = (!decoration && pos.social?.greeting && status.label === 'Idle')
+    ? { kind: 'conversation' }
+    : decoration;
   const sprite = walk
     ? atlasSprite({ ...walk, id: character.id }, spriteSize)
-    : minerPortrait(character.id, animation, pos.key, spriteSize, decoration, { world: true, groupAura });
+    : minerPortrait(character.id, animation, pos.key, spriteSize, socialDeco, { world: true, groupAura });
   const footShift = Math.round((walk?.footOffset ?? footing[character.id] ?? 0) * footScale);
   return { sprite, effect, footShift };
 }
@@ -967,6 +1032,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   onCharacterHover = null,
   previousLabels = null,
   onLabelLayout = null,
+  labelMode = DEFAULT_WORLD_LABEL_MODE,
   onCameraAction = () => {},
   isDraggingMap = false,
   onStageMouseDown = null,
@@ -1077,6 +1143,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
       occupiedRects,
       hudBounds,
       previousLabels,
+      labelMode,
     });
     onLabelLayout?.(placedLabels);
     // Render low-priority labels first so higher-priority focused/busy labels paint on top if dense.
@@ -1089,6 +1156,64 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
       return worker && placed ? stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover) : null;
     }).filter(Boolean);
   }
+
+  const expandedReady = isExpandedWorldReady(expandedWorldAssets);
+
+  const workingLayers = !isOverview ? visibleProjected.flatMap(pos => {
+    const worker = workers.get(pos.key);
+    if (!worker || (worker.agentStatus ?? worker.status?.kind) !== 'working') return [];
+    if (pos.state === 'walk' || pos.held || pos.swimming || pos.aboard) return [];
+    const pixels = projectWorkingPixels(pos, spriteSize, now, { reducedMotion: !!ambient?.reducedMotion });
+    return pixels.filter(({ x, y, w, h }) =>
+      !hudBounds.some(rect => x < rect.x + rect.w && x + w > rect.x && y < rect.y + rect.h && y + h > rect.y))
+      .map(({ x, y, w, h, color, opacity }) =>
+        div().absolute().left(x).top(y).w(w).h(h).bg(color).opacity(opacity));
+  }) : [];
+
+  // Subtle functional landmark emblems (Requirement 6: Make World Locations Recognizable).
+  // Compact 14x14 pixel category markers with hover tooltip descriptions; zero permanent text overlays.
+  const locationLayers = !isOverview ? WORLD_LOCATIONS.map(loc => {
+    if (loc.expandedOnly && !expandedReady) return null;
+    const lx = Math.round(cam.offsetX + loc.x * cam.scale) - 7;
+    const ly = Math.round(cam.offsetY + loc.y * cam.scale) - 7;
+    if (lx < 4 || ly < 4 || lx + 14 > stage.width - 4 || ly + 14 > stage.height - 4) return null;
+    if (hudBounds.some(rect => lx < rect.x + rect.w + 2 && lx + 14 > rect.x - 2 && ly < rect.y + rect.h + 2 && ly + 14 > rect.y - 2)) {
+      return null;
+    }
+    const palette = loc.category === 'work'
+      ? { rim: '#FFD97D', glyph: '#FFE8A3' }
+      : loc.category === 'social'
+        ? { rim: '#FF9AD0', glyph: '#FFD6EC' }
+        : loc.category === 'rest'
+          ? { rim: '#C9B6FF', glyph: '#EDE4FF' }
+          : loc.category === 'ferry'
+            ? { rim: '#7AD7FF', glyph: '#D6F3FF' }
+            : loc.category === 'hideout'
+              ? { rim: '#F29AC7', glyph: '#FFE0F2' }
+              : { rim: '#8AE6B8', glyph: '#D6FFEA' };
+    const px = (x, y, w, h) => div().absolute().left(x).top(y).w(w).h(h).bg(palette.glyph);
+    let glyph;
+    if (loc.category === 'work') {
+      glyph = div().relative().w(6).h(6).child(px(1, 0, 4, 2)).child(px(2, 2, 2, 4));
+    } else if (loc.category === 'social') {
+      glyph = div().relative().w(6).h(6).child(px(0, 1, 2, 2)).child(px(4, 1, 2, 2)).child(px(1, 2, 4, 2)).child(px(2, 4, 2, 1));
+    } else if (loc.category === 'rest') {
+      glyph = div().relative().w(6).h(6).child(px(1, 2, 4, 3)).child(px(5, 3, 1, 1)).child(px(2, 0, 1, 1)).child(px(4, 0, 1, 1));
+    } else if (loc.category === 'ferry') {
+      glyph = div().relative().w(6).h(6).child(px(2, 0, 2, 4)).child(px(0, 4, 6, 2));
+    } else if (loc.category === 'hideout') {
+      glyph = div().relative().w(6).h(6).child(px(2, 0, 2, 2)).child(px(0, 2, 6, 2)).child(px(2, 4, 2, 2));
+    } else {
+      glyph = div().relative().w(6).h(6).child(px(2, 0, 2, 6)).child(px(0, 2, 6, 2));
+    }
+    return div().id('world-loc-' + loc.id).absolute().left(lx).top(ly).size(14).rounded(4)
+      .bg('#1A132B').opacity(0.62).border_1().border_color(palette.rim)
+      .hover(s => s.opacity(0.96).border_color('#FFFFFF'))
+      .flex().items_center().justify_center()
+      .tooltip(`${loc.name} · ${loc.role} — ${loc.description}`)
+      .accessibility_label(`${loc.name}, ${loc.role}: ${loc.description}`)
+      .child(glyph);
+  }).filter(Boolean) : [];
 
   const proximityLayers = (!isOverview && proximityReactionFor) ? visibleProjected.flatMap(pos => {
     const sample = proximityReactionFor(pos.key);
@@ -1150,6 +1275,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   const exploreCoopCue = !isOverview && coopCue?.render ? activityCueOverlay(coopCue, 'world-coop') : null;
 
   const bgLayout = computeBackgroundLayout(cam, { verifiedAssets: backgroundAssets });
+  const bgHasOcean = bgLayout.visible && bgLayout.pieces.some(p => p.kind === 'ocean');
   const backgroundLayers = bgLayout.visible ? [
     ...bgLayout.fills.map(f =>
       div().absolute().left(f.left).top(f.top).w(f.width).h(f.height).bg(f.color)
@@ -1158,21 +1284,28 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
       image(p.asset).absolute().left(p.left).top(p.top).w(p.width).h(p.height)
     ),
   ] : [];
+  const seamBlendLayers = bgLayout.visible && Array.isArray(bgLayout.seamBlends) ? bgLayout.seamBlends.map(s =>
+    div().absolute().left(s.left).top(s.top).w(s.width).h(s.height).bg(s.color).opacity(s.opacity)
+  ) : [];
 
-  const expandedReady = isExpandedWorldReady(expandedWorldAssets);
+  const mapLeft = Math.round(cam.offsetX);
+  const mapTop = Math.round(cam.offsetY);
   const baseMapW = Math.max(1, Math.round(BASE_MAP_WIDTH * cam.scale));
   const baseMapH = Math.max(1, Math.round(BASE_MAP_HEIGHT * cam.scale));
 
   const expandedMapLayers = [];
   if (expandedReady) {
-    // Lower navigable ocean extension (reuses existing ocean.png seamlessly below y=1024 with 1 px underlap;
-    // ocean.png top #0d2b6c matches sakura-island-v3.png bottom #0d2b6d without extra color-strip overlays)
-    const lowerOceanTop = cam.offsetY + baseMapH - 1;
-    const lowerOceanH = Math.max(1, cam.mapH - baseMapH + 2);
-    expandedMapLayers.push(
-      div().absolute().left(cam.offsetX).top(lowerOceanTop).w(baseMapW).h(lowerOceanH).overflow_hidden()
-        .child(image(art + 'experimental/island-background/ocean.png').absolute().left(0).top(0).w(baseMapW).h(baseMapH)),
-    );
+    // Lower navigable ocean extension: when backgroundLayers already spans ocean.png across the
+    // full viewport width below y=1024, reuse it directly to avoid duplicate overlapping tiles and
+    // any hard clipping seam at mapRight. Otherwise (e.g. high zoom with zero gaps) render it here.
+    if (!bgHasOcean) {
+      const lowerOceanTop = mapTop + baseMapH - 1;
+      const lowerOceanH = Math.max(1, cam.mapH - baseMapH + 2);
+      expandedMapLayers.push(
+        div().absolute().left(mapLeft).top(lowerOceanTop).w(baseMapW).h(lowerOceanH).overflow_hidden()
+          .child(image(art + 'experimental/island-background/ocean.png').absolute().left(0).top(0).w(baseMapW).h(baseMapH)),
+      );
+    }
     // Approved water-repair patch removes baked boat without modifying sakura-island-v3.png
     const px = Math.round(cam.offsetX + MAIN_DOCK_WATER_PATCH.x * cam.scale);
     const py = Math.round(cam.offsetY + MAIN_DOCK_WATER_PATCH.y * cam.scale);
@@ -1237,10 +1370,13 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
           }))
         .when(!!onStageWheel, el2 => el2.on_scroll_wheel((event, cx) => onStageWheel(event, cx)))
         .children(backgroundLayers)
-        .child(image(experimentalIslandArt).absolute().left(cam.offsetX).top(cam.offsetY)
+        .child(image(experimentalIslandArt).absolute().left(mapLeft).top(mapTop)
           .w(expandedReady ? baseMapW : cam.mapW).h(expandedReady ? baseMapH : cam.mapH))
+        .children(seamBlendLayers)
         .children(expandedMapLayers)
+        .children(locationLayers)
         .children(worldLayers)
+        .children(workingLayers)
         .children(proximityLayers)
         .children(heldLayers)
         .children(swimLayers)

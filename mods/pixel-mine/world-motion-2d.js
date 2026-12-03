@@ -1926,10 +1926,12 @@ export class WorldMotion2D {
     actor.aboard = false;
     actor.held = false;
     actor.swimming = false;
+    actor.socialHold = false;
+    actor.activityHold = false;
     actor.state = 'rest';
     actor.phase = 0;
     actor.route = null;
-    actor.nextOpportunityAt = now + this.randRange(this.restMinMs, this.restMaxMs);
+    actor.nextOpportunityAt = now + this.randRange(1200, 2600);
     return true;
   }
 

@@ -1,5 +1,34 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.3F checkpoint - 2026-12-04
+
+- **Starting Checkpoint:** `3463d8c1798ed1e396f6e499e2a2099d6d42ad3e` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched).
+- **Implemented Refinements & Functional Fixes (All 7 Requirements, Zero PNG Edits, Zero New Timers):**
+  1. **Vertical World Rendering Seam (`world-background.js`, `scene.js`):** Unified integer `mapLeft`/`mapTop` projection between `backgroundLayers`, `sakura-island-v3.png`, and `expandedMapLayers`; eliminated duplicate overlapping clipped `ocean.png` in `scene.js` when `backgroundLayers` already spans the viewport width; added soft vertical atmospheric feather strips (`seamBlends`) along `mapLeft`/`mapRight` whenever horizontal flanks are visible (zero extra nodes at high zoom). Visually verified seamless continuous sky & ocean in `scratch/phase23/qa-23j3f/after-seam-fit-crop.png` vs `before-world-crop.png`.
+  2. **Demand-Driven Empty-Ferry Dispatch & Disembarkation (`world-ferry.js`, `world-motion-2d.js`, `world-pickup.js`):** Raised `FERRY_WAIT_TIMEOUT_MS` to `36000` and suspended waiter timeout while the ferry is actively `sailing`/`arriving` toward that dock; re-issues `ferry-approach` if a queued waiter pauses before reaching the dock; clears stale ferry cooldown (`clearCooldown`) on manual land drop so manually placed characters on Quiet Hideout can immediately request return travel; increased Quiet Hideout return bias (`0.42`) independent of arrival method; clears `socialHold`/`activityHold` and sets `nextOpportunityAt = now + randRange(1200, 2600)` in `disembarkFerry` so disembarked characters reliably resume walking.
+  3. **Minimalist Character Identity & Label Modes (`world-ui-layout.js`, `scene.js`, `main.js`, `mods/pixel-mine-effects/{main.js,mod.json}`):** Added persistent `pixel-mine.world-labels.mode` (`Minimal` default, `Hidden`, `Full`) with segmented selector in **Visual Effects** (expanded dialog height to `416px` for zero clipping). `Minimal` renders a compact provider pixel glyph (`Codex`, `Claude`, `Gemini`, `Antigravity`, `OpenCode`, or neutral fallback — public metadata only) + status dot; `Hidden` hides normal labels; hover reveals full details and `Blocked`/`Error` warnings remain full-size across all modes.
+  4. **Visually Distinct Working State (`world-workplaces.js`, `scene.js`):** Added pure shared-clock `projectWorkingPixels` (restrained amber/violet craft sparks for native `Working` characters settled at workplaces, static minimal accent under `reducedMotion`, zero new timers).
+  5. **Click-and-Drag Pickup Replacing Double-Click (`world-pickup.js`, `main.js`):** Single-click press + release (`< 6px`) immediately focuses the exact terminal with zero 260ms delay; pressing and dragging `>= 6` logical px (`PICKUP_DRAG_THRESHOLD_PX`) promotes directly to held pickup and cancels terminal focus; focuses `stageFocus` on press & pickup for instant `Escape` cancellation; background drag pan, off-sprite release, and disabled-toggle click focus all preserved.
+  6. **Recognizable World Locations (`world-workplaces.js`, `scene.js`):** Added `WORLD_LOCATIONS` functional landmark registry (`Working`, `Rest`, `Social`, `Exploration`, `Ferry Dock`, `Quiet Hideout`) rendered as subtle `14×14` pixel category emblems with descriptive hover tooltips and zero permanent large text overlays.
+  7. **Stationary Social Interaction Animation (`scene.js`):** Restricted `walkPose` strictly to `pos.state === 'walk'`, eliminating frozen mid-stride `walk.png` Frame 0 during stationary social greetings, landmark activities, and arrival poses.
+- **Verification Results (Strictly Separated):**
+  - **Automated Unit / Controller Tests (`node --test tests/*.test.mjs`):** **508 / 508 PASS** (`0` failed, `0` skipped — includes new `tests/phase23j3f-world-refinements.test.mjs`).
+  - **Static & Native Mod Checks:** `52 / 52` `node --check`, `8 / 8` `validate-character.py --all`, `3 / 3` `herdr-app check` (`pixel-mine`, `pixel-mine-spaces`, `pixel-mine-effects`), `103 / 103` PNGs unchanged, `16 / 16` themes, `5` periodic timers, `PUBLIC_RELEASE_BUILD = true`.
+  - **Candidate Package (`scratch/phase23/package/pixel-mine-v0.1.0-rc.5-candidate.zip`):** `183` runtime files (`mods/`, `themes/`, `layouts/`), SHA-256 `5675A9EFB232538F9A57CFD8BB188509EED4CACE39C3797E1D8035801AE30584`.
+  - **Native Windows E2E (`tests/e2e/windows/run_native_e2e.py` + `scratch/phase23/qa-23j3f/verify_23j3f_native.py` against extracted candidate, isolated `HERDR_APP_HOME`):**
+    - Fixed `dismiss_welcome` flake in `tests/e2e/windows/win32_driver.py` (`0` blocked sessions across all runs).
+    - Full E2E run: **18 / 20 PASS** (`E2E-A1`, `E2E-A2`, `E2E-A3`, `E2E-A4`, `E2E-A6`, `E2E-B1`, `E2E-B3`, `E2E-B4`, `E2E-C1` natural round-trip ferry + Quiet Hideout walking, `E2E-D1`, `E2E-D2`, `E2E-D3`, `E2E-E1`, `E2E-E2`, `E2E-F1`, `E2E-F2`, `E2E-G1`, `E2E-H1`).
+    - Standalone Escape-cancel diagnostic (`diag-esc`): **PASS** (`orig=(765,549) -> held=(849,530) -> after VK_ESCAPE: idle (765,549)`, `0.0px` exact origin restoration).
+    - Focused `23J.3F` native verification (`verify-23j3f-results.json`): verified `default_label_mode: "minimal"`, `immediate_click_focus: PASS`, `empty_ferry_hideout_return` (`saw_empty_dispatch: true`, `saw_boarded_return: true`, `saw_disembarked_main: true`, 24-frame `empty-ferry-return.gif`), and visually inspected `after-seam-fit-crop.png`, `minimal-labels-100pct.png`, and `effects-label-modes-popup.png`.
+    - Remaining known harness flakiness: `E2E-B2` (moving swimmer pickup near bottom canvas edge at 100% zoom) and stochastic single-window natural 2-passenger simultaneous boarding (`maxAboard=1` in short poll window; 2-passenger capacity & seated separation verified in unit/controller suite & `23H.3` QA).
+- **Minimal Personal Runtime Patch Plan (Awaiting Separate Owner Approval — NOT Applied):**
+  - Replace **10 runtime files** only (preserving `provider-scope.js`, `settings.json`, `shared.json`, `layouts/`, `themes/`, and all `103` PNGs; zero desktop/core/terminal restarts required):
+    - In `$HOME/.config/herdr-app/mods/pixel-mine/`: `main.js`, `scene.js`, `world-background.js`, `world-ferry.js`, `world-motion-2d.js`, `world-pickup.js`, `world-ui-layout.js`, `world-workplaces.js`
+    - In `$HOME/.config/herdr-app/mods/pixel-mine-effects/`: `main.js`, `mod.json`
+- **Status:** **23J.3F COMPLETE — WORLD EXPERIENCE REFINEMENT READY FOR OWNER REVIEW**
+
+---
+
 ## Task 23J.3E checkpoint - 2026-12-03
 
 - **Owner Authorization:** Explicitly authorized minimal 3-file Quiet Hideout & ferry lifecycle personal runtime patch from approved RC.5 candidate ZIP (SHA-256 `CDB6D4F5A542CA1CCC769C9D27F38292343B955171F4DE50F098A050A455A2C7`, runtime checkpoint `5ff31e0ca568c4c28f487a949d46ad6f72c8b6a3`).
