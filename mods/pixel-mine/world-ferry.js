@@ -25,6 +25,7 @@ export const FERRY_CAPACITY = 2; // Two natural cockpit seats verified against a
 export const FERRY_FRAME_MS = 50;
 export const FERRY_SPEED = 78; // Canonical map units/sec (~8.9s full voyage across ~698-unit channel)
 export const FERRY_BOARDING_MS = 900;
+export const FERRY_BOARDING_WAIT_SECOND_MS = 3800;
 export const FERRY_ARRIVING_MS = 450;
 export const FERRY_DISEMBARKING_MS = 650;
 export const FERRY_WAIT_TIMEOUT_MS = 36000;
@@ -407,7 +408,7 @@ export class WorldFerryController {
           motion,
           now,
         });
-        break; // At most one new auto-request per poll window
+        if (this.queues.main.length + this.queues.hideout.length >= FERRY_CAPACITY * 2) break;
       }
     }
   }
@@ -475,7 +476,11 @@ export class WorldFerryController {
 
       const full = this.passengers.length >= FERRY_CAPACITY;
       const elapsed = now - this.phaseStartedAt;
-      if (this.passengers.length > 0 && (full || elapsed >= FERRY_BOARDING_MS)) {
+      // When a 2nd waiter is already walking to this dock, allow a brief natural boarding window
+      // so two passengers can board the same ferry without delaying solo departures.
+      const waitingForSecond = this.passengers.length > 0 && !full && q.length > 0;
+      const departMs = waitingForSecond ? FERRY_BOARDING_WAIT_SECOND_MS : FERRY_BOARDING_MS;
+      if (this.passengers.length > 0 && (full || elapsed >= departMs)) {
         this._beginSailing(this.dockedAt, this.targetDock, now);
         changed = true;
       } else if (this.passengers.length === 0 && elapsed >= FERRY_BOARDING_MS) {

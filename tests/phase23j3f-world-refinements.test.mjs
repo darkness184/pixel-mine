@@ -20,7 +20,7 @@ import { EXPANDED_WORLD_HEIGHT, EXPANDED_WORLD_WIDTH, isExpandedPointWalkable, i
 
 const REPO = path.resolve(import.meta.dirname, '..');
 
-test('23J.3F #1: computeBackgroundLayout adds soft vertical seam blends whenever horizontal flanks are visible and zero blends at high zoom', () => {
+test('23J.3F/3H #1: computeBackgroundLayout covers horizontal flanks cleanly with zero decorative seam bars and zero extra nodes at high zoom', () => {
   const verified = new Set(['sky', 'ocean', 'horizon']);
   for (const [vw, vh] of [[360, 420], [500, 460], [600, 420]]) {
     const fitZoom = computeFitIslandZoom({ viewWidth: vw, viewHeight: vh, mapWidth: EXPANDED_WORLD_WIDTH, mapHeight: EXPANDED_WORLD_HEIGHT });
@@ -35,12 +35,10 @@ test('23J.3F #1: computeBackgroundLayout adds soft vertical seam blends whenever
       });
       const layout = computeBackgroundLayout(cam, { verifiedAssets: verified });
       if (layout.gaps.right > 0) {
-        assert.ok(layout.seamBlends.some(s => s.side === 'right' && s.region === 'ocean'), 'right flank must include ocean seam blend');
-        assert.ok(layout.seamBlends.some(s => s.side === 'right' && s.region === 'sky'), 'right flank must include sky seam blend');
+        assert.ok(layout.pieces.some(p => p.kind === 'horizon' && p.id.startsWith('world-bg-horizon-r-')), 'right flank must include horizon tile');
+        assert.ok(layout.pieces.some(p => p.kind === 'ocean'), 'expanded ocean must span viewport width');
       }
-      if (layout.gaps.left > 0) {
-        assert.ok(layout.seamBlends.some(s => s.side === 'left'), 'left flank must include seam blend');
-      }
+      assert.equal(layout.seamBlends.length, 0, 'no decorative seam bars painted over ocean.png');
     }
   }
   const highZoomCam = computeCameraTransform({

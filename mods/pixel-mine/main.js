@@ -1554,10 +1554,14 @@ export default class Mine extends View {
           now: Date.now(),
         });
         this._lastPickupDownMode = res?.mode ?? 'immediate-focus';
-        if (res?.mode === 'pressed') {
-          try { this.stageFocus?.focus?.(); } catch {}
-        }
       }
+    };
+    const commitFocusOnce = (worker, cx2) => {
+      const key = animationKey(worker);
+      const ts = Date.now();
+      if (this._lastFocusCommit?.key === key && ts - this._lastFocusCommit.at < 140) return;
+      this._lastFocusCommit = { key, at: ts };
+      this.commitWorkerFocus(worker, cx2);
     };
     const focusWorker = (worker, cx2, opts = {}) => {
       if (cx2) this._cx = cx2;
@@ -1579,11 +1583,18 @@ export default class Mine extends View {
           if (upRes?.mode !== 'click-focus') {
             return;
           }
+          commitFocusOnce(worker, cx2);
+          return;
+        }
+        // If window_mouse_up already resolved this click immediately, avoid duplicate focus.
+        const key = animationKey(worker);
+        if (this._lastFocusCommit?.key === key && Date.now() - this._lastFocusCommit.at < 140) {
+          return;
         }
       }
       if (experimentalStage && !this.characterClickPress.confirm(animationKey(worker))) return;
       if (!pressed || !focusTarget(pressed, [worker])) return;
-      this.commitWorkerFocus(pressed, cx2);
+      commitFocusOnce(pressed, cx2);
     };
 
     if (experimentalStage) {
@@ -1992,11 +2003,21 @@ export default class Mine extends View {
             if (cx2) this._cx = cx2;
             if (!this.worldPickup?.isGestureActive()) return;
             const res = this.worldPickup.releaseDrop({
+              event,
               stage: this.worldStage,
               motion: this.worldMotion2D,
               now: Date.now(),
             });
             this.pressedWorldWorker = null;
+            if (res.action === 'click-focus' && res.worker) {
+              // GPUI delivers window_mouse_up before on_click (and for moving sprites whose hitbox shifted).
+              // Commit single-click terminal focus immediately when released below the drag threshold.
+              const live = workers.get(animationKey(res.worker));
+              if (live && focusTarget(res.worker, [live])) {
+                commitFocusOnce(live, cx2);
+              }
+              return;
+            }
             if (res.changed) {
               this.scheduleAnimation(cx2);
               cx2.notify();

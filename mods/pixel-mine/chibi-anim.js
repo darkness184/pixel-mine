@@ -1,6 +1,6 @@
 import { pomodoroMode } from './timer.js';
 
-const DUR = { idle: 500, walk: 160, mining: 180, thinking: 300, work: 280, skill: 150, happy: 160, blocked: 260, error: 200, sleep: 400 };
+const DUR = { idle: 500, walk: 160, mining: 180, thinking: 300, work: 220, skill: 150, happy: 160, blocked: 260, error: 200, sleep: 400 };
 export const STATES = Object.keys(DUR);
 export const FRAME_COUNT = 4;
 const ONE_SHOT = new Set(['skill', 'happy', 'error']);
