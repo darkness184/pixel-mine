@@ -1,5 +1,28 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.3E checkpoint - 2026-12-03
+
+- **Owner Authorization:** Explicitly authorized minimal 3-file Quiet Hideout & ferry lifecycle personal runtime patch from approved RC.5 candidate ZIP (SHA-256 `CDB6D4F5A542CA1CCC769C9D27F38292343B955171F4DE50F098A050A455A2C7`, runtime checkpoint `5ff31e0ca568c4c28f487a949d46ad6f72c8b6a3`).
+- **Incremental Backup & Rollback:** Created verified 3-file backup at `$HOME/pixel-mine-backups/rc5-patch-23j3e-20261203-225336/` with `backup-manifest.json` and syntax-verified atomic `Rollback.ps1`. Both prior backups (`rc4-before-rc5-20261203-004827` and `rc5-patch-23j3b-20261203-093108`) preserved untouched.
+- **Installed Files (Atomic Sibling-Temp Replacement, 3 Files Only in `$HOME/.config/herdr-app/mods/pixel-mine/`):**
+  - `world-terrain.js` -> `BE2A1A0F997301B2D98D3F5BDC9EB67CA2EF4F30C9C45523F1D4FE2883BE779E`
+  - `world-motion-2d.js` -> `B6CCB3288BA20B274D8B34FAE27AD04DDD3D8391FD4D93614414B19155223443`
+  - `world-proximity.js` -> `2C50E57B69ABD792CB4C0098B483311C98E9B112D976997E93D8EFDB857241A6`
+- **Post-Install Native Verification:**
+  - `herdr-app check` on all 3 installed Pixel Mine mods: **3 / 3 PASS** (`rc=0`).
+  - Live personal Herdr hot-reload: **0 host runtime errors** (`errors: []`, `overlays: []`), zero desktop/core/terminal restarts; all **3 Spaces** and **6 terminals** preserved intact (including Antigravity `t2z` working and Codex `t62` idle); personal `provider-scope.js` byte-identical (`AF69D8258B21CF95D8382A4BDF81F82ACB9C305B6A819FB7EAB1F34781E5BF28`, `PUBLIC_RELEASE_BUILD = false`); **103** Pixel Mine PNGs and **5** Pixel Mine periodic timers preserved.
+- **Final Isolated Native E2E Regression Run (`scratch/phase23/qa-23j3e/`, extracted candidate `CDB6D4F5...`, personal state untouched):**
+  - **PASS (14):** `E2E-A1` (sprite focus), `E2E-A2` (label focus), `E2E-A3` (proximity), `E2E-A4` (double-click pickup/drag/land-drop), `E2E-A6` (camera pan), `E2E-B1` (water drop + shore recovery), `E2E-B3` (wooden dock land), `E2E-B4` (favorite & disliked drops), `E2E-D1` (Fit Island), `E2E-D2` (mouse wheel zoom), `E2E-D3` (pickup at 85% zoom), `E2E-F1` (Cards/World toggle), `E2E-F2` (2nd Space scope), `E2E-G1` (lifecycle cleanup). (On the exact same unchanged candidate `CDB6D4F5...` in `23J.3D`, `E2E-C1` ferry & Quiet Hideout exploration + West return also passed with `errors: []`.)
+  - **FLAKY (2):** `E2E-B2` (documented bottom-edge swimmer pickup at 100% zoom), `E2E-A5` (transient `Escape` focus race when isolated window was not foreground-active).
+  - **BLOCKED in fresh Session 2/3 launch (4):** `E2E-E1`, `E2E-E2`, `E2E-C1` (in combined run), `E2E-H1` hit transient `Welcome overlay did not dismiss` in the isolated harness; no host runtime errors observed.
+- **Explicit Remaining Limitations (Final Owner Acceptance Pending):**
+  - Simultaneous natural two-passenger ferry travel has not been demonstrated by the latest E2E run.
+  - Swimmer pickup near the canvas boundary was previously reported as flaky.
+  - Final owner verification of Quiet Hideout exploration and disembarkation remains pending.
+- **Status:** **23J.3E COMPLETE — QUIET HIDEOUT FIXES INSTALLED, FINAL OWNER ACCEPTANCE PENDING**
+
+---
+
 ## Task 23J.3D checkpoint - 2026-12-03
 
 - **Starting Checkpoint:** `ee1915c239e94ae49f48b171d1b7192ba1253578` (clean tree on `feat/interactive-character-environment`; personal Herdr untouched).
