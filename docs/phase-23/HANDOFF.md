@@ -1,5 +1,33 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.3G checkpoint - 2026-12-04
+
+- **Owner Authorization:** Explicitly authorized personal installation of the 10-file Task `23J.3F` runtime patch from approved RC.5 candidate ZIP (SHA-256 `5675A9EFB232538F9A57CFD8BB188509EED4CACE39C3797E1D8035801AE30584`, runtime checkpoint `3d82b11a74d5fd36dd8a784e096900e690217d69`).
+- **Pre-Installation Verification & Exact Package Manifest Comparison (`185` vs `183`):**
+  - Confirmed approved candidate checksum `5675A9EFB232538F9A57CFD8BB188509EED4CACE39C3797E1D8035801AE30584` (`183` files) and ran official `scripts/package-release.py --profile public` -> **185 files**, `12,275,619` bytes, SHA-256 `CBCC41B0D23C4545028A6F270F08F34F0F951C44EDE4AEBDF56B2C24AA3A69A6`, `deterministicDoubleBuildMatch: true`, `extractedVerificationMatch: true`.
+  - Exact delta (`183 + 8 - 6 = 185`): the ad-hoc `23J.3F` zip zipped raw `mods/`, `themes/`, `layouts/`, which omitted **8** official public license/doc files (`ASSET_LICENSES.md`, `LICENSE`, `LICENSES/ARTWORK-LICENSE.txt`, `LICENSES/Apache-2.0.txt`, `LICENSES/MIT.txt`, `THIRD_PARTY_NOTICES.md`, `docs/artwork-recovery.json`, `docs/space-material-icons.json`) and included **6** IDE-only files (`gpui-kit.d.ts`, `jsconfig.json` × 3 mods). All common runtime files are 100% LF-identical; zero runtime dependencies, artwork, licenses, or public docs are missing from the official `185`-file public package.
+  - All **6 / 6** native `herdr-app check` runs (3 source + 3 extracted) passed (`rc=0`).
+- **Incremental Backup & Rollback:** Created verified 10-file backup at `$HOME/pixel-mine-backups/rc5-patch-23j3g-20261204-004759/` (`backup-manifest.json` + syntax-verified atomic `Rollback.ps1`, `0` parse errors; all 10 target files existed before install). All 11 prior backups preserved untouched.
+- **Installed Files (Atomic Sibling-Temp Replacement, 10 Files Only, `unexpectedChanges: []`):**
+  - `$HOME/.config/herdr-app/mods/pixel-mine/main.js` -> `C8AB809584ABC48E5F9CEF456CF901796A707F574E7459380D26D4BB433E9E9D`
+  - `$HOME/.config/herdr-app/mods/pixel-mine/scene.js` -> `CE5CF5D4DC10C8781F5653DFAC816F22D1FE99412594A87C67B6798B6DC9C6A5`
+  - `$HOME/.config/herdr-app/mods/pixel-mine/world-background.js` -> `1062C22C27B5C3C5D16B78114F475B21992E14F200F31EEBB6985031A27A3976`
+  - `$HOME/.config/herdr-app/mods/pixel-mine/world-ferry.js` -> `E42791AE497F3DDE3C25EAE0DD0DA5BD2D2741C60D3A3ECAC4C3A24FA82FDF53`
+  - `$HOME/.config/herdr-app/mods/pixel-mine/world-motion-2d.js` -> `19F3B89F0A6FA949D93D388649A52A7D1E0038A4CD04FB263DEBDAE1BC605A8B`
+  - `$HOME/.config/herdr-app/mods/pixel-mine/world-pickup.js` -> `E7FB3B460A8C6FF874FB9E121A3F1A1089A08A973E3A5C730F0F41B5EF9D686A`
+  - `$HOME/.config/herdr-app/mods/pixel-mine/world-ui-layout.js` -> `FB0673F2E4FE30D93D0142F67DED467B20F29141162218147171B27D6A7908F9`
+  - `$HOME/.config/herdr-app/mods/pixel-mine/world-workplaces.js` -> `2C59DADD8DB28076D95D52FDCA00870AD0B2FC136FE104B1B534EE34024CD22B`
+  - `$HOME/.config/herdr-app/mods/pixel-mine-effects/main.js` -> `C863EBE0249A1CDD1D53BB0D6FA566DFF18B608CE7758011BBADA6ED1EC593A5`
+  - `$HOME/.config/herdr-app/mods/pixel-mine-effects/mod.json` -> `2613B2BBB6C7ED72F08663567EFB2CF9E7B7A2F7CBABEAACC33D664915F79656`
+- **Post-Installation Native Verification:**
+  - `herdr-app check` on all 3 installed Pixel Mine mods: **3 / 3 PASS** (`rc=0`).
+  - Live personal Herdr hot-reload: **0 host runtime errors** (`errors: []`, `overlays: []`), zero restarts; all **3 Spaces** and **6 live terminals** preserved intact (including Antigravity `t2z` working and Codex `t62` idle).
+  - Personal `provider-scope.js` preserved byte-identical (`AF69D8258B21CF95D8382A4BDF81F82ACB9C305B6A819FB7EAB1F34781E5BF28`, `PUBLIC_RELEASE_BUILD = false`, `ENABLE_ANTIGRAVITY_QUOTA = true`); **103** Pixel Mine PNGs, **16** themes, **5** periodic timers, and all **12** Expanded World PNGs preserved; `Minimal` confirmed as default label mode (`pixel-mine.world-labels.mode` absent in `shared.json`), `Minimal`/`Hidden`/`Full` exposed in **Visual Effects**.
+  - Known limitations preserved: bottom-edge swimmer pickup flakiness at 100% zoom and stochastic single-window natural simultaneous 2-passenger ferry boarding.
+- **Status:** **23J.3G COMPLETE — WORLD EXPERIENCE REFINEMENTS INSTALLED, OWNER ACCEPTANCE PENDING**
+
+---
+
 ## Task 23J.3F checkpoint - 2026-12-04
 
 - **Starting Checkpoint:** `3463d8c1798ed1e396f6e499e2a2099d6d42ad3e` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched).
