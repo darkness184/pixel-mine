@@ -245,8 +245,8 @@ test('2 & 3. preference write and popup/host state consistency without conflicti
   const { mine, cx: mineCx } = mountMine();
   const { popup, cx: popupCx } = mountPopup();
 
-  // Initial state: all enabled
-  assert.deepEqual(popup.currentPreferences(), { available: true, ambient: true, interactions: true, skillVfx: true });
+  // Initial state: all enabled, labelMode defaults to minimal
+  assert.deepEqual(popup.currentPreferences(), { available: true, ambient: true, interactions: true, skillVfx: true, labelMode: 'minimal' });
   let tree = popup.render();
   assert.deepEqual(findById(tree, 'popup-ambient-toggle')._text, ['Enabled']);
   assert.deepEqual(findById(tree, 'popup-interaction-toggle')._text, ['Enabled']);
@@ -297,7 +297,7 @@ test('4, 5 & 6. persistence across host recreation and hot-reload keeps disabled
 
   const reopened = mountPopup();
   assert.deepEqual(reopened.popup.currentPreferences(), {
-    available: true, ambient: false, interactions: false, skillVfx: false,
+    available: true, ambient: false, interactions: false, skillVfx: false, labelMode: 'minimal',
   });
 
   // Re-enable all three and verify restoration across another recreation.
@@ -340,7 +340,7 @@ test('8. missing host handling reads persisted state safely and refuses writes w
   // Popup opened BEFORE Mine initialization
   const { popup, cx } = mountPopup();
   assert.deepEqual(popup.currentPreferences(), {
-    available: false, ambient: false, interactions: true, skillVfx: false,
+    available: false, ambient: false, interactions: true, skillVfx: false, labelMode: 'minimal',
   });
 
   assert.equal(popup.toggleAmbient(true, cx), false);
@@ -351,7 +351,7 @@ test('8. missing host handling reads persisted state safely and refuses writes w
   assert.equal(sharedWrites.length, 0);
   assert.equal(localStore.writes.length, 0);
   assert.deepEqual(popup.currentPreferences(), {
-    available: false, ambient: false, interactions: true, skillVfx: false,
+    available: false, ambient: false, interactions: true, skillVfx: false, labelMode: 'minimal',
   });
   await popup.close();
 });
@@ -415,7 +415,7 @@ test('11. startup migrates all three legacy localStorage keys including skill-vf
   assert.equal(sharedStore.get(INTERACTION_KEY), false);
   assert.equal(sharedStore.get(SKILL_VFX_KEY), false);
   assert.deepEqual(mine.effectPreferences(), {
-    ambient: false, interactions: false, skillVfx: false,
+    ambient: false, interactions: false, skillVfx: false, labelMode: 'minimal',
   });
   await mine.close();
 });

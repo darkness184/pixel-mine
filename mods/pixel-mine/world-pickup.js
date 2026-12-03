@@ -1,8 +1,8 @@
-// Double-Click & Hold pickup, struggle presentation, window-wide drag, and safe land drop
-// controller for Sakura Island V3 (Task 23D).
-// - Preserves exact single-click terminal focus (deferred only for eligible Idle/Working sprites).
+// Click-and-Drag pickup, struggle presentation, window-wide drag, and safe land/water drop
+// controller for Sakura Island V3 (Task 23D -> refined to Click-and-Drag in Task 23J.3F).
+// - Preserves immediate single-click terminal focus (release < PICKUP_DRAG_THRESHOLD_PX focuses immediately).
+// - Dragging >= PICKUP_DRAG_THRESHOLD_PX (6 logical px) picks up the character and cancels terminal focus.
 // - Submits bounded beginHeld/moveHeld/dropHeld intents to WorldMotion2D (sole position writer).
-// - Interim 23D water/invalid drop falls back to nearest safe land or pre-pickup anchor (water swimming follows in 23F).
 
 import {
   GROUND_FOOTPRINT_RADIUS,
@@ -25,6 +25,7 @@ import { findSafeAvoidDestination } from './world-proximity.js';
 import { findIntraIslandDropMove, resolveLandDropBehavior } from './world-swim.js';
 
 // Documented gesture & presentation thresholds
+export const PICKUP_DRAG_THRESHOLD_PX = 6;
 export const DOUBLE_CLICK_WINDOW_MS = 260;
 export const DOUBLE_CLICK_MAX_DIST_PX = 18;
 export const PICKUP_HOLD_MS = 110;
@@ -145,8 +146,8 @@ export class WorldPickupController {
     this.onStateChange = typeof onStateChange === 'function' ? onStateChange : null;
 
     this.space = null;
-    this.phase = 'idle'; // 'idle' | 'first_down' | 'awaiting_second' | 'arming' | 'held'
-    this.candidate = null; // { actorKey, worker, pressPos, pressAt, upAt }
+    this.phase = 'idle'; // 'idle' | 'pressed' | 'held'
+    this.candidate = null; // { actorKey, worker, pressPos, pressAt, originPos, anchorOffset }
     this.held = null; // { actorKey, charId, status, originPos, anchorOffset, startedAt, reactionId, effect }
     this.singleClickTask = null;
     this.holdTask = null;
@@ -158,7 +159,7 @@ export class WorldPickupController {
   }
 
   isGestureActive() {
-    return this.phase === 'arming' || this.phase === 'held';
+    return this.phase === 'pressed' || this.phase === 'held';
   }
 
   cancelTimers() {
@@ -198,7 +199,10 @@ export class WorldPickupController {
   }
 
   // Handle left mouse down on a character sprite (or label).
-  // Returns { mode: 'immediate-focus' | 'first-down' | 'arming-pickup' | 'ignored' }.
+  // Click-and-Drag contract:
+  // - Single press + release (< PICKUP_DRAG_THRESHOLD_PX) immediately focuses the terminal (zero delay).
+  // - Press + drag (>= PICKUP_DRAG_THRESHOLD_PX) promotes directly to held pickup and cancels terminal focus.
+  // Returns { mode: 'immediate-focus' | 'pressed' | 'ignored' }.
   onActorMouseDown({
     actorKey,
     worker,
@@ -221,108 +225,52 @@ export class WorldPickupController {
 
     const pos = event?.position ?? event?.local_position ?? { x: 0, y: 0 };
     const localPos = event?.local_position ?? null;
-    const clickCount = Number.isFinite(event?.click_count) ? event.click_count : 1;
-
-    // Check if this is the 2nd press of a double-click on the SAME actor within time & distance bounds
-    const isSecondPress = (
-      (this.phase === 'awaiting_second' &&
-        this.candidate?.actorKey === actorKey &&
-        now - this.candidate.upAt <= DOUBLE_CLICK_WINDOW_MS &&
-        Math.hypot(pos.x - this.candidate.pressPos.x, pos.y - this.candidate.pressPos.y) <= DOUBLE_CLICK_MAX_DIST_PX) ||
-      (clickCount >= 2 && this.candidate?.actorKey === actorKey &&
-        now - (this.candidate?.pressAt ?? 0) <= DOUBLE_CLICK_WINDOW_MS * 1.5 &&
-        Math.hypot(pos.x - (this.candidate?.pressPos?.x ?? pos.x), pos.y - (this.candidate?.pressPos?.y ?? pos.y)) <= DOUBLE_CLICK_MAX_DIST_PX)
-    );
-
-    if (isSecondPress) {
-      // Consume pending single-click focus so pickup NEVER triggers terminal focus
-      this.cancelTimers();
-      const actor = motion?.position?.(actorKey) ?? stage?.position?.(actorKey);
-      if (!actor) {
-        this.resetGestureState();
-        return { mode: 'ignored' };
-      }
-
-      // Compute anchor offset so lifting causes zero coordinate jump
-      let anchorOffset = { x: 0, y: 0 };
-      if (localPos && stage?.screenToMap) {
-        const pt = stage.screenToMap(localPos.x, localPos.y);
-        anchorOffset = { x: actor.x - pt.x, y: actor.y - pt.y };
-      }
-
-      this.phase = 'arming';
-      this.candidate = {
-        actorKey,
-        worker,
-        pressPos: { x: pos.x, y: pos.y },
-        pressAt: now,
-        originPos: { x: actor.x, y: actor.y, region: actor.region, facing: actor.facing },
-        anchorOffset,
-      };
-
-      if (this.scheduleDeadline) {
-        this.holdTask = this.scheduleDeadline(PICKUP_HOLD_MS, () => {
-          this.holdTask = null;
-          if (this.phase === 'arming' && this.candidate?.actorKey === actorKey) {
-            this.promoteToHeld({ motion, now: Date.now() });
-          }
-        });
-      }
-      return { mode: 'arming-pickup' };
+    const actor = motion?.position?.(actorKey) ?? stage?.position?.(actorKey);
+    if (!actor) {
+      this.resetGestureState();
+      return { mode: 'immediate-focus' };
     }
 
-    // 1st press on an eligible actor: start ambiguity resolution window
+    // Compute anchor offset so lifting causes zero coordinate jump
+    let anchorOffset = { x: 0, y: 0 };
+    if (localPos && stage?.screenToMap) {
+      const pt = stage.screenToMap(localPos.x, localPos.y);
+      anchorOffset = { x: actor.x - pt.x, y: actor.y - pt.y };
+    }
+
     this.cancelTimers();
-    this.phase = 'first_down';
+    this.phase = 'pressed';
     this.candidate = {
       actorKey,
       worker,
       pressPos: { x: pos.x, y: pos.y },
       pressAt: now,
-      upAt: 0,
+      originPos: { x: actor.x, y: actor.y, region: actor.region, facing: actor.facing },
+      anchorOffset,
     };
-    return { mode: 'first-down' };
+    return { mode: 'pressed' };
   }
 
-  // Handle left mouse up on an actor during 1st click or quick double-click release.
+  // Handle left mouse up on an actor sprite: if released before crossing PICKUP_DRAG_THRESHOLD_PX,
+  // immediately commits single-click terminal focus with zero timeout delay.
   onActorMouseUp({ actorKey, event, now = Date.now() } = {}) {
-    if (this.phase === 'first_down' && this.candidate?.actorKey === actorKey) {
+    if (this.phase === 'pressed' && this.candidate?.actorKey === actorKey) {
       const pos = event?.position ?? this.candidate.pressPos;
       const moved = Math.hypot(pos.x - this.candidate.pressPos.x, pos.y - this.candidate.pressPos.y);
-      if (moved >= DRAG_THRESHOLD_PX) {
-        this.resetGestureState();
-        return { mode: 'cancelled-moved' };
-      }
-      this.phase = 'awaiting_second';
-      this.candidate.upAt = now;
-      const commitWorker = this.candidate.worker;
-      if (this.scheduleDeadline) {
-        this.singleClickTask = this.scheduleDeadline(DOUBLE_CLICK_WINDOW_MS, () => {
-          this.singleClickTask = null;
-          if (this.phase === 'awaiting_second' && this.candidate?.actorKey === actorKey) {
-            this.resetGestureState();
-            this.onSingleClickCommit?.(commitWorker);
-          }
-        });
-      }
-      return { mode: 'awaiting-second' };
-    }
-
-    // Released 2nd press BEFORE hold threshold & without dragging -> quick double-click, not hold
-    if (this.phase === 'arming' && this.candidate?.actorKey === actorKey) {
       const commitWorker = this.candidate.worker;
       this.cancelTimers();
       this.resetGestureState();
-      this.onSingleClickCommit?.(commitWorker);
-      return { mode: 'quick-double-click-focus' };
+      if (moved >= PICKUP_DRAG_THRESHOLD_PX) {
+        return { mode: 'cancelled-moved' };
+      }
+      return { mode: 'click-focus', worker: commitWorker };
     }
-
     return { mode: 'noop' };
   }
 
-  // Promote an armed 2nd press into active HELD state.
+  // Promote a pressed sprite drag into active HELD state.
   promoteToHeld({ motion, now = Date.now() } = {}) {
-    if (this.phase !== 'arming' || !this.candidate) return false;
+    if (this.phase !== 'pressed' || !this.candidate) return false;
     const { actorKey, worker, originPos, anchorOffset } = this.candidate;
     if (!this.canPickupWorker(worker, { actorKey })) {
       this.cancelTimers();
@@ -376,18 +324,18 @@ export class WorldPickupController {
 
   // Window-wide passive pointer move handler (supports dragging outside canvas bounds cleanly).
   onWindowMouseMove({ event, stage, motion, now = Date.now() } = {}) {
-    if (this.phase === 'arming' && this.candidate) {
+    if (this.phase === 'pressed' && this.candidate) {
       const pos = event?.position;
       if (event?.pressed_button !== undefined && event.pressed_button !== 'left') {
         this.cancelTimers();
         this.resetGestureState();
         return { changed: true, action: 'cancelled-button' };
       }
-      if (pos && Math.hypot(pos.x - this.candidate.pressPos.x, pos.y - this.candidate.pressPos.y) >= DRAG_THRESHOLD_PX) {
+      if (pos && Math.hypot(pos.x - this.candidate.pressPos.x, pos.y - this.candidate.pressPos.y) >= PICKUP_DRAG_THRESHOLD_PX) {
         const promoted = this.promoteToHeld({ motion, now });
         if (!promoted) return { changed: false, action: 'promote-failed' };
       } else {
-        return { changed: false, action: 'arming' };
+        return { changed: false, action: 'pressed' };
       }
     }
 
@@ -423,14 +371,12 @@ export class WorldPickupController {
     return { changed: moved, action: 'drag', x: targetX, y: targetY };
   }
 
-  // Window-wide passive mouse up: drops held actor onto nearest validated safe land (interim 23D).
+  // Window-wide passive mouse up: drops held actor onto water/land, or cancels off-sprite press safely.
   releaseDrop({ stage = null, motion = null, now = Date.now(), reason = 'drop' } = {}) {
-    if (this.phase === 'arming') {
-      const commitWorker = this.candidate?.worker;
+    if (this.phase === 'pressed') {
       this.cancelTimers();
       this.resetGestureState();
-      if (reason === 'drop' && commitWorker) this.onSingleClickCommit?.(commitWorker);
-      return { changed: true, action: 'arming-released' };
+      return { changed: false, action: 'pressed-released' };
     }
     if (this.phase !== 'held' || !this.held) {
       return { changed: false, action: 'noop' };
@@ -475,6 +421,9 @@ export class WorldPickupController {
 
     const resolved = findSafeLandDrop(actor.x, actor.y, originPos, motion.actors, actorKey, { expanded });
     motion.dropHeld?.(actorKey, resolved, now);
+    // Clear any stale ferry cooldown after manual placement (e.g. dropping onto Quiet Hideout)
+    // so the character can promptly request return ferry travel without an artificial wait.
+    this.ferry?.clearCooldown?.(actorKey);
 
     // Clear held reaction & evaluate personality-aware land/zone behavior (favorite/disliked/neutral)
     this.reactions?.interruptActor(actorKey, reason, now);
@@ -558,7 +507,7 @@ export class WorldPickupController {
       this.cancelAll('space-switch', { motion, now });
       return;
     }
-    if (!windowActive && (this.held || this.phase === 'arming')) {
+    if (!windowActive && (this.held || this.phase === 'pressed')) {
       this.cancelAll('window-blur', { motion, now });
       return;
     }
@@ -579,7 +528,7 @@ export class WorldPickupController {
   }
 
   cancelPendingClickOnly() {
-    if (this.phase === 'first_down' || this.phase === 'awaiting_second') {
+    if (this.phase === 'pressed') {
       this.cancelTimers();
       this.resetGestureState();
     }

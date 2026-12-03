@@ -27,7 +27,7 @@ export const FERRY_SPEED = 78; // Canonical map units/sec (~8.9s full voyage acr
 export const FERRY_BOARDING_MS = 900;
 export const FERRY_ARRIVING_MS = 450;
 export const FERRY_DISEMBARKING_MS = 650;
-export const FERRY_WAIT_TIMEOUT_MS = 18000;
+export const FERRY_WAIT_TIMEOUT_MS = 36000;
 export const FERRY_REQUEST_COOLDOWN_MS = 22000;
 export const FERRY_AUTO_POLL_MS = 6500;
 export const FERRY_DOCK_ARRIVAL_RADIUS = 64;
@@ -166,6 +166,11 @@ export class WorldFerryController {
 
   setExpandedReady(ready) {
     this.expandedReady = !!ready;
+  }
+
+  clearCooldown(actorKey) {
+    if (!actorKey) return;
+    this.lastTripAt.delete(actorKey);
   }
 
   isAboard(actorKey = null) {
@@ -315,16 +320,30 @@ export class WorldFerryController {
 
     // 1. Prune removed or escalated waiters in both dock queues
     for (const dock of ['main', 'hideout']) {
+      const ferryEnRoute = (this.phase === 'sailing' || this.phase === 'arriving') && this.targetDock === dock;
+      const dockAnchor = DOCK_BOARDING_ANCHORS[dock];
       const kept = [];
       for (const q of this.queues[dock]) {
         const worker = workers?.get?.(q.actorKey);
         const actor = motion?.actors?.get(q.actorKey);
         const status = worker?.agentStatus ?? 'unknown';
-        const expired = now - q.requestedAt >= FERRY_WAIT_TIMEOUT_MS;
+        const expired = !ferryEnRoute && (now - q.requestedAt >= FERRY_WAIT_TIMEOUT_MS);
         if (!worker || !actor || expired || actor.held || actor.swimming ||
             status !== 'idle' || worker.verifiedAvailable === false) {
           this.reactions?.interruptActor(q.actorKey, expired ? 'queue-timeout' : 'queue-interrupted', now);
           continue;
+        }
+        // If a queued passenger paused/stopped before reaching the dock (e.g. brief hover/settle),
+        // gently re-issue the approach step so they reliably arrive for boarding.
+        if (motion?.requestProximityStep && actor.state !== 'walk') {
+          const distToDock = Math.hypot(actor.x - dockAnchor.x, actor.y - dockAnchor.y);
+          if (distToDock > FERRY_DOCK_ARRIVAL_RADIUS) {
+            const stepRes = motion.requestProximityStep(q.actorKey, { x: dockAnchor.x, y: dockAnchor.y }, {
+              purpose: 'ferry-approach',
+              now,
+            });
+            if (stepRes?.ok) q.walkedToDock = true;
+          }
         }
         kept.push(q);
       }
@@ -362,19 +381,22 @@ export class WorldFerryController {
       if (worker.agentStatus !== 'idle' || worker.verifiedAvailable === false) continue;
       if (this.isAboard(key) || this.isQueued(key)) continue;
       const actor = motion.actors?.get(key);
-      if (!actor || actor.held || actor.swimming || actor.aboard || actor.state === 'walk') continue;
+      if (!actor || actor.held || actor.swimming || actor.aboard) continue;
+      const curIsland = islandAt(actor.x, actor.y, { expanded: true });
+      if (!curIsland) continue;
+      // On Sakura Island, wait for a pause between strolls; on Quiet Hideout, allow return requests
+      // even between stroll steps so manually placed or exploring characters never feel stranded.
+      if (curIsland !== 'quiet-hideout' && actor.state === 'walk') continue;
       const lastTrip = this.lastTripAt.get(key) ?? -Infinity;
       if (now - lastTrip < FERRY_REQUEST_COOLDOWN_MS) continue;
 
       const charId = worker.character?.id ?? 'unknown';
       const profile = this.personalityStore?.get?.(charId) ?? null;
-      const curIsland = islandAt(actor.x, actor.y, { expanded: true });
-      if (!curIsland) continue;
 
       const prefWeight = BOAT_PREF_WEIGHT[profile?.boatPreference] ?? 1.0;
       const wantsHideout = Array.isArray(profile?.favoriteZones) && profile.favoriteZones.some(z => HIDEOUT_ZONES.has(z));
       const baseChance = curIsland === 'quiet-hideout'
-        ? 0.24 // Return bias so actors on Quiet Hideout never feel stranded
+        ? 0.42 // Strong return bias regardless of arrival method (ferry or manual drag-and-drop)
         : (wantsHideout ? 0.22 : 0.10);
       if (safeUnitRng(this.rng) < baseChance * prefWeight) {
         this.requestTravel({

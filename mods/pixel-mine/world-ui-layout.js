@@ -3,9 +3,53 @@
 
 export const WORLD_SHELF_COMPACT_KEY = 'pixel-mine.world-shelf-compact.v1';
 export const SPACES_EXPANDED_HEIGHT_KEY = 'pixel-mine.spaces-expanded-height.v1';
+export const WORLD_LABEL_MODE_KEY = 'pixel-mine.world-labels.mode';
+export const WORLD_LABEL_MODES = Object.freeze(['minimal', 'hidden', 'full']);
+export const DEFAULT_WORLD_LABEL_MODE = 'minimal';
 export const COMPACT_SHELF_HEIGHT = 28;
 export const CAMERA_ROW_HEIGHT = 28;
 export const CAMERA_EXPANDED_HEIGHT = 56;
+
+export function normalizeWorldLabelMode(value, fallback = DEFAULT_WORLD_LABEL_MODE) {
+  if (typeof value === 'string') {
+    const v = value.trim().toLowerCase();
+    if (v === 'minimal' || v === 'hidden' || v === 'full') return v;
+  }
+  return fallback;
+}
+
+const PROVIDER_IDENTITIES = Object.freeze({
+  codex: Object.freeze({ id: 'codex', label: 'Codex', short: 'CX', accent: '#7CD4FF' }),
+  claude: Object.freeze({ id: 'claude', label: 'Claude', short: 'CL', accent: '#FFB074' }),
+  gemini: Object.freeze({ id: 'gemini', label: 'Gemini', short: 'GM', accent: '#B88CFF' }),
+  antigravity: Object.freeze({ id: 'antigravity', label: 'Antigravity', short: 'AG', accent: '#FF8AC8' }),
+  opencode: Object.freeze({ id: 'opencode', label: 'OpenCode', short: 'OC', accent: '#7CE8A8' }),
+  neutral: Object.freeze({ id: 'neutral', label: 'Agent', short: '·', accent: null }),
+});
+
+// Resolve a compact public provider identity badge from trusted worker metadata without
+// exposing any private integration paths, credentials, or quota details.
+export function resolveWorkerProviderIdentity(worker) {
+  if (!worker || typeof worker !== 'object') return PROVIDER_IDENTITIES.neutral;
+  const hay = [
+    worker.provider,
+    worker.agentType,
+    worker.tool,
+    worker.command,
+    worker.title,
+    worker.name,
+  ]
+    .filter(v => typeof v === 'string' && v.trim())
+    .join(' ')
+    .toLowerCase();
+  if (!hay) return PROVIDER_IDENTITIES.neutral;
+  if (/\bcodex\b|openai/.test(hay)) return PROVIDER_IDENTITIES.codex;
+  if (/\bclaude\b|anthropic/.test(hay)) return PROVIDER_IDENTITIES.claude;
+  if (/\bgemini\b/.test(hay)) return PROVIDER_IDENTITIES.gemini;
+  if (/antigravity|\bagy\b/.test(hay)) return PROVIDER_IDENTITIES.antigravity;
+  if (/opencode/.test(hay)) return PROVIDER_IDENTITIES.opencode;
+  return PROVIDER_IDENTITIES.neutral;
+}
 
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
@@ -294,6 +338,9 @@ function resolveNames(worker, duplicateIndex) {
 }
 
 function estimateLabelBox(mode, names, statusKind, statusLabel, maxTileW) {
+  if (mode === 'minimal') {
+    return { w: 26, h: 16, text: '' };
+  }
   if (mode === 'indicator') {
     return { w: 14, h: 14, text: '' };
   }
@@ -341,7 +388,9 @@ export function layoutStageLabels(projected, workers, {
   occupiedRects = [],
   hudBounds = [],
   previousLabels = null,
+  labelMode = 'full',
 } = {}) {
+  const effectiveLabelMode = normalizeWorldLabelMode(labelMode, 'full');
   const margin = 4;
   const items = [];
   for (const pos of projected) {
@@ -398,14 +447,14 @@ export function layoutStageLabels(projected, workers, {
     const { pos, worker } = item;
     const maxX = Math.max(margin, stageWidth - w - margin);
     const maxY = Math.max(margin, stageHeight - h - margin);
-    const isIndicator = mode === 'indicator';
+    const isIndicator = mode === 'indicator' || mode === 'minimal';
     const baseX = Math.round(pos.screenX - w / 2);
     const baseY = isIndicator ? Math.round(pos.screenY + 1) : Math.round(pos.screenY + 2);
     const aboveY = Math.round(pos.screenY - spriteSize - h - 2);
     const shoulderY = Math.round(pos.screenY - Math.round(spriteSize * 0.55) - h / 2);
 
     const hudAtAnchor = hudBounds.some(b => rectOverlapArea({ x: clamp(baseX, margin, maxX), y: clamp(baseY, margin, maxY), w, h }, b, 2) > 0);
-    const baseLimit = mode === 'indicator'
+    const baseLimit = isIndicator
       ? LABEL_MAX_DISPLACEMENT.indicator
       : mode === 'compact'
         ? LABEL_MAX_DISPLACEMENT.compact
@@ -517,7 +566,23 @@ export function layoutStageLabels(projected, workers, {
     // - Crowded Idle / Working: compact status indicator directly beside actor (neutral for Idle, purple for Working)
     // - Sparse Idle / Working: readable short name pill (degrades to indicator on local collision)
     let modeOrder;
-    if (fullRequired) {
+    if (effectiveLabelMode === 'hidden') {
+      if (worker.hovered) {
+        modeOrder = isWarning ? ['full', 'warning', 'warning-compact'] : ['full', 'compact', 'indicator'];
+      } else if (isWarning) {
+        modeOrder = ['warning', 'warning-compact'];
+      } else {
+        continue;
+      }
+    } else if (effectiveLabelMode === 'minimal') {
+      if (worker.hovered) {
+        modeOrder = isWarning ? ['full', 'warning', 'warning-compact'] : ['full', 'compact', 'indicator'];
+      } else if (isWarning) {
+        modeOrder = ['warning', 'warning-compact'];
+      } else {
+        modeOrder = ['minimal', 'indicator'];
+      }
+    } else if (fullRequired) {
       modeOrder = isWarning ? ['full', 'warning', 'warning-compact'] : ['full', 'compact', 'indicator'];
     } else if (isWarning) {
       modeOrder = ['warning', 'warning-compact'];

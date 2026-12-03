@@ -17,6 +17,9 @@ export const ISLAND_BACKGROUND_DIR = 'mods/pixel-mine/art/experimental/island-ba
 export const ISLAND_HORIZON_Y = 194; // Canonical Y where V3 sky meets sea horizon at left/right edges
 export const SKY_DEEP_FILL = '#0b0c28';
 export const OCEAN_DEEP_FILL = '#07163b';
+export const SKY_SEAM_BLEND = '#1a1b52';
+export const OCEAN_SEAM_BLEND = '#0f2d6d';
+const SEAM_STRIP_WEIGHTS = Object.freeze([0.07, 0.15, 0.26, 0.38, 0.26, 0.15, 0.07]);
 
 export const ISLAND_BACKGROUND_ASSETS = Object.freeze([
   Object.freeze({
@@ -101,6 +104,7 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
     gaps: { top: 0, bottom: 0, left: 0, right: 0 },
     fills: [],
     pieces: [],
+    seamBlends: [],
   };
   if (!cam) return empty;
 
@@ -250,10 +254,61 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
     }
   }
 
+  // 4. Soft vertical atmospheric feather bands at mapLeft / mapRight joins whenever horizontal
+  // flanks are visible. Rendered above sakura-island-v3.png and below Quiet Hideout / characters
+  // so edge luminance steps between sakura-island-v3.png, horizon.png, and ocean.png never read
+  // as a hard vertical cut at Fit / 50% / 65% / 75% zoom without modifying any approved PNG.
+  const seamBlends = [];
+  const halfBand = Math.max(8, Math.min(20, Math.round(48 * scale)));
+  const stripCount = SEAM_STRIP_WEIGHTS.length;
+  const stripW = Math.max(2, Math.ceil((halfBand * 2) / stripCount));
+  const addVerticalFeather = (seamX, side) => {
+    const startX = Math.round(seamX - (stripCount * stripW) / 2);
+    const skyTop = Math.max(0, mapTop);
+    const skyH = Math.max(0, Math.min(vh, horizonY) - skyTop);
+    const oceanTop = Math.max(0, horizonY);
+    const oceanBottom = Math.min(vh, isExpandedMap ? Math.max(mapBottom, oceanStartY + baseTileH) : mapBottom);
+    const oceanH = Math.max(0, oceanBottom - oceanTop);
+    for (let i = 0; i < stripCount; i++) {
+      const left = startX + i * stripW;
+      if (left + stripW <= 0 || left >= vw) continue;
+      const opacity = SEAM_STRIP_WEIGHTS[i];
+      if (skyH > 0) {
+        seamBlends.push({
+          id: `world-bg-seam-${side}-sky-${i}`,
+          side,
+          region: 'sky',
+          left,
+          top: skyTop,
+          width: stripW + 1,
+          height: skyH + 1,
+          color: SKY_SEAM_BLEND,
+          opacity,
+        });
+      }
+      if (oceanH > 0) {
+        seamBlends.push({
+          id: `world-bg-seam-${side}-ocean-${i}`,
+          side,
+          region: 'ocean',
+          left,
+          top: oceanTop,
+          width: stripW + 1,
+          height: oceanH,
+          color: OCEAN_SEAM_BLEND,
+          opacity,
+        });
+      }
+    }
+  };
+  if (leftGap > 0) addVerticalFeather(mapLeft, 'left');
+  if (rightGap > 0) addVerticalFeather(mapRight, 'right');
+
   return {
     visible: true,
     gaps: { top: topGap, bottom: bottomGap, left: leftGap, right: rightGap },
     fills,
     pieces,
+    seamBlends,
   };
 }

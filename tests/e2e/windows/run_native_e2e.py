@@ -26,7 +26,7 @@ from win32_driver import (
     pack_lparam,
     post_bg_drag,
     post_click,
-    post_double_click_hold_drag,
+    post_click_drag_pickup,
     post_key,
     post_move,
     post_wheel,
@@ -197,7 +197,7 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
                 ox0, oy0 = idle_a["x"], idle_a["y"]
                 p0 = to_client(idle_a["screenX"], idle_a["screenY"] - 24)
                 p1 = to_client(idle_a["screenX"] - 44, idle_a["screenY"] - 10)
-                post_double_click_hold_drag(s1.hwnd, p0[0], p0[1], p1[0], p1[1], hold_s=0.22, steps=6, release=False)
+                post_click_drag_pickup(s1.hwnd, p0[0], p0[1], p1[0], p1[1], hold_s=0.22, steps=6, release=False)
                 time.sleep(0.15)
                 held_phase = read_shared_safe(s1.home)["qa.e2e.obs"].get("pickupPhase")
                 s_held = snap(s1, "a4-held-struggle.png")
@@ -216,7 +216,7 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
                 esc_orig = (idle_a["x"], idle_a["y"])
                 e0 = to_client(idle_a["screenX"], idle_a["screenY"] - 24)
                 e1 = to_client(idle_a["screenX"] + 36, idle_a["screenY"] - 32)
-                post_double_click_hold_drag(s1.hwnd, e0[0], e0[1], e1[0], e1[1], hold_s=0.22, steps=5, release=True, cancel_escape=True)
+                post_click_drag_pickup(s1.hwnd, e0[0], e0[1], e1[0], e1[1], hold_s=0.22, steps=5, release=True, cancel_escape=True)
                 time.sleep(0.12)
                 obs_esc = read_shared_safe(s1.home)["qa.e2e.obs"]
                 ea = next(a for a in obs_esc["actors"] if a["pane"] == idle_a["pane"])
@@ -247,7 +247,7 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
                 # E2E-B4: Favorite (torii-courtyard 736,548) & Disliked (tea-house-patio 390,610) drops
                 fav_loc = map_to_local(cam, 736, 548)
                 src_pt = to_client(env_a["screenX"], env_a["screenY"] - 24)
-                post_double_click_hold_drag(s1.hwnd, src_pt[0], src_pt[1], *to_client(*fav_loc), hold_s=0.22, steps=8, release=True)
+                post_click_drag_pickup(s1.hwnd, src_pt[0], src_pt[1], *to_client(*fav_loc), hold_s=0.22, steps=8, release=True)
                 time.sleep(0.35)
                 obs_fav = read_shared_safe(s1.home)["qa.e2e.obs"]
                 fa = next(a for a in obs_fav["actors"] if a["pane"] == env_pane)
@@ -256,7 +256,7 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
 
                 dis_loc = map_to_local(obs_fav["cam"], 390, 610)
                 src_pt2 = to_client(fa["screenX"], fa["screenY"] - 24)
-                post_double_click_hold_drag(s1.hwnd, src_pt2[0], src_pt2[1], *to_client(*dis_loc), hold_s=0.22, steps=8, release=True)
+                post_click_drag_pickup(s1.hwnd, src_pt2[0], src_pt2[1], *to_client(*dis_loc), hold_s=0.22, steps=8, release=True)
                 time.sleep(0.35)
                 obs_dis = read_shared_safe(s1.home)["qa.e2e.obs"]
                 da2 = next(a for a in obs_dis["actors"] if a["pane"] == env_pane)
@@ -267,7 +267,7 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
                 # E2E-B3: Wooden dock drop classifies as land (swimming === false)
                 dock_loc = map_to_local(obs_dis["cam"], 565, 840)
                 src_pt3 = to_client(da2["screenX"], da2["screenY"] - 24)
-                post_double_click_hold_drag(s1.hwnd, src_pt3[0], src_pt3[1], *to_client(dock_loc[0], dock_loc[1] - 24), hold_s=0.22, steps=8, release=True)
+                post_click_drag_pickup(s1.hwnd, src_pt3[0], src_pt3[1], *to_client(dock_loc[0], dock_loc[1] - 24), hold_s=0.22, steps=8, release=True)
                 time.sleep(0.35)
                 obs_dock = read_shared_safe(s1.home)["qa.e2e.obs"]
                 dka = next(a for a in obs_dock["actors"] if a["pane"] == env_pane)
@@ -275,9 +275,9 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
                 record("E2E-B3", "environment", "Wooden dock (565,840)", "Real OS drag drop onto wooden dock", "Dock drop classifies as land (swimming=false)", f"region={dka.get('region')}, swimming={dka.get('swimming')}", "PASS" if ok_b3 else "FAIL")
 
                 # E2E-B1 + E2E-B2: Water drop -> swimming -> pickup while swimming -> land drop, plus water drop -> automatic shore recovery
-                water_loc = map_to_local(obs_dock["cam"], 560, 1020)
+                water_loc = map_to_local(obs_dock["cam"], 560, 965)
                 src_w = to_client(dka["screenX"], dka["screenY"] - 24)
-                post_double_click_hold_drag(s1.hwnd, src_w[0], src_w[1], *to_client(*water_loc), hold_s=0.22, steps=8, release=True)
+                post_click_drag_pickup(s1.hwnd, src_w[0], src_w[1], *to_client(*water_loc), hold_s=0.22, steps=8, release=True)
                 time.sleep(0.35)
                 s_sw = snap(s1, "b1-swimming.png")
                 # Refresh swimmer coords right after screenshot (swimmer moves while shot runs!)
@@ -290,17 +290,17 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
                 if entered_swim:
                     # Move pointer briefly away so hover-expanded label collapses off the swimmer's head
                     post_move(s1.hwnd, *to_client(20, 20))
-                    time.sleep(0.12)
+                    time.sleep(0.18)
                     obs_sw1 = read_shared_safe(s1.home)["qa.e2e.obs"]
                     swa = next(a for a in obs_sw1["actors"] if a["pane"] == env_pane)
-                    sw_pt = to_client(swa["screenX"], max(30, min(bounds["height"] - 16, swa["screenY"] - 20)))
+                    sw_pt = to_client(swa["screenX"], max(30, min(bounds["height"] - 20, swa["screenY"] - 24)))
                     land_pt = to_client(*map_to_local(obs_sw1["cam"], 736, 548))
-                    post_double_click_hold_drag(s1.hwnd, sw_pt[0], sw_pt[1], land_pt[0], land_pt[1], hold_s=0.22, steps=8, release=True)
+                    post_click_drag_pickup(s1.hwnd, sw_pt[0], sw_pt[1], land_pt[0], land_pt[1], hold_s=0.1, steps=8, release=True)
                     time.sleep(0.35)
                     obs_rescued = read_shared_safe(s1.home)["qa.e2e.obs"]
                     ra = next(a for a in obs_rescued["actors"] if a["pane"] == env_pane)
                     picked_from_swim = not ra.get("swimming")
-                record("E2E-B2", "environment", "Active swimmer in open ocean", "Real OS DblClick+Hold+Drag swimmer back to land", "Picks up swimmer cleanly and lands on safe ground", f"enteredSwim={entered_swim}, pickedAndLanded={picked_from_swim}", "PASS" if (entered_swim and picked_from_swim) else "FAIL")
+                record("E2E-B2", "environment", "Active swimmer in open ocean", "Real OS Click+Drag swimmer back to land", "Picks up swimmer cleanly and lands on safe ground", f"enteredSwim={entered_swim}, pickedAndLanded={picked_from_swim}", "PASS" if (entered_swim and picked_from_swim) else "FAIL")
 
                 # Wait briefly if still swimming before B1 fresh water drop + automatic shore recovery
                 for _ in range(18):
@@ -309,7 +309,7 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
                     time.sleep(0.3)
                 obs_now = read_shared_safe(s1.home)["qa.e2e.obs"]
                 cur_a = next(a for a in obs_now["actors"] if a["pane"] == env_pane)
-                post_double_click_hold_drag(s1.hwnd, *to_client(cur_a["screenX"], cur_a["screenY"] - 24), *to_client(*map_to_local(obs_now["cam"], 560, 1020)), hold_s=0.22, steps=8, release=True)
+                post_click_drag_pickup(s1.hwnd, *to_client(cur_a["screenX"], cur_a["screenY"] - 24), *to_client(*map_to_local(obs_now["cam"], 560, 1020)), hold_s=0.22, steps=8, release=True)
                 time.sleep(0.4)
                 entered2 = bool(next(a for a in read_shared_safe(s1.home)["qa.e2e.obs"]["actors"] if a["pane"] == env_pane).get("swimming"))
                 recovered = False
@@ -349,7 +349,7 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
                 z0 = (za["x"], za["y"])
                 zp0 = to_client(za["screenX"], za["screenY"] - 18)
                 zp1 = to_client(max(40, min(bounds["width"] - 40, za["screenX"] - 45)), max(45, min(bounds["height"] - 40, za["screenY"] - 10)))
-                post_double_click_hold_drag(s1.hwnd, zp0[0], zp0[1], zp1[0], zp1[1], hold_s=0.22, steps=6, release=True)
+                post_click_drag_pickup(s1.hwnd, zp0[0], zp0[1], zp1[0], zp1[1], hold_s=0.22, steps=6, release=True)
                 time.sleep(0.3)
                 za2 = next(a for a in read_shared_safe(s1.home)["qa.e2e.obs"]["actors"] if a["pane"] == za["pane"])
                 zdist = ((za2["x"] - z0[0]) ** 2 + (za2["y"] - z0[1]) ** 2) ** 0.5
@@ -457,7 +457,7 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
                 for idx, actor in enumerate(obs_f["actors"][:2]):
                     pt0 = to_client2(actor["screenX"], actor["screenY"] - 24)
                     pt1 = to_client2(dock_pts[idx][0], dock_pts[idx][1] - 24)
-                    post_double_click_hold_drag(s2.hwnd, pt0[0], pt0[1], pt1[0], pt1[1], hold_s=0.22, steps=8, release=True)
+                    post_click_drag_pickup(s2.hwnd, pt0[0], pt0[1], pt1[0], pt1[1], hold_s=0.22, steps=8, release=True)
                     time.sleep(0.3)
                 # Now click Fit Island so both docks and the full sea channel are visible during the natural voyage
                 post_click(s2.hwnd, *to_client2(bounds2["width"] - 22, 22))
@@ -566,7 +566,7 @@ def run_suite(package_dir: Path, output_dir: Path, groups: set[str], timeout_sca
             # Real OS drag water drop on fallback character (missing interact.png!)
             pt0 = to_client3(fb_a["screenX"], fb_a["screenY"] - 24)
             pt_w = to_client3(*map_to_local(obs3["cam"], 560, 1020))
-            post_double_click_hold_drag(s3.hwnd, pt0[0], pt0[1], pt_w[0], pt_w[1], hold_s=0.22, steps=8, release=True)
+            post_click_drag_pickup(s3.hwnd, pt0[0], pt0[1], pt_w[0], pt_w[1], hold_s=0.22, steps=8, release=True)
             time.sleep(0.45)
             obs3_sw = read_shared_safe(s3.home)["qa.e2e.obs"]
             fb_sw = obs3_sw["actors"][0]
