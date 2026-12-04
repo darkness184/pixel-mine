@@ -1,5 +1,19 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23L.5 checkpoint - 2026-12-04
+
+- Owner-authorized personal installation of runtime `e1054c895860d7fda7c3d8a3f8a1fd0c2013cf78`; branch `feat/interactive-character-environment`. Official package SHA-256 `11655A0387AC48ACB09FB4C586B181976EF8B9DBE1211596055B9A58562E8A7E` verified, along with approved review ZIP, payload and installed original hashes.
+- Installed exactly ten dependency-ordered atomic JS replacements, zero additions/deletions/PNG changes, through native hot reload. Persistent backup `C:/Users/youto/pixel-mine-backups/23l5-20261204-172321` contains adjacent executable Rollback.ps1/manifest.json, originals, state snapshots and verified checksum manifest. Previous backups retained.
+- Two safety rollbacks caught host-generated SDK declaration refreshes during checking. Generated declarations were restored to their exact original bytes; final full inventory has only the ten approved JS differences. Persistent rollback includes declaration preservation and passes disposable ten-file verification.
+- Three installed mod checks, 55 syntax checks, 531 Node tests, four Python detector tests and eight strict characters pass. 114 PNGs verified, sixteen themes and five timers preserved; zero host errors.
+- Three Spaces/six terminals, tab membership, installation-start focus, native process identities, personal provider-scope=false and Antigravity/Codex integration preserved. Settings/shared preferences restored byte-for-byte to immediate-pre-install values after temporary native UI verification; no appearance migration. Restore Opaque available but not invoked.
+- Native installed Cards/World, HUD, header context menu, app zoom reset/increments and guarded Effects popup verified with native commands/targeted OS messages. App zoom returned to 70%; World camera stayed at 50%. All verification overlays closed. Physical acceptance not claimed.
+- Actual visible-window DPI is now 144 / 150%; no display settings changed. Focused 70/100/110/120% app-zoom checks ran at that DPI. Full nine-zoom/four-camera 150%-DPI matrix and owner physical checks remain outstanding.
+- Report, full ten-file checksums, exact rollback command and owner checklist: [INSTALL-23L5.md](INSTALL-23L5.md). Private native screenshots/identity snapshots stay outside public source in the backup. No restart, host update, push, merge, tag, publication or Phase 24 work.
+- **23L.5 COMPLETE - CONSOLIDATED DESKTOP FIXES INSTALLED, OWNER ACCEPTANCE PENDING**
+
+---
+
 ## Task 23L.4.1 checkpoint - 2026-12-04
 
 - Started clean at `a3cc877e3479c8b981ab716c775356a44d41136f`; owner accepted Cards, viewport coverage, HUD, camera/pointer fixes and 23L.3 capability guard. Those implementations remain unchanged.
