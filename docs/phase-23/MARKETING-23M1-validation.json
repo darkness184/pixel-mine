@@ -1,0 +1,29 @@
+{
+  "nodeTests": 536,
+  "detectorTests": 4,
+  "strictCharacters": 8,
+  "productionSyntax": 55,
+  "sourceNativeModChecks": 3,
+  "artworkDigests": 114,
+  "themes": 16,
+  "timers": 5,
+  "runtimeChanges": 0,
+  "layoutThemeChanges": 0,
+  "previewChanged": false,
+  "officialArchiveUnchangedSha256": "83897C06394E8F33BEC985825BA0C022EB29F3EFF80817EAE7D4A0F361C90871",
+  "officialTagUnchanged": true,
+  "futureValidationPackage": {
+    "fileCount": 203,
+    "bytes": 17585306,
+    "sha256": "F9FF0E18FDD9493E6AA5D39E429216FE397AA7C497703271AFDCD187FEA43AE3",
+    "changedEntries": [
+      "README.md",
+      "RECIPE.md"
+    ],
+    "marketingImageEntries": 0
+  },
+  "privacyViolations": [],
+  "recipeTechnicalBodyUnchanged": true,
+  "readmeMediaLinksExist": true,
+  "nativeMetadata": "capture-provenance.json; isolated native RC.5, synthetic sessions, no physical-device acceptance claim"
+}

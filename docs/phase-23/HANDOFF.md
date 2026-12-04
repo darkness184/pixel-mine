@@ -1,5 +1,18 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23M.1 — Marketing showcase prepared for owner review (2026-12-04)
+
+- Local branch `docs/rc5-marketing-showcase`, based on public main `ec286bd03d7880a6a40b55933173fc42b204207e`. RC.5 remains published/frozen; no production JS, layout, theme, runtime artwork, personal Herdr, release tag/archive or remote metadata changes.
+- README/RECIPE use the owner's concise RPG-companion introduction and unchanged tagline. Dynamic GitHub Star badge and requested CTA added. Full technical recipe body and installation instructions retained; remote description command prepared, not executed.
+- Gallery **live JSON index now confirms the existing Pixel Mine listing** at `ec286bd`; previous static-page absence is not listing absence. Title/recipe-first-paragraph mapping verified from live fields; preview URL hash equals current root PNG. Live client supports one screened preview, repository URL and fetched star display. No documented custom Star action or extra-media configuration; optional upstream draft remains unsubmitted.
+- Sixteen matched authentic native theme captures; hero, focused Cards/World, eight-character collection, Creator workflow/picker illustration, sampled native motion GIF and three Gallery choices. A/B are clean native screenshots; C/hero/sheets are labelled promotional compositions. Root preview stays unchanged pending owner choice. Public proposed assets are in `docs/media/rc5/`.
+- Isolated extracted approved RC.5 production JS/PNG bytes unchanged. Measured DPI 150%, app zoom 100%, sidebar 540 logical px, 2078×1455 native frames. Synthetic disposable OSC sessions and auxiliary setup; no paid AI, real quota/account details or private transcripts. No physical-device acceptance claim; Creator illustration is not newly generated art, GIF uses sampled native animation with a targeted OS mouse-move, not physical-device evidence.
+- Fresh **536 Node / 4 detector tests**, **55 syntax**, **8 strict characters**, **3 source native checks**, panorama and strict deterministic public packaging/privacy checks pass. **114 digests / 16 themes / 5 timers** unchanged. Packager excludes all marketing image bytes. Scratch validation archive remains 203 files; only README/RECIPE text changes, +1,063 compressed bytes. Published official archive `83897C...90871` is untouched.
+- Review ZIP: `scratch/phase23/marketing-23m1/Task-23M1-owner-review.zip`; includes three preview choices, all proposed media/docs, findings, unsubmitted Star request, sanitized test results and changed-file manifest. Details: [MARKETING-23M1.md](MARKETING-23M1.md).
+- Pending owner: choose Gallery preview; approve README/RECIPE/media and repository description; decide separately about upstream request. No push/publication/live Gallery update or duplicate submission. Phase 24 has not started.
+- **23M.1 COMPLETE — MARKETING SHOWCASE READY FOR OWNER REVIEW**
+
+
 ## Task 23K.2 — RC.5 published; Phase 23 closed (2026-12-04)
 
 - **Publication verified:** [Pixel Mine v0.1.0-rc.5 — World Experience](https://github.com/darkness184/pixel-mine/releases/tag/v0.1.0-rc.5) is a public **prerelease**, not draft or stable. Published at `2026-12-04T15:37:05Z` using the exact approved release title and notes; the API body matches `docs/RELEASE-NOTES-v0.1.0-rc.5.md` after transport newline normalization.
