@@ -1,5 +1,35 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23L.1 checkpoint - 2026-12-04
+
+- **Owner Authorization:** Explicitly authorized personal installation of the supported Task `23L` features (`2aee5a52d5d87c7123c55233515246e357bf0d9b`, official `199`-file public package SHA-256 `E02229AB5909D7CE91603083B6AD0D49F2491452D3B00AAE9A7BD579E3CC2BCE`) for physical-device acceptance.
+- **Pre-Installation Layout Inspection:** Confirmed personal `$HOME/.config/herdr-app/layouts/pixel-mine.json` had zero unrelated user customizations; exact delta was line 19 `"content": { "mod": "tabs" }` → `"content": { "mod": "pixel-mine", "props": { "part": "tabs" } }`.
+- **Incremental Backup & Rollback:**
+  - Backup location: `C:\Users\youto\pixel-mine-backups\rc5-patch-23l1-20261204-143616` (`backup-manifest.json`, `files/`, `prefs-snapshot/{shared.json,settings.json}`, atomic `Rollback.ps1` with `0` PowerShell AST errors; all `14` prior backups preserved untouched).
+  - Exact rollback command: `powershell -ExecutionPolicy Bypass -File "C:\Users\youto\pixel-mine-backups\rc5-patch-23l1-20261204-143616\Rollback.ps1"` (restores the `5` replaced files atomically and removes the `2` newly added files).
+- **Installed Files (Atomic Sibling-Temp Install, `7 / 7` SHA-256 Match):**
+  - **2 Added** under `$HOME/.config/herdr-app/`:
+    - `mods/pixel-mine/desktop-controls.js` (`96FC1BB41E2BA7D6D966352C851F53BA78DEFE043B85E8BE743DA2DC443D04D1`)
+    - `mods/pixel-mine/tabs-bar.js` (`F36FD3E3CE19612A62A4A92C26B6DB8EFAD1B237EB278C4628478216132A8809`)
+  - **5 Replaced** under `$HOME/.config/herdr-app/`:
+    - `layouts/pixel-mine.json` (`3EDEEB973F49286E6F0CECB2E18CA06AD40617D51FAF2A1D07DD569EE25FE612`)
+    - `mods/pixel-mine/main.js` (`54E4D4EDB8E2FA55719AC358F04D658F9754E736AFEA3D64D834B193C4A84DB8`)
+    - `mods/pixel-mine-spaces/main.js` (`7E3EB152772894FC6E0B083F736B788F0EB4FDC5ED3071DE0479050603BBA23C`)
+    - `mods/pixel-mine-effects/main.js` (`53BDADB6178DDCBBF7F1C7470324A66699F9EF5FEEB9608A4D03DEE53418E25C`)
+    - `mods/pixel-mine-effects/mod.json` (`0C3BDCDBD2DB6F7E3D83BD58AAC3CEE28A823CC0951565F64454922E4BE62C97`)
+- **Post-Installation Native Verification:**
+  - `herdr-app check` on all 3 installed mods: **3 / 3 PASS** (`rc=0`).
+  - Live personal Herdr hot-reload (`herdr-app status`, host `0.1.19`): **0 host runtime errors** (`errors: []`, `overlays: []`), `layout: "pixel-mine"`, active Space `sp9753ff4e510ac40cf58f5dba7d8f2aaf` and active terminals preserved with zero restarts and no upstream app update accepted.
+  - Native zoom commands (`app.zoom_in`, `app.zoom_out`, `app.zoom_reset`) available; header `tabs` block routed to `pixel-mine` `part: "tabs"`; Visual Effects & Appearance controls available; Transparency remains disabled by default (`pixel-mine.appearance.v1` unset, `layoutOpaqueDefault: true`).
+  - Personal `provider-scope.js` preserved byte-identical (`AF69D8258B21CF95D8382A4BDF81F82ACB9C305B6A819FB7EAB1F34781E5BF28`); **114** PNGs, **16** themes, and **5** periodic timers unchanged.
+- **Preserved Known Limitations (Physical-Device Owner Acceptance Pending):**
+  1. Actual `Ctrl + wheel` behavior over Pixel Mine surfaces must be verified by the owner on the physical device (headless `GetKeyState(VK_CONTROL)` could not verify synthetic `Ctrl + wheel`).
+  2. `Ctrl + wheel` over native terminal panes remains unsupported by the current Herdr Desktop `0.1.19` host API (no `on_window_scroll_wheel`, no native terminal Ctrl+wheel zoom).
+  3. Review screenshots showed identical terminal background RGB values at `100%`, `85%`, `70%`, and `40%` opacity because `herdr-app shot` flattens the swapchain and `ImageGrab` fails in the non-interactive session; genuine desktop transparency and DWM blur require physical-device verification by the owner.
+- **Status:** **23L.1 COMPLETE — DESKTOP CONTROLS INSTALLED, OWNER ACCEPTANCE PENDING**
+
+---
+
 ## Task 23L checkpoint - 2026-12-04
 
 - **Starting Checkpoint:** `ed53eeaab83cf86b7fc5d0885df677a48026ef2e` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched at `1c33cb47e27b97e681203d8b02383f42f92ba5a1`).
