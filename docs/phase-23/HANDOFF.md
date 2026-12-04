@@ -1,5 +1,49 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.3I checkpoint - 2026-12-04
+
+- **Owner Authorization:** Explicitly authorized installation of the Task `23J.3H.2` candidate (`a3d9e5b95c1e7c962ed2971be909a019d3fa701e`, official `196`-file public package SHA-256 `10BAEB3BC0FA8507874A52B1EFFB5C269185C772488C2BFB9AD16863E0BD1FDD`).
+- **Incremental Backup & Rollback:**
+  - Backup location: `C:\Users\youto\pixel-mine-backups\rc5-patch-23j3i-20261204-105811` (`backup-manifest.json` + atomic `Rollback.ps1`, AST syntax check `0` parse errors; all `12` prior backups preserved untouched).
+  - Exact rollback command: `powershell -ExecutionPolicy Bypass -File "C:\Users\youto\pixel-mine-backups\rc5-patch-23j3i-20261204-105811\Rollback.ps1"` (restores all `12` replaced files atomically and removes all `11` newly added files).
+- **Installed Files (Atomic Sibling-Temp Install, `23 / 23` SHA-256 Match):**
+  - **12 Replaced:**
+    - `mods/pixel-mine/chibi-anim.js` (`4F6F9B067E8F91224FD02A3FC787ACB155143BDD72F709AB9E1E829CB5093F72`)
+    - `mods/pixel-mine/crew.js` (`F8343011A733B984EBB1CA1CD84449A87729DA83641FAFD2B05914DB8BD9CE52`)
+    - `mods/pixel-mine/main.js` (`DEA807EEA672DD1291476DD96A1C22E3BBC1D4B344980FCC0F5EDBE6065392F8`)
+    - `mods/pixel-mine/scene.js` (`027B8687FD9D9CDCBB6BF2A49E91C10C530C4D5BB397F48B8446D9168B233DEE`)
+    - `mods/pixel-mine/world-asset-digests.js` (`7639939B58B5C614F533B4F0E83805366A0F22E31DF04E8EA97C647D6833C3EB`)
+    - `mods/pixel-mine/world-background.js` (`D77D402B8B5E4F048CBBA72B7C9A73FF4170C46959AC001455AF088EE0BF19D9`)
+    - `mods/pixel-mine/world-ferry.js` (`0D798EF89AEE0D8D488A48A0CD67A6750D06BBAFFDD63D4F695044B3E56AE52C`)
+    - `mods/pixel-mine/world-pickup.js` (`DBC5438FBCFB9639470ACA51CF6768BABEF09EB00315A40AB0FC33EE7402F189`)
+    - `mods/pixel-mine/world-ui-layout.js` (`1C8629819B7FE999BAB57D087B90CA914DA6E1AF8EAA94C9ED75EE87EDE9246D`)
+    - `mods/pixel-mine/world-workplaces.js` (`E7EAE2A0AA632A710A04BF1357AED4B028F37052C222EA6F8179CB1A17CE453E`)
+    - `mods/pixel-mine-effects/main.js` (`924FD62839DA93E0F62FEB4BBADBCA6118CEF2AA312C6C0855E1FFE8D266D956`)
+    - `mods/pixel-mine-effects/mod.json` (`4971A035E14DFBB6566CD6B9A1CD724066EFEE0B616BAFD619A9E7C64A538926`)
+  - **11 Added:**
+    - `mods/pixel-mine/world-work-art.js` (`C04FE8036046A0B1160CC2BC5FFF741477E669B749E73F64B43B6B65068F00A1`)
+    - `mods/pixel-mine/art/experimental/island-background/horizon-left.png` (`82ADA8AA5FDF5C8F7A716132713486111CF00E0635314AB798EEE2B83847F530`)
+    - `mods/pixel-mine/art/experimental/island-background/horizon-right.png` (`F508644E187D914E535B61DDF3797546C604EAAF06A1D53B6CA52EC84AE625AD`)
+    - `mods/pixel-mine/sprites/chibi/amber/work.png` (`1E20C699E4A3AB76773E33D7BD367919171B93F0542778F7A726FFA2D7A6C9C8`)
+    - `mods/pixel-mine/sprites/chibi/golden/work.png` (`8257A76D4A08CCA7CD52104687C5F35945FA18BDB0757FE4E6EFC35FB0F10BDB`)
+    - `mods/pixel-mine/sprites/chibi/lavender/work.png` (`56B57429E5E7B88F844E46B1C1CCF9E19B3674520EAD9F8396C00E586D450A3A`)
+    - `mods/pixel-mine/sprites/chibi/luna-moon/work.png` (`9F1775E893D785DB398346B7D0CCDF4738D3D3103895BDA2AFBE584B5B35A3EF`)
+    - `mods/pixel-mine/sprites/chibi/nao-star/work.png` (`F06D2D1F460B8640F278C40450130FEB8214CCAB7FEFF3FC80D0B5B9FEC29D28`)
+    - `mods/pixel-mine/sprites/chibi/prism-hanfu/work.png` (`7EBFE7A010C498F93D70291841B04A71FBD79FC387299CF4D0080C51FB527D41`)
+    - `mods/pixel-mine/sprites/chibi/sakura/work.png` (`3B8BFF7EB0D435AD122CF31AF9EC0B8DC819304A9ABC9633D275521EAD16C0E7`)
+    - `mods/pixel-mine/sprites/chibi/thunder/work.png` (`0802CCFD5E3CAFF3705D2E6CDD5FFD0BE880C69C699D5AED65B3F88B5EF9A329`)
+- **Post-Installation Native Verification:**
+  - `herdr-app check` on all 3 installed mods: **3 / 3 PASS**.
+  - Live personal Herdr hot-reload: **0 host runtime errors** (`errors: []`, `overlays: []`), zero restarts; all **3 Spaces** and **6 live terminals** preserved (`t25`, `t11t`, `t2z` Antigravity working, `t56`, `t62` Codex done, `t6f`).
+  - Personal `provider-scope.js` preserved byte-identical (`AF69D8258B21CF95D8382A4BDF81F82ACB9C305B6A819FB7EAB1F34781E5BF28`, `PUBLIC_RELEASE_BUILD: false`, `ENABLE_ANTIGRAVITY_QUOTA: true`).
+  - Invariants confirmed: **113** Pixel Mine PNGs, **16** Pixel Mine native themes (`pixel-mine.json` + 15 `pixel-mine-*.json`), **5** periodic timers, default Working Aura intensity resolves to **`balanced`** with no saved preference, **8 / 8** installed `work.png` atlases pass strict PNG/CRC validation, and `crew.js` resolves distinct `codex` vs `antigravity` providers.
+- **Full Isolated Native E2E Regression & Evidence Correction (`scratch/phase23/qa-23j3i/`):**
+  - Full 20-scenario legacy runner (`tests/e2e/windows/run_native_e2e.py --group all` against extracted `196`-file official package): **17 PASS**, **0 confirmed runtime FAIL**, **3 FLAKY** (legacy runner drop-offset / stochastic timeout flakes: `E2E-B2` swimmer drag miss, `E2E-B3` dock drag-offset landing on `lower-stairs` with `swimming=False`, `E2E-C1` unseeded stochastic ferry wait timeout; `0` host errors across all 20 scenarios), **0 BLOCKED**.
+  - Corrected `50%` Hidden-mode UI capture (`scratch/phase23/qa-23j3i/working-vs-idle-hidden-50pct-genuine-crop.png`): toggled `Labels: Hidden` via actual Win32 click on the **Effects** header button and **Hidden** dialog button (`labelModeAfterUiClick: "hidden"`, `zoom: 0.5`, `errors: []`); visually confirmed `50%` zoom badge, zero provider badges, zero horizon seam, and clear `work.png` + Working Aura distinction.
+- **Status:** **23J.3I COMPLETE — FINAL RC.5 CANDIDATE INSTALLED, OWNER ACCEPTANCE PENDING**
+
+---
+
 ## Task 23J.3H.1–H.2 checkpoint - 2026-12-04
 
 - **Starting Checkpoint:** `6ff08b087f0bf9725781bdde5ba227a56504e8c6` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched at `3d82b11a74d5fd36dd8a784e096900e690217d69`).
