@@ -242,3 +242,21 @@ export function createHeaderNewMenuController({
     return true;
   };
 }
+
+// Herdr event/size callbacks use window pixels (OS DPI is already removed).
+// Element sizes and World camera projection use layout pixels. Never apply DPI here.
+function applicationZoom(zoom) {
+  return Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
+}
+export function layoutSize(size, zoom = 1) {
+  if (!size) return null;
+  const scale = applicationZoom(zoom);
+  return { width: size.width / scale, height: size.height / scale };
+}
+export function layoutPointerEvent(event, zoom = 1) {
+  if (!event) return event;
+  const scale = applicationZoom(zoom);
+  const point = value => value ? { ...value, x: value.x / scale, y: value.y / scale } : value;
+  return { ...event, position: point(event.position), local_position: point(event.local_position),
+    bounds: event.bounds ? { ...point(event.bounds), ...layoutSize(event.bounds, scale) } : event.bounds };
+}

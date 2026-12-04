@@ -124,8 +124,8 @@ export function stageCameraTransform(params) {
 
 export class WorldStageController {
   constructor({ width = 377, height = 400, mode = 'explore', zoom = DEFAULT_ZOOM } = {}) {
-    this.width = Math.max(120, Math.round(width));
-    this.height = Math.max(120, Math.round(height));
+    this.width = Math.max(1, Math.round(width));
+    this.height = Math.max(1, Math.round(height));
     this.cam = new IslandCamera({ width: this.width, height: this.height, mode, zoom });
     this.spriteSize = this.computeSpriteSize();
     this.space = null;
@@ -254,8 +254,8 @@ export class WorldStageController {
 
   // Sync worker registrations in canonical map space; camera pan/zoom/resize NEVER mutates worker (x, y).
   sync({ space, keys, width, height, mode, motion, social, activities, savedPreference } = {}) {
-    const nextWidth = Number.isFinite(width) ? Math.max(120, Math.round(width)) : this.width;
-    const nextHeight = Number.isFinite(height) ? Math.max(120, Math.round(height)) : this.height;
+    const nextWidth = Number.isFinite(width) ? Math.max(1, Math.round(width)) : this.width;
+    const nextHeight = Number.isFinite(height) ? Math.max(1, Math.round(height)) : this.height;
     if (this.space !== space) {
       this.slots.clear();
       this.actors.clear();

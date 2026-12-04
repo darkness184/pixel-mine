@@ -76,6 +76,7 @@ import {
   readAppearance,
   restoreOpaqueLayout,
   surfaceBackground,
+  layoutSize, layoutPointerEvent,
 } from './desktop-controls.js';
 import { PixelMineTabsController } from './tabs-bar.js';
 
@@ -1693,6 +1694,7 @@ export default class Mine extends View {
       },
     }, t));
     const trackWorker = (worker, event, opts = {}) => {
+      event = layoutPointerEvent(event, settings().zoom);
       if (opts.cx) this._cx = opts.cx;
       this.pressedWorldWorker = worker;
       if (experimentalStage) {
@@ -1718,6 +1720,7 @@ export default class Mine extends View {
       this.commitWorkerFocus(worker, cx2);
     };
     const focusWorker = (worker, cx2, opts = {}) => {
+      opts = { ...opts, event: layoutPointerEvent(opts.event, settings().zoom) };
       if (cx2) this._cx = cx2;
       const pressed = this.pressedWorldWorker;
       this.pressedWorldWorker = null;
@@ -1832,7 +1835,7 @@ export default class Mine extends View {
       });
       const spacesH = find(rootLayout, 'spaces')?.size?.px ?? 184;
       const stageDims = computeStageDimensions({
-        measuredBox: this._measuredStageBox,
+        measuredBox: layoutSize(this._measuredStageBox, settings().zoom),
         fallbackWidth: width,
         spacesH,
         toolbarH: 0,
@@ -1997,6 +2000,7 @@ export default class Mine extends View {
           now,
           stageFocus: this.stageFocus,
           onCharacterMouseUp: (event, opts) => {
+            event = layoutPointerEvent(event, settings().zoom);
             if (opts?.cx) this._cx = opts.cx;
             this.characterClickPress.move(event?.position);
             if (opts?.worker && !opts?.fromLabel) {
@@ -2028,11 +2032,11 @@ export default class Mine extends View {
           camFocus: this.camFocus,
           onStageResize: (size, cx2) => {
             if (!size || !Number.isFinite(size.width) || !Number.isFinite(size.height)) return;
-            const nw = Math.floor(size.width);
-            const nh = Math.floor(size.height);
-            if (nw < 120 || nh < 120) return;
+            const nw = size.width;
+            const nh = size.height;
+            if (nw <= 0 || nh <= 0) return;
             const prev = this._measuredStageBox;
-            if (!prev || Math.abs(prev.width - nw) >= 2 || Math.abs(prev.height - nh) >= 2) {
+            if (!prev || Math.abs(prev.width - nw) >= 0.5 || Math.abs(prev.height - nh) >= 0.5) {
               this._measuredStageBox = { width: nw, height: nh };
               cx2.notify();
             }
@@ -2080,6 +2084,7 @@ export default class Mine extends View {
           },
           isDraggingMap: !!this.mapPointer?.isDragging(),
           onStageMouseDown: (event, cx2) => {
+            event = layoutPointerEvent(event, settings().zoom);
             this.characterClickPress.cancel();
             this.pressedWorldWorker = null;
             const pos = event?.position;
@@ -2089,6 +2094,7 @@ export default class Mine extends View {
             }
           },
           onStageMouseMove: (event, cx2) => {
+            event = layoutPointerEvent(event, settings().zoom);
             this.characterClickPress.move(event?.position);
             if (!this.mapPointer?.isActive()) {
               if (this.worldProximity && event?.local_position && !this.pressedWorldWorker) {
@@ -2132,6 +2138,7 @@ export default class Mine extends View {
             }
           },
           onStageMouseUp: (event, cx2) => {
+            event = layoutPointerEvent(event, settings().zoom);
             if (event) this.characterClickPress.move(event.position);
             else {
               this.characterClickPress.cancel();
@@ -2142,6 +2149,7 @@ export default class Mine extends View {
             if (wasDragging) { this.saveCameraPreference(spaceId); cx2.notify(); }
           },
           onStageWindowMouseMove: (event, cx2) => {
+            event = layoutPointerEvent(event, settings().zoom);
             if (cx2) this._cx = cx2;
             if (!this.worldPickup?.isGestureActive()) return;
             const res = this.worldPickup.onWindowMouseMove({
@@ -2156,6 +2164,7 @@ export default class Mine extends View {
             }
           },
           onStageWindowMouseUp: (event, cx2) => {
+            event = layoutPointerEvent(event, settings().zoom);
             if (cx2) this._cx = cx2;
             if (!this.worldPickup?.isGestureActive()) return;
             const res = this.worldPickup.releaseDrop({
@@ -2195,6 +2204,7 @@ export default class Mine extends View {
             }
           },
           onStageWheel: (event, cx2) => {
+            event = layoutPointerEvent(event, settings().zoom);
             if (!event) return;
             if (this.globalZoomWheel?.(event)) {
               cx2.stop_propagation();
@@ -2303,13 +2313,14 @@ export default class Mine extends View {
       .bg(t.surface).text_size(12).text_color(t.muted ?? t.dim).child('No miners in this shaft · open a terminal')));
 
     const fallback = Number.isFinite(width) ? width : 395;
-    const grid = cardLayout((this.cardContentWidth ?? fallback - 2 * CARD_PADDING) - 8, crew.length);
+    const grid = cardLayout((this.cardContentWidth != null
+      ? this.cardContentWidth / (settings().zoom || 1) : fallback - 2 * CARD_PADDING) - 8, crew.length);
     const quotaFor = worker => space?.machine ? null : this.visibleQuota?.[worker.quotaProvider];
     const modelFor = worker => this.screenModels?.get(animationKey(worker)) ?? reportedModels.get(worker.address);
     return root.child(content.child(v_flex().id('miner-grid-area').w_full().flex_1().min_h(0)
       .on_size_change((size, ctx) => {
         if (!Number.isFinite(size?.width)) return;
-        const measured = Math.floor(size.width);
+        const measured = size.width;
         if (measured <= 0 || measured === this.cardContentWidth) return;
         this.cardContentWidth = measured;
         ctx.notify();

@@ -239,11 +239,11 @@ export function computeStageDimensions({
   shelfH = COMPACT_SHELF_HEIGHT,
   mode = 'explore',
 } = {}) {
-  const measuredW = Number.isFinite(measuredBox?.width) && measuredBox.width >= 120
-    ? Math.floor(measuredBox.width)
+  const measuredW = Number.isFinite(measuredBox?.width) && measuredBox.width > 0
+    ? Math.round(measuredBox.width)
     : null;
-  const measuredH = Number.isFinite(measuredBox?.height) && measuredBox.height >= 120
-    ? Math.floor(measuredBox.height)
+  const measuredH = Number.isFinite(measuredBox?.height) && measuredBox.height > 0
+    ? Math.round(measuredBox.height)
     : null;
 
   const width = measuredW ?? Math.max(120, Math.round((Number.isFinite(fallbackWidth) ? fallbackWidth : 395) - 18));
@@ -257,21 +257,22 @@ export function computeStageDimensions({
   if (mode === 'overview') {
     // Contain-fit panel sized sensibly around the 3:2 island so Overview avoids giant vertical letterbox bars
     const idealOverviewH = Math.max(168, Math.round((width * 2) / 3) + 16);
-    const height = Math.max(120, Math.min(availH, idealOverviewH));
+    const height = Math.max(1, Math.min(availH, idealOverviewH));
     return { width, height, availableHeight: availH, measured: measuredW !== null && measuredH !== null };
   }
 
   return {
     width,
-    height: Math.max(120, availH),
+    height: Math.max(1, availH),
     availableHeight: availH,
     measured: measuredW !== null && measuredH !== null,
   };
 }
 
 export function computeWorldHudBounds(width, height) {
-  const inset = 8;
-  const size = 32;
+  const short = height < 88;
+  const inset = short ? 4 : 8;
+  const size = short ? 28 : 32;
   const topRightWidth = 52 + 4 + size;
   const bottomLeftWidth = 2 * size + 4;
   const bottom = height - inset - size;
