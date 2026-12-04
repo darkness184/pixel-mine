@@ -190,7 +190,7 @@ test('23L.3: Windows transparency capability guard disables unsupported writes a
   customized.children[1].children[0].background = '#221122'; // custom solid 6-digit hex color must be preserved
   customized.children[1].children[1].children[0].content.pane.background = '#201310b3';
 
-  const restored = restoreOpaqueLayout(customized);
+  const restored = restoreOpaqueLayout(customized, { canvas: '#201310', chrome: '#201310', background: '#201310' });
   assert.equal(restored.changed, true);
   assert.deepEqual(restored.layout.theme, { light: 'pixel-mine-amber-light', dark: 'pixel-mine-amber' });
   assert.equal(restored.layout.window_blur, undefined);

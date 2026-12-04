@@ -461,6 +461,12 @@ export default class Mine extends View {
     return detectDesktopTransparencyCapability({ platform, hostCapabilities });
   }
 
+  appearanceRestorationState() {
+    if (checking() || shared('layout') !== 'pixel-mine') return { available: false, needed: false };
+    try { return { available: true, needed: restoreOpaqueLayout(layout(), theme()).changed }; }
+    catch { return { available: false, needed: false }; }
+  }
+
   effectPreferences() {
     if (this._closed) return null;
     return {
@@ -472,6 +478,7 @@ export default class Mine extends View {
       workingAuraIntensity: normalizeWorkingAuraIntensity(this.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), DEFAULT_WORKING_AURA_INTENSITY),
       appearance: readAppearance(shared),
       appearanceCapability: this.appearanceCapability(),
+      ...(!this.appearanceCapability().supported ? { appearanceRestoration: this.appearanceRestorationState() } : {}),
     };
   }
 
@@ -511,15 +518,11 @@ export default class Mine extends View {
     if (this._closed) return false;
     const capability = this.appearanceCapability();
     if (!capability.supported) {
-      const prev = readAppearance(shared);
-      setShared(APPEARANCE_KEY, { ...prev, enabled: false });
-      this._lastAppearanceSig = null;
-      try {
-        if (!checking() && shared('layout') === 'pixel-mine') {
-          const { layout: nextLayout, changed } = restoreOpaqueLayout(layout());
-          if (changed && nextLayout) run('layout.set', { layout: nextLayout });
-        }
-      } catch {}
+      if (!this.appearanceRestorationState().available) return false;
+      // The capability guard ignores saved transparency preferences on this host.
+      // Keep the entire profile for future supported hosts; clean only the layout.
+      const { layout: nextLayout, changed } = restoreOpaqueLayout(layout(), theme());
+      if (changed && nextLayout) run('layout.set', { layout: nextLayout });
       cx?.notify?.();
       return true;
     }

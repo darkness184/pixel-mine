@@ -9,6 +9,7 @@ let mockProps = { part: 'mine' };
 let mockChecking = true;
 let mockWindow = null;
 let mockLayout = null;
+let mockThemeOverrides = {};
 
 function makeElement() {
   const el = {
@@ -85,7 +86,7 @@ const modules = {
     export const machines = () => [];
     export const run = (cmd, args) => { globalThis.__testRunCalls.push([cmd, args]); return null; };
     export const settings = () => ({ dark: true });
-    export const theme = () => ({ chrome: '#171326', surface: '#241C35', raised: '#302440', border: '#4A3B60', foreground: '#F5F0FF', dim: '#9A8FB8', accent: '#B77BEE', hover: '#3B2C51', popover: '#1E172E' });
+    export const theme = () => ({ canvas: '#171326', background: '#171326', chrome: '#171326', surface: '#241C35', raised: '#302440', border: '#4A3B60', foreground: '#F5F0FF', dim: '#9A8FB8', accent: '#B77BEE', hover: '#3B2C51', popover: '#1E172E', ...globalThis.__testThemeOverrides() });
     export const props = () => globalThis.__testProps();
     export const openOverlay = () => 'ov-1';
     export const closeOverlay = () => null;
@@ -114,6 +115,7 @@ globalThis.__testProps = () => mockProps;
 globalThis.__testChecking = () => mockChecking;
 globalThis.__testWindow = () => mockWindow;
 globalThis.__testLayout = () => mockLayout;
+globalThis.__testThemeOverrides = () => mockThemeOverrides;
 
 const hook = registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -203,7 +205,7 @@ function makeCx() {
   };
 }
 
-function resetEnv({ local = {}, shared = {}, check = true, win = null, lay = null } = {}) {
+function resetEnv({ local = {}, shared = {}, check = true, win = null, lay = null, themeColors = {} } = {}) {
   sharedStore.clear();
   for (const [k, v] of Object.entries(shared)) sharedStore.set(k, v);
   sharedWrites.length = 0;
@@ -212,6 +214,7 @@ function resetEnv({ local = {}, shared = {}, check = true, win = null, lay = nul
   mockChecking = check;
   mockWindow = win;
   mockLayout = lay;
+  mockThemeOverrides = themeColors;
   const localStore = makeStorage(local);
   const sessionStore = makeStorage();
   globalThis.localStorage = localStore;
@@ -472,7 +475,7 @@ test('12. character clicks share one animation wake and clear it when interactio
   await mine.close();
 });
 
-test('13. 23L.3 Windows capability guard disables unsupported transparency controls and safely restores opaque layout while preserving saved preferences', async () => {
+test('13. Windows capability guard hides unsupported controls and restores opaque layout while preserving all saved preferences', async () => {
   const translucentLayout = {
     theme: { light: 'pixel-mine-amber-light', dark: 'pixel-mine-amber' },
     window_blur: true,
@@ -493,6 +496,7 @@ test('13. 23L.3 Windows capability guard disables unsupported transparency contr
     check: false,
     win: { platform: 'windows' },
     lay: translucentLayout,
+    themeColors: { canvas: '#201310', chrome: '#201310', background: '#201310' },
     shared: {
       layout: 'pixel-mine',
       'pixel-mine.appearance.v1': { enabled: true, opacity: 70, blur: true },
@@ -506,12 +510,12 @@ test('13. 23L.3 Windows capability guard disables unsupported transparency contr
   assert.equal(mine.syncAppearanceLayout(), false);
   assert.equal(runCalls.length, 0);
 
-  // Popup renders disabled controls, explanatory note, and enabled Restore Opaque button.
+  // Unsupported controls are absent; restoration is based on actual layout fields.
   const tree = popup.render();
-  assert.deepEqual(findById(tree, 'popup-appearance-transparency')._text, ['Unavailable']);
-  assert.equal(findById(tree, 'popup-appearance-transparency')._handlers.on_click, undefined);
-  assert.equal(findById(tree, 'popup-appearance-blur')._handlers.on_click, undefined);
-  assert.ok(findById(tree, 'popup-appearance-unsupported-note')._text[0].includes('Unavailable on Windows'));
+  assert.equal(findById(tree, 'popup-appearance-transparency'), null);
+  assert.equal(findById(tree, 'popup-appearance-blur'), null);
+  for (const pct of [40,70,85,100]) assert.equal(findById(tree, 'popup-appearance-preset-'+pct), null);
+  assert.ok(findById(tree, 'popup-appearance-unsupported-note')._text[0].includes('upstream Herdr'));
   assert.deepEqual(findById(tree, 'popup-appearance-reset')._text, ['Restore Opaque']);
   assert.equal(typeof findById(tree, 'popup-appearance-reset')._handlers.on_click, 'function');
 
@@ -519,9 +523,9 @@ test('13. 23L.3 Windows capability guard disables unsupported transparency contr
   assert.equal(popup.setAppearance({ enabled: true, opacity: 40 }, popupCx), false);
   assert.deepEqual(sharedStore.get('pixel-mine.appearance.v1'), { enabled: true, opacity: 70, blur: true });
 
-  // Clicking Restore Opaque restores opaque semantic layout while preserving saved opacity & blur.
+  // Clicking Restore Opaque restores layout only; retain enabled/opacity/blur for future hosts.
   findById(tree, 'popup-appearance-reset')._handlers.on_click({}, popupCx);
-  assert.deepEqual(sharedStore.get('pixel-mine.appearance.v1'), { enabled: false, opacity: 70, blur: true });
+  assert.deepEqual(sharedStore.get('pixel-mine.appearance.v1'), { enabled: true, opacity: 70, blur: true });
   assert.equal(runCalls.length, 1);
   assert.equal(runCalls[0][0], 'layout.set');
   const nextLayout = runCalls[0][1].layout;
@@ -536,4 +540,41 @@ test('13. 23L.3 Windows capability guard disables unsupported transparency contr
 
   await popup.close();
   await mine.close();
+});
+
+test('23L.6: already opaque confirmation, repeated restore and saved future preferences are idempotent', async()=>{
+ const saved={enabled:true,opacity:67,blur:false,futureOption:'retain'};
+ resetEnv({check:false,win:{platform:'windows'},lay:{id:'root',background:'#aabbccff',window_blur:false,terminal_opacity:1},shared:{layout:'pixel-mine','pixel-mine.appearance.v1':saved}});
+ const {mine}=mountMine();const {popup,cx}=mountPopup();sharedWrites.length=0;runCalls.length=0;
+ assert.equal(findById(popup.render(),'popup-appearance-reset'),null);
+ assert.deepEqual(findById(popup.render(),'popup-appearance-opaque-status')._text,['Layout is already opaque.']);
+ assert.equal(popup.resetAppearance(cx),true);assert.equal(popup.resetAppearance(cx),true);
+ assert.equal(runCalls.length,0);assert.equal(sharedWrites.length,0);assert.deepEqual(sharedStore.get('pixel-mine.appearance.v1'),saved);
+ await popup.close();await mine.close();
+});
+
+test('23L.6: restoration confirms actual applied layout, preserves colors and avoids stale host context', async()=>{
+ const saved={enabled:true,opacity:70,blur:true};
+ resetEnv({check:false,win:{platform:'windows'},lay:{id:'root',background:'#aabbcc70',window_blur:true,terminal_opacity:.4,theme:'custom',children:[{id:'sidebar',background:'#44556680',size:{px:418}}]},shared:{layout:'pixel-mine','pixel-mine.appearance.v1':saved}});
+ const {mine}=mountMine();const {popup,cx}=mountPopup();mine._cx={notify(){throw Error('stale host context')}};sharedWrites.length=0;runCalls.length=0;
+ assert.ok(findById(popup.render(),'popup-appearance-reset'));
+ assert.equal(popup.resetAppearance(cx),true);assert.equal(runCalls.length,1);
+ // A submitted native command is not proof of application: keep restore until the layout changes.
+ assert.ok(findById(popup.render(),'popup-appearance-reset'));
+ mockLayout=runCalls[0][1].layout;
+ assert.equal(mockLayout.background,'#aabbcc');assert.equal(mockLayout.children[0].background,'#445566');assert.equal(mockLayout.terminal_opacity,1);assert.equal(mockLayout.theme,'custom');
+ assert.equal(findById(popup.render(),'popup-appearance-reset'),null);
+ assert.equal(popup.resetAppearance(cx),true);assert.equal(runCalls.length,1);assert.equal(sharedWrites.length,0);assert.deepEqual(sharedStore.get('pixel-mine.appearance.v1'),saved);
+ await popup.close();await mine.close();
+});
+
+test('23L.6: absent layout owner cannot claim restore success or discard preferences; supported hosts keep controls',async()=>{
+ resetEnv({win:{platform:'windows'},shared:{'pixel-mine.appearance.v1':{enabled:true,opacity:70,blur:true}}});
+ const {popup,cx}=mountPopup();sharedWrites.length=0;
+ assert.equal(popup.resetAppearance(cx),false);assert.equal(sharedWrites.length,0);assert.equal(findById(popup.render(),'popup-appearance-reset'),null);
+ await popup.close();
+ resetEnv({win:{platform:'windows',capabilities:{desktopTransparency:true}}});
+ const other=mountPopup();const tree=other.popup.render();
+ for(const id of ['popup-appearance-transparency','popup-appearance-blur','popup-appearance-preset-40','popup-appearance-preset-70','popup-appearance-preset-85','popup-appearance-preset-100'])assert.ok(findById(tree,id));
+ await other.popup.close();
 });

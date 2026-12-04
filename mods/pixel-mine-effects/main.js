@@ -107,6 +107,7 @@ export default class EffectsPanel extends View {
               workingAuraIntensity: normalizeAuraIntensity(prefs.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), 'balanced'),
               appearance: normalizeAppearance(prefs.appearance ?? shared(APPEARANCE_KEY)),
               appearanceCapability: prefs.appearanceCapability ?? detectAppearanceCapability(),
+              ...(prefs.appearanceRestoration ? { appearanceRestoration: prefs.appearanceRestoration } : {}),
             };
           }
         }
@@ -208,18 +209,17 @@ export default class EffectsPanel extends View {
     const host = liveHost();
     if (host && typeof host.resetAppearancePreference === 'function') {
       try {
-        host.resetAppearancePreference(host._cx ?? { notify() {} });
+        // Use this event's live context, not the host's captured context.
+        const applied = host.resetAppearancePreference(cx) === true;
         cx?.notify?.();
-        return true;
-      } catch {}
+        return applied;
+      } catch { cx?.notify?.(); return false; }
     }
-    const cap = this.currentPreferences().appearanceCapability;
-    if (!cap?.supported) {
-      const prev = normalizeAppearance(shared(APPEARANCE_KEY));
-      setShared(APPEARANCE_KEY, { ...prev, enabled: false });
-    } else {
-      setShared(APPEARANCE_KEY, { enabled: false, opacity: 85, blur: true });
+    if (!this.currentPreferences().appearanceCapability?.supported) {
+      cx?.notify?.();
+      return false; // No layout owner: never claim that changing a preference restored it.
     }
+    setShared(APPEARANCE_KEY, { enabled: false, opacity: 85, blur: true });
     cx?.notify?.();
     return true;
   }
@@ -234,7 +234,7 @@ export default class EffectsPanel extends View {
   }
   render() {
     const t = theme();
-    const { ambient, interactions: interact, skillVfx, labelMode, workingAura, workingAuraIntensity, appearance, appearanceCapability } = this.currentPreferences();
+    const { ambient, interactions: interact, skillVfx, labelMode, workingAura, workingAuraIntensity, appearance, appearanceCapability, appearanceRestoration } = this.currentPreferences();
     const row = (title, sub, id, enabled, onToggle) => v_flex().gap(4).p(7).rounded(6).bg(t.surface).border_1().border_color(t.border)
       .child(h_flex().justify_between().items_center().gap(8)
         .child(v_flex().flex_1().min_w(0).gap(1)
@@ -289,7 +289,7 @@ export default class EffectsPanel extends View {
     const appEnabled = appSupported && appearance.enabled;
     const appOpacity = appearance.opacity;
     const appBlur = appearance.blur;
-    const appearanceRow = v_flex().gap(6).p(7).rounded(6).bg(t.surface).border_1().border_color(t.border)
+    const supportedAppearanceRow = () => v_flex().gap(6).p(7).rounded(6).bg(t.surface).border_1().border_color(t.border)
       .child(h_flex().justify_between().items_center().gap(8)
         .child(v_flex().flex_1().min_w(0).gap(1)
           .child(div().text_size(12).font_semibold().text_color(t.foreground).child('Window Transparency'))
@@ -350,6 +350,21 @@ export default class EffectsPanel extends View {
           .text_size(11).font_semibold().cursor_pointer().hover(s => s.bg(t.hover))
           .on_click((_e, cx) => this.resetAppearance(cx))
           .child(appSupported ? 'Reset' : 'Restore Opaque')));
+    const restoration = appearanceRestoration ?? { available: false, needed: false };
+    const appearanceRow = appSupported ? supportedAppearanceRow() : v_flex().gap(6).p(7).rounded(6)
+      .bg(t.surface).border_1().border_color(t.border)
+      .child(div().text_size(12).font_semibold().child('Window Appearance'))
+      .child(div().id('popup-appearance-unsupported-note').text_size(11).text_color(t.dim)
+        .child('Windows transparency and blur require upstream Herdr support. Preferences are saved.'))
+      .child(div().id('popup-appearance-opaque-status').text_size(11).text_color(t.foreground)
+        .child(!restoration.available ? 'Open the Pixel Mine view to inspect appearance.'
+          : restoration.needed ? 'Legacy transparency settings remain in this layout.' : 'Layout is already opaque.'))
+      .when(restoration.available && restoration.needed, el => el.child(
+        div().id('popup-appearance-reset').px(8).py(4).rounded(5).border_1()
+          .bg(t.raised).border_color(t.border).text_color(t.foreground).text_size(11)
+          .cursor_pointer().hover(s => s.bg(t.hover))
+          .on_click((_e, cx) => this.resetAppearance(cx)).child('Restore Opaque')));
+
 
     return v_flex().size_full().gap(7).p(10).bg(t.popover ?? t.chrome).text_color(t.foreground)
       .on_scroll_wheel((e, cx) => {
