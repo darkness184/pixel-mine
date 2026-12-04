@@ -4,6 +4,19 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
+## Local marketing review — Task 23M.1 (2026-12-04)
+
+`docs/rc5-marketing-showcase` prepares native RC.5 media, concise README/RECIPE branding,
+a dynamic Star badge and three Gallery preview alternatives. Owner review only: root
+preview, repository description, public main, release/tag/archive and personal Herdr
+remain unchanged. The live Gallery JSON index confirms Pixel Mine's existing listing;
+the earlier static-page-only absence is superseded by this evidence. No duplicate
+submission or live update. See [marketing report](phase-23/MARKETING-23M1.md).
+
+Fresh checks retain 536 Node tests, four detector tests, 55 syntax checks, eight strict
+characters, three source native mod checks, 114 PNG digests, sixteen themes and five
+timers. All marketing images stay outside runtime archives. Phase 24 remains deferred.
+
 ## Current release — RC.5 published; Phase 23 closed (2026-12-04)
 
 **Published prerelease:** [v0.1.0-rc.5 — World Experience](https://github.com/darkness184/pixel-mine/releases/tag/v0.1.0-rc.5).

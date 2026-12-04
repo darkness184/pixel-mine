@@ -2,11 +2,15 @@
 
 **Your agents. Your characters. Your world.**
 
-## TL;DR
+[![Star Pixel Mine on GitHub](https://img.shields.io/github/stars/darkness184/pixel-mine?style=for-the-badge&logo=github&label=Star%20Pixel%20Mine&color=B77BEE)](https://github.com/darkness184/pixel-mine)
 
-Pixel Mine is a visual workspace for Herdr Desktop that turns your AI coding agents into animated pixel-art characters. Monitor agent activity, customize your workspace, and stay focused.
+Enjoy Pixel Mine? Give it a star on GitHub!
 
-![Pixel Mine — Your agents. Your characters. Your world.](preview.png)
+Turn your coding agents into living RPG companions. Explore an interactive pixel-art world, create custom animated characters, and personalize your Herdr workspace with 16 theme variants.
+
+![Pixel Mine RC.5: Sakura Island companions beside eight elemental RPG Cards](docs/media/rc5/hero.webp)
+
+*Promotional composition of native RC.5 captures. Demo activity is synthetic; the UI and artwork are real.*
 
 ## Quick Start
 
@@ -40,15 +44,44 @@ See the [RC.5 release notes](docs/RELEASE-NOTES-v0.1.0-rc.5.md) and [changelog](
 - Optional Codex quota monitoring.
 - AI-assisted custom character creation.
 
-## Screenshots & Demo
+## World Experience
 
-![Global Agent Monitor — Space Tree, Attention First & Direct Navigation](docs/media/global-monitor-showcase.png)
+Give your agents a place to work, wander and unwind. Explore Sakura Island and Quiet Hideout Island, watch companions swim or take the ferry, and shape their personalities. Click a character to focus its terminal; press and drag to pick it up.
 
-![Cards View and Sakura Island World View](docs/media/cards-world-showcase.png)
+![Native Sakura Island World with companions, the ferry dock, camera controls and Quiet Hideout Island](docs/media/rc5/world-showcase.webp)
 
-![Space Material Picker and Adaptive Character Theme Picker](docs/media/pickers-showcase.png)
+## RPG companions beside your terminals
 
-![Pixel Mine Live Demo](docs/media/gameplay-demo.gif)
+Eight distinct characters, elemental Premium Cards and readable Working, Idle and Completed states. Character reactions stay separate from the agent's reported status.
+
+![All eight native Premium RPG Cards with character selectors and distinct status indicators](docs/media/rc5/cards-showcase.webp)
+
+![Thunder Kimono, Solar Lantern, Amber Swordplay, Lavender Hacker, Sakura Mage, Nao Star, Luna Moon and Prism Hanfu in native Cards](docs/media/rc5/character-collection.webp)
+
+## Make the workspace yours
+
+Eight character theme families, each with Light and Dark appearances. Choose a family without losing your appearance preference.
+
+![All sixteen native Pixel Mine theme appearances, captured at matching dimensions, zoom and DPI](docs/media/rc5/theme-collection.webp)
+
+| Theme family | Dark | Light |
+| --- | --- | --- |
+| Violet Thunder | [View](docs/media/rc5/themes/thunder-dark.webp) | [View](docs/media/rc5/themes/thunder-light.webp) |
+| Golden Radiance | [View](docs/media/rc5/themes/golden-dark.webp) | [View](docs/media/rc5/themes/golden-light.webp) |
+| Crimson Ember | [View](docs/media/rc5/themes/amber-dark.webp) | [View](docs/media/rc5/themes/amber-light.webp) |
+| Cyber Lavender | [View](docs/media/rc5/themes/lavender-dark.webp) | [View](docs/media/rc5/themes/lavender-light.webp) |
+| Sakura | [View](docs/media/rc5/themes/sakura-dark.webp) | [View](docs/media/rc5/themes/sakura-light.webp) |
+| Starlight Dream | [View](docs/media/rc5/themes/nao-star-dark.webp) | [View](docs/media/rc5/themes/nao-star-light.webp) |
+| Frozen Moon | [View](docs/media/rc5/themes/luna-moon-dark.webp) | [View](docs/media/rc5/themes/luna-moon-light.webp) |
+| Prismatic Harmony | [View](docs/media/rc5/themes/prism-hanfu-dark.webp) | [View](docs/media/rc5/themes/prism-hanfu-light.webp) |
+
+## A little life between tasks
+
+![Native RC.5 companion animation in Sakura Island](docs/media/rc5/world-motion-demo.gif)
+
+*Sampled native RC.5 animation from a disposable demo, with OS-generated pointer motion. This is not physical-device acceptance or proof of naturally occurring ferry boarding.*
+
+The screenshots use a disposable demo project and synthetic local activity. No private terminals, account details or quota data are shown. Hero and collection sheets are labelled compositions; feature views are native crops. [Capture details](docs/media/rc5/README.md).
 
 ## Create Your Own Character
 
@@ -59,6 +92,10 @@ Create a white-haired ice mage with snowflake magic and a floating crystal.
 ```
 
 Standard atlas/walk packs remain supported; dedicated interaction and Working atlases are optional and shared reactions use the character's own artwork.
+
+![Character Creator workflow: describe an original idea, review the concept, validate the pack; existing native character picker alongside](docs/media/rc5/character-creator.webp)
+
+*Workflow illustration with the existing native picker. No new artwork was generated for this showcase.*
 
 The built-in skill at [.agents/skills/pixel-mine-character-creator/SKILL.md](.agents/skills/pixel-mine-character-creator/SKILL.md) guides visual approval, asset validation, and integration. Image generation depends on your coding agent's available tools; when unavailable, the skill generates copy-ready prompts so you can supply your own rendered sheets.
 
@@ -81,5 +118,3 @@ Software and visual artwork are licensed separately:
 - **Original Pixel Mine software:** [MIT License](LICENSE) ([LICENSES/MIT.txt](LICENSES/MIT.txt)).
 - **Official artwork (characters, island, and Space materials):** Separate free-use permission under [Pixel Mine Artwork License](LICENSES/ARTWORK-LICENSE.txt), cataloged in [ASSET_LICENSES.md](ASSET_LICENSES.md).
 - **Third-party licenses & notices:** [Apache-2.0](LICENSES/Apache-2.0.txt) for `mods/pixel-mine-spaces/` and attributions in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-If you enjoy Pixel Mine, consider giving the project a star on GitHub.

@@ -1,0 +1,307 @@
+{
+  "runtimeCommit": "bdcfabb0d8f6ddcfbd9af561d7ced675d0285769",
+  "releaseCommit": "da378aeceac07a8ff7537a89dfa9b532bfcdd19a",
+  "officialPackageSha256": "83897C06394E8F33BEC985825BA0C022EB29F3EFF80817EAE7D4A0F361C90871",
+  "host": "Herdr Desktop 0.1.19 on Windows",
+  "dpiScale": 1.5,
+  "globalZoom": 1,
+  "sidebarLogicalPx": 540,
+  "nativePixelDimensions": [
+    2078,
+    1455
+  ],
+  "method": "Unmodified extracted RC.5 production JS/PNG assets; disposable OSC status fixtures and auxiliary setup of shared assignments/native themes/view/camera. No model requests, credentials, personal paths, quota data or private terminal contents. C:/PixelMine-Demo-23M1 is a disposable synthetic project. No physical-device acceptance claimed.",
+  "compositions": [
+    "hero.webp",
+    "theme-collection.webp",
+    "character-collection.webp",
+    "character-creator.webp",
+    "Gallery candidate C"
+  ],
+  "nativeCrops": [
+    "cards-showcase.webp",
+    "world-showcase.webp"
+  ],
+  "animation": "Thirty source native captures over 10.75 seconds, fourteen distinct GIF frames. Measured sample intervals retained in GIF durations. Unmodified RC.5 production modules and synthetic local OSC agents in a second isolated session; auxiliary view/camera setup. Targeted Win32 mouse-move near a character, not physical input or natural ferry lifecycle acceptance. Computer-use native pipe unavailable; existing isolated HWND infrastructure used after PID verification.",
+  "themes": [
+    {
+      "file": "docs\\media\\rc5\\themes\\thunder-dark.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\thunder-dark.png",
+      "sourceSha256": "39990913bb5f90230a6152d2fba18e7e035bad7eb0e7d4e4aae18e92b7b23665",
+      "themeId": "pixel-mine-thunder",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Violet Thunder Dark",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\thunder-light.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\thunder-light.png",
+      "sourceSha256": "c9ffc9f558dc41c6e10c2a87198aec7b38902a8194e6e46638cf6201a977faa1",
+      "themeId": "pixel-mine-thunder-light",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Violet Thunder Light",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\golden-dark.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\golden-dark.png",
+      "sourceSha256": "43e5b000a49fc67ced09f223fa551bcb31b7ec3a302edf71bc825933cef6fd94",
+      "themeId": "pixel-mine-golden",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Golden Radiance Dark",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\golden-light.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\golden-light.png",
+      "sourceSha256": "85572e45f7dbe3306c9cd5c4b1f1eb37df08086a2a6fae7a0ed1b73df0b575b0",
+      "themeId": "pixel-mine-golden-light",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Golden Radiance Light",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\amber-dark.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\amber-dark.png",
+      "sourceSha256": "96348da9eb259c98cac1cf2c143f763ee16baa424e3218d2558926ce675db9ae",
+      "themeId": "pixel-mine-amber",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Crimson Ember Dark",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\amber-light.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\amber-light.png",
+      "sourceSha256": "e67b417505649e85c3c740f6102850459deed0d42fbdeadea9dc983b1a80c368",
+      "themeId": "pixel-mine-amber-light",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Crimson Ember Light",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\lavender-dark.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\lavender-dark.png",
+      "sourceSha256": "8ac8d6c167f25f119be2248f0d4b44e008d460def1f661a88451b5cfda3dbcd7",
+      "themeId": "pixel-mine-lavender",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Cyber Lavender Dark",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\lavender-light.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\lavender-light.png",
+      "sourceSha256": "d5df7e491aca19bb21259e15c598875192b937c7fabb6d947156de73b989becd",
+      "themeId": "pixel-mine-lavender-light",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Cyber Lavender Light",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\sakura-dark.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\sakura-dark.png",
+      "sourceSha256": "ca15a8b6b1fcf5461f21cbf49cd2c603ef9113ca61a3798d9b4fa19f16bb196a",
+      "themeId": "pixel-mine",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Sakura Dark",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\sakura-light.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\sakura-light.png",
+      "sourceSha256": "de10653859c04c8ed22e3580f8e1c19c28b71a524a25ccff0e8b3f0af3ae7c2d",
+      "themeId": "pixel-mine-sakura",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Sakura Light",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\nao-star-dark.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\nao-star-dark.png",
+      "sourceSha256": "732101d727de0530e3e06a2223ece14ecf54ca9354c914264cbb234ed0871960",
+      "themeId": "pixel-mine-nao-star",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Starlight Dream Dark",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\nao-star-light.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\nao-star-light.png",
+      "sourceSha256": "c35251bc1e95be8126ce203d9f6b014d2f8d09f5e956a3b39d167e62422d1e64",
+      "themeId": "pixel-mine-nao-star-light",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Starlight Dream Light",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\luna-moon-dark.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\luna-moon-dark.png",
+      "sourceSha256": "56e3c4feaad0e7d10f37243d82869778004543a1be4a669e139f5936a5c3c45a",
+      "themeId": "pixel-mine-luna-moon",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Frozen Moon Dark",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\luna-moon-light.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\luna-moon-light.png",
+      "sourceSha256": "74bc3d3fdde859111262194bf6093720a241fb1b85756f1727cfee9e9134da3f",
+      "themeId": "pixel-mine-luna-moon-light",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Frozen Moon Light",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\prism-hanfu-dark.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\prism-hanfu-dark.png",
+      "sourceSha256": "b8670624b75322511b903bd4c8593a5b94fc24d02aa1c0c2331e615ecca85ea4",
+      "themeId": "pixel-mine-prism-hanfu",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Prismatic Harmony Dark",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    },
+    {
+      "file": "docs\\media\\rc5\\themes\\prism-hanfu-light.webp",
+      "nativeSource": "scratch\\phase23\\marketing-23m1\\themes\\prism-hanfu-light.png",
+      "sourceSha256": "bc966c27e027dd4ba3afdf579e7684ea4472ba11850cbbb4725f29eeb454d733",
+      "themeId": "pixel-mine-prism-hanfu-light",
+      "displayName": "Pixel Mine \u00e2\u20ac\u201d Prismatic Harmony Light",
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "globalZoom": 1,
+      "dpiScale": 1.5,
+      "sidebarLogicalPx": 540,
+      "processing": "Lossless WebP; decoded pixels identical to native PNG"
+    }
+  ],
+  "animationEvidence": {
+    "nativeActive": true,
+    "sourceFrames": 30,
+    "distinctNativeFrames": 14,
+    "elapsedSeconds": 10.750989100022707,
+    "sampleTimesSeconds": [
+      0.0399310999782756,
+      0.44638039998244494,
+      0.8245399000006728,
+      1.1924430999788456,
+      1.5712014000164345,
+      1.9383862999966368,
+      2.308680700021796,
+      2.6768411999801174,
+      3.046846800018102,
+      3.4162146000307985,
+      3.787110399978701,
+      4.159575900004711,
+      4.531601099995896,
+      4.900185899983626,
+      5.269404000020586,
+      5.634233899996616,
+      6.000697800016496,
+      6.363929499988444,
+      6.726172299997415,
+      7.089879599981941,
+      7.453734399983659,
+      7.815488799999002,
+      8.17726309999125,
+      8.562763100024313,
+      8.93586879997747,
+      9.299042200029362,
+      9.660414599988144,
+      10.021721100027207,
+      10.383195100002922,
+      10.750989100022707
+    ],
+    "method": "Unmodified extracted RC.5 renderer; synthetic local OSC agents, shared view/camera/assignment setup; existing targeted isolated HWND foreground request after computer-use native pipe unavailable. No physical input or ferry lifecycle claim."
+  }
+}

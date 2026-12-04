@@ -1,8 +1,14 @@
 # Pixel Mine
 
-Pixel Mine is a Sakura Night desktop layout for **Herdr** that turns every live coding agent in the active Space into an animated chibi RPG character inside a `395 px` left sidebar alongside your normal Herdr tabs, split terminals, and Files/Changes panels. Switch between **Premium RPG Cards** (live sprites, custom display names, elemental frames, status badges, and optional local Codex quota bars) and the interactive 2.5D **Sakura Island World** (autonomous workplaces, social meetups, landmark visits, foreground depth occlusion, and click reactions), with a pinned **Pomodoro Focus** timer and ore cart below the stage and a natural-language **Character Creation Skill** for adding original characters.
+Turn your coding agents into living RPG companions. Explore an interactive pixel-art world, create custom animated characters, and personalize your Herdr workspace with 16 theme variants.
+
+**Your agents. Your characters. Your world.**
 
 ![Pixel Mine](preview.png)
+
+## Technical overview
+
+Pixel Mine is a Sakura Night desktop layout for **Herdr** that turns every live coding agent in the active Space into an animated chibi RPG character inside a `395 px` left sidebar alongside your normal Herdr tabs, split terminals, and Files/Changes panels. Switch between **Premium RPG Cards** (live sprites, custom display names, elemental frames, status badges, and optional local Codex quota bars) and the interactive 2.5D **Sakura Island World** (autonomous workplaces, social meetups, landmark visits, foreground depth occlusion, and click reactions), with a pinned **Pomodoro Focus** timer and ore cart below the stage and a natural-language **Character Creation Skill** for adding original characters.
 
 ---
 
