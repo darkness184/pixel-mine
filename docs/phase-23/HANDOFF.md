@@ -1,5 +1,19 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23L.4.1 checkpoint - 2026-12-04
+
+- Started clean at `a3cc877e3479c8b981ab716c775356a44d41136f`; owner accepted Cards, viewport coverage, HUD, camera/pointer fixes and 23L.3 capability guard. Those implementations remain unchanged.
+- Confirmed native contain-fit pillarboxing in widened repeated horizon image boxes. One runtime file changed: `world-background.js` now retains exact source aspect and creates two-unit overlap by placement, preserving height, panorama and canonical coordinates. No PNG changes.
+- Native positive controls detect two internal seams at App 120% and four at 150%, Camera 25%, DPI 100%. New full-visible-viewport detector excludes foreground/HUD and checks sustained narrow dark troughs. After matrix: 108 captures, all nine app zoom levels 50%-220%, three widths, Fit/25/50/100% camera; zero detected seams/errors.
+- 531 Node tests, four Python detector tests, 55 production syntax checks, eight strict characters and six source/extracted mod checks pass. 114 PNGs unchanged, sixteen themes, five timers.
+- Strict deterministic public package: 199 files; SHA-256 `11655A0387AC48ACB09FB4C586B181976EF8B9DBE1211596055B9A58562E8A7E`.
+- Cumulative personal patch: zero additions, ten JS replacements, exact installed/candidate hashes, incremental-backup plan and ten-file fixture-tested rollback. Personal runtime/providers untouched; no restart, host update or publication.
+- Native Windows DPI 150% remains outstanding (available native DPI 100%); no system display settings changes. Physical owner input acceptance is not claimed.
+- Report: [SEAMS-23L41.md](SEAMS-23L41.md). Matched native before/after and consolidated patch: `scratch/phase23/qa-23l41/Task-23L41-owner-review.zip`.
+- **23L.4.1 COMPLETE - GLOBAL ZOOM BACKGROUND SEAMS RESOLVED**
+
+---
+
 ## Task 23L.4 checkpoint - 2026-12-04
 
 - Started clean at `544734a2f5b1035d4801c4a4b0047853b6a921b5` on `feat/interactive-character-environment`.

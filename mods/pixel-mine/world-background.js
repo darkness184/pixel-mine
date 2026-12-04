@@ -232,10 +232,16 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
     const baseSpec = ASSET_BY_ID.horizon;
     const leftSpec = hasAsset('horizon-left') ? ASSET_BY_ID['horizon-left'] : (hasAsset('horizon') ? baseSpec : null);
     const rightSpec = hasAsset('horizon-right') ? ASSET_BY_ID['horizon-right'] : (hasAsset('horizon') ? baseSpec : null);
-    const horW = Math.max(1, Math.round(baseSpec.w * scale));
+    // Native images contain-fit their boxes. Widening a box for overlap creates
+    // pillarboxing: overlap the actual aspect-correct images by placement instead.
+    // Derive width from the already projected height so independent rounding cannot
+    // introduce side margins at application zoom or fractional device scales.
+    const horW = baseTileH * baseSpec.w / baseSpec.h;
+    const horStep = Math.max(1, horW - UNDERLAP_PX);
+    const panoramaFlankW = Math.max(1, Math.round(baseSpec.w * scale));
     if (usePanorama) {
       if (leftGap > horW && hasAsset('horizon')) {
-        let x = mapLeft - horW - horW + UNDERLAP_PX;
+        let x = mapLeft - panoramaFlankW - horW + UNDERLAP_PX;
         let idx = 1;
         while (x + horW > 0 && idx < MAX_TILES_PER_BAND) {
           if (x < vw) {
@@ -245,16 +251,16 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
               asset: baseSpec.asset,
               left: x,
               top: mapTop,
-              width: horW + UNDERLAP_PX,
+              width: horW,
               height: baseTileH,
             });
           }
-          x -= horW;
+          x -= horStep;
           idx++;
         }
       }
       if (rightGap > horW && hasAsset('horizon')) {
-        let x = mapRight + horW - UNDERLAP_PX;
+        let x = mapRight + panoramaFlankW - UNDERLAP_PX;
         let idx = 1;
         while (x < vw && idx < MAX_TILES_PER_BAND) {
           if (x + horW > 0) {
@@ -264,17 +270,17 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
               asset: baseSpec.asset,
               left: x,
               top: mapTop,
-              width: horW + UNDERLAP_PX,
+              width: horW,
               height: baseTileH,
             });
           }
-          x += horW;
+          x += horStep;
           idx++;
         }
       }
     } else {
       if (leftGap > 0 && leftSpec) {
-        let x = mapLeft - horW;
+        let x = mapLeft - horW + UNDERLAP_PX;
         let idx = 0;
         while (x + horW > 0 && idx < MAX_TILES_PER_BAND) {
           const useSpec = idx === 0 ? leftSpec : (hasAsset('horizon') ? baseSpec : null);
@@ -286,11 +292,11 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
               asset: useSpec.asset,
               left: x,
               top: mapTop,
-              width: idx === 0 ? (horW + UNDERLAP_PX) : horW,
+              width: horW,
               height: baseTileH,
             });
           }
-          x -= horW;
+          x -= horStep;
           idx++;
         }
       }
@@ -307,11 +313,11 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
               asset: useSpec.asset,
               left: x,
               top: mapTop,
-              width: idx === 0 ? (horW + UNDERLAP_PX) : horW,
+              width: horW,
               height: baseTileH,
             });
           }
-          x += horW;
+          x += horStep;
           idx++;
         }
       }
