@@ -1,5 +1,15 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23M.3 — Approved marketing publication (2026-12-04)
+
+- Owner approved Task 23M.1 checkpoint `97b6158`, all showcase media, the Star badge and repository description, and selected **Candidate A — World Experience** for the official Gallery preview.
+- Root `preview.png` is now an exact byte copy of `docs/media/rc5/gallery/A-world-experience-preview.png`: **2,104,186 bytes**, SHA-256 **`136CBA9F05F1C90D34263815C16E12A43129751DE23212439CA3FFD7DCFEFB32`**. No screenshot regeneration, re-encoding or composition changes.
+- Corrected sixteen malformed Unicode display names in `capture-provenance.json` directly from the actual UTF-8 theme registry. All README media links resolve. The 53-file review ZIP, 52 entry checksums and 35 changed-file entries verified before finalization.
+- Fresh 536 Node tests, four detector tests, 55 syntax checks, eight strict characters, three source native mod checks, panorama verification and strict deterministic public packaging/privacy checks pass. Zero production JS/layout/theme changes; 114 runtime PNG digests, sixteen themes and five timers preserved.
+- Marketing image bytes remain excluded from the exact public runtime allowlist. Scratch validation package: 203 files; only README/RECIPE text differs from the published RC.5 archive. No archive is uploaded or replaced. The RC.5 tag remains at `da378ae`, official archive SHA `83897C...90871` unchanged.
+- Publication follows the existing fast-forward-only main convention. Remote README/media, CI, repository metadata and live Gallery synchronization results will be recorded after verification in [MARKETING-23M3.md](MARKETING-23M3.md).
+- The upstream Star-button request remains **unsubmitted**. No personal Herdr changes, host update, runtime feature changes, OAuth, automatic starring or Phase 24 implementation.
+
 ## Task 23M.1 — Marketing showcase prepared for owner review (2026-12-04)
 
 - Local branch `docs/rc5-marketing-showcase`, based on public main `ec286bd03d7880a6a40b55933173fc42b204207e`. RC.5 remains published/frozen; no production JS, layout, theme, runtime artwork, personal Herdr, release tag/archive or remote metadata changes.
