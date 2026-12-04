@@ -1,0 +1,865 @@
+{
+  "task": "23M.4",
+  "classification": "Promotional composition using approved native RC.5 captures. Not an unmodified application screenshot. No generative model invoked.",
+  "runtimeReleaseCommit": "da378aeceac07a8ff7537a89dfa9b532bfcdd19a",
+  "runtimeImplementation": "bdcfabb0d8f6ddcfbd9af561d7ced675d0285769",
+  "sourceMarketingCheckpoint": "97b6158fa9d8db7d1a46a6329568153ad207036e",
+  "referenceUsage": {
+    "decorativeBackplateResize": [
+      2560,
+      1600
+    ],
+    "opaqueReplacementMasks": [
+      [
+        48,
+        260,
+        1602,
+        1385
+      ],
+      [
+        1605,
+        274,
+        2518,
+        805
+      ],
+      [
+        1605,
+        800,
+        2518,
+        1455
+      ],
+      [
+        295,
+        1380,
+        2475,
+        1485
+      ]
+    ],
+    "decorativeWaterCrop": [
+      400,
+      1000,
+      1120,
+      1040
+    ],
+    "generatedApplicationPixelsUsed": false,
+    "note": "Owner-provided reference used for decorative branding/backdrop only. All original generated application visual regions are opaquely covered; their lettering, colors and UI are not used as native evidence."
+  },
+  "toolchain": {
+    "python": "3.x",
+    "pillow": "13.0.0",
+    "font": "segoeuib.ttf",
+    "fontSha256": "B169E636719880976A97E94E3B1CB3DBE5F4A38EABC037BF9F2A9165154C3AD2"
+  },
+  "sources": [
+    {
+      "path": "reference.png",
+      "originalLocation": "scratch/phase23/marketing-23m4/reference.png",
+      "sha256": "B84336B9210CC744DE133929BBCF19412BD898FC712FA35D353C02D3D64BC3F9",
+      "bytes": 2384897,
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "role": "Owner-provided approved Sakura Neon design reference; decoration/branding only, not evidence of app functionality. All generated app regions masked."
+    },
+    {
+      "path": "docs/media/rc5/gallery/A-world-experience-preview.png",
+      "sha256": "136CBA9F05F1C90D34263815C16E12A43129751DE23212439CA3FFD7DCFEFB32",
+      "bytes": 2104186,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Unmodified approved full RC.5 Herdr window; World, terminal, Spaces/status and Pomodoro; sanitized synthetic local workspace"
+    },
+    {
+      "path": "docs/media/rc5/gallery/B-rpg-companions-preview.png",
+      "sha256": "5C21CF650043D86A9684682485B113F4DB422C33CAC032D9867F5FE21E19982D",
+      "bytes": 924008,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Unmodified approved full Cards native screenshot; source of eight actual Cards"
+    },
+    {
+      "path": "docs/media/rc5/themes/thunder-dark.webp",
+      "sha256": "917D73D2AAB33C1F890EDE2B91709ABEFA383E447BE555BE91069B7E3701053E",
+      "bytes": 383328,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Violet Thunder Dark capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/golden-dark.webp",
+      "sha256": "F7FC8804CA583E0AEE178ABBB572D16E1F070E3B18E15F4456B1F401E349D1D9",
+      "bytes": 381914,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Golden Radiance Dark capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/amber-dark.webp",
+      "sha256": "A6C32E7807322D717F1626C3FB78EBDBBCAF66257590C406E7A73C36837A19B3",
+      "bytes": 382338,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Crimson Ember Dark capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/lavender-dark.webp",
+      "sha256": "A0AB4C7CA2AE7F04133D5ACF421127C3BB99E2C3AC3B3BEE7A43B649EE20917F",
+      "bytes": 385734,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Cyber Lavender Dark capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/sakura-dark.webp",
+      "sha256": "F018B5AEFB4F769835320729464C4CD407E5B8BCFAA4661C3ECBC15938279A24",
+      "bytes": 381580,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Sakura Dark capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/nao-star-dark.webp",
+      "sha256": "832A1806505FB68B118728A0B28A4CBED9ADBB1655AE1164CD749BC31F54427C",
+      "bytes": 384716,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Starlight Dream Dark capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/luna-moon-dark.webp",
+      "sha256": "688D9061A4D02E0257D67B125CC56103C837662BB1B8613D7027DB2A318259F9",
+      "bytes": 385546,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Frozen Moon Dark capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/prism-hanfu-dark.webp",
+      "sha256": "6047AA24EAD342EBA2765D1807F2CA088FA3079752ED319804F4A35C560F7B29",
+      "bytes": 381456,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Prismatic Harmony Dark capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/thunder-light.webp",
+      "sha256": "E6EB088D278CEEDB1F04E0C8476456D501A2A984B493DAF5B1258DB825DE39A3",
+      "bytes": 378524,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Violet Thunder Light capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/golden-light.webp",
+      "sha256": "172B429B18E49D251C571E46B7F21917271BCF8A15301BE95E7DA78569C8F9B9",
+      "bytes": 382114,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Golden Radiance Light capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/amber-light.webp",
+      "sha256": "92501D844198CE7D8431F73B66F9B9ECE33AFC9F55592280870B49E961BDFAC3",
+      "bytes": 383846,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Crimson Ember Light capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/lavender-light.webp",
+      "sha256": "4CC15F89F4502ECDA46A0D56D34DCF5D413103BF18B4E78826333FFE366F4B04",
+      "bytes": 380936,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Cyber Lavender Light capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/sakura-light.webp",
+      "sha256": "F5B40315A2A519ABC404F6B14FC5D4E37A83439084478D41900035902C2C2C45",
+      "bytes": 374912,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Sakura Light capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/nao-star-light.webp",
+      "sha256": "0B1EE8433C385A760729A7D19226290E45E685C5AD06D215C2255202119F1A89",
+      "bytes": 380270,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Starlight Dream Light capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/luna-moon-light.webp",
+      "sha256": "F3D8B4D45C8147FD76861D823699079D2E9526181828809C3CD061EF97A13CAD",
+      "bytes": 380796,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Frozen Moon Light capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "docs/media/rc5/themes/prism-hanfu-light.webp",
+      "sha256": "E7DC67A7868FEDE0E19EE9E3B8D561E9F34B89C03CBD92EC911B15DA1F7B9646",
+      "bytes": 377656,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Approved actual native Pixel Mine — Prismatic Harmony Light capture; matched window/zoom/DPI"
+    },
+    {
+      "path": "preview.png",
+      "sha256": "136CBA9F05F1C90D34263815C16E12A43129751DE23212439CA3FFD7DCFEFB32",
+      "bytes": 2104186,
+      "dimensions": [
+        2078,
+        1455
+      ],
+      "role": "Existing official Gallery preview, untouched; thumbnail comparison only"
+    }
+  ],
+  "placements": [
+    {
+      "kind": "full-native-world-window",
+      "source": "docs/media/rc5/gallery/A-world-experience-preview.png",
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        81,
+        304,
+        1567,
+        1344
+      ],
+      "resizedPixelSha256": "3FFB145E87F3911EA82951E16B1B68ED9502B9EABAC9B68AC9B79C6B61B2ACD7",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-character-card",
+      "characterId": "thunder",
+      "characterName": "Thunder Kimono",
+      "source": "docs/media/rc5/gallery/B-rpg-companions-preview.png",
+      "sourceCrop": [
+        25,
+        289,
+        274,
+        529
+      ],
+      "gridRow": 0,
+      "gridColumn": 0,
+      "destination": [
+        1643,
+        349,
+        1845,
+        544
+      ],
+      "resizedPixelSha256": "55B27459DF1800868639AC668285F45656C9EBCF2896AFE0426E8F7AAF2EFB52",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-character-card",
+      "characterId": "golden",
+      "characterName": "Solar Lantern",
+      "source": "docs/media/rc5/gallery/B-rpg-companions-preview.png",
+      "sourceCrop": [
+        286,
+        289,
+        535,
+        529
+      ],
+      "gridRow": 0,
+      "gridColumn": 1,
+      "destination": [
+        1853,
+        349,
+        2055,
+        544
+      ],
+      "resizedPixelSha256": "6D66233D557C72F1844E3B1257BFFFAFDB3E7386C8B1353C978BC9B25417E900",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-character-card",
+      "characterId": "amber",
+      "characterName": "Amber Swordplay",
+      "source": "docs/media/rc5/gallery/B-rpg-companions-preview.png",
+      "sourceCrop": [
+        547,
+        289,
+        796,
+        529
+      ],
+      "gridRow": 0,
+      "gridColumn": 2,
+      "destination": [
+        2063,
+        349,
+        2265,
+        544
+      ],
+      "resizedPixelSha256": "961B23E8DADC8E2F66845B57AB0B527E2CE374AA4E5815120F3E180DD2C85699",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-character-card",
+      "characterId": "lavender",
+      "characterName": "Lavender Hacker",
+      "source": "docs/media/rc5/gallery/B-rpg-companions-preview.png",
+      "sourceCrop": [
+        25,
+        541,
+        274,
+        781
+      ],
+      "gridRow": 0,
+      "gridColumn": 3,
+      "destination": [
+        2273,
+        349,
+        2475,
+        544
+      ],
+      "resizedPixelSha256": "C010428EE6F837F0D50CAB17AAC5110855997FD69F1C420173824D0D9C395F7A",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-character-card",
+      "characterId": "sakura",
+      "characterName": "Sakura Mage",
+      "source": "docs/media/rc5/gallery/B-rpg-companions-preview.png",
+      "sourceCrop": [
+        286,
+        541,
+        535,
+        781
+      ],
+      "gridRow": 1,
+      "gridColumn": 0,
+      "destination": [
+        1643,
+        557,
+        1845,
+        752
+      ],
+      "resizedPixelSha256": "CC79C3A622A55800B9C7561F4DC591FBEC42BDEC860E179869B8DEE73FDE2820",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-character-card",
+      "characterId": "nao-star",
+      "characterName": "Nao Star",
+      "source": "docs/media/rc5/gallery/B-rpg-companions-preview.png",
+      "sourceCrop": [
+        547,
+        541,
+        796,
+        781
+      ],
+      "gridRow": 1,
+      "gridColumn": 1,
+      "destination": [
+        1853,
+        557,
+        2055,
+        752
+      ],
+      "resizedPixelSha256": "72F876B0AF24421AB30EDBE6E9EB4AC95E13CE04485B67B8BB798C6DA48747EA",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-character-card",
+      "characterId": "luna-moon",
+      "characterName": "Luna Moon",
+      "source": "docs/media/rc5/gallery/B-rpg-companions-preview.png",
+      "sourceCrop": [
+        25,
+        793,
+        274,
+        1033
+      ],
+      "gridRow": 1,
+      "gridColumn": 2,
+      "destination": [
+        2063,
+        557,
+        2265,
+        752
+      ],
+      "resizedPixelSha256": "7158EE7D91E942CAB90C33B805951F557AF89656A3AD7F4487417B66B6AA308E",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-character-card",
+      "characterId": "prism-hanfu",
+      "characterName": "Prism Hanfu",
+      "source": "docs/media/rc5/gallery/B-rpg-companions-preview.png",
+      "sourceCrop": [
+        286,
+        793,
+        535,
+        1033
+      ],
+      "gridRow": 1,
+      "gridColumn": 3,
+      "destination": [
+        2273,
+        557,
+        2475,
+        752
+      ],
+      "resizedPixelSha256": "83187495537FC39958EBC964BB9E7B02B2EC3FD763F100CE90177EC5AF113A09",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/thunder-dark.webp",
+      "themeId": "pixel-mine-thunder",
+      "themeName": "Pixel Mine — Violet Thunder Dark",
+      "appearance": "dark",
+      "gridRow": 0,
+      "gridColumn": 0,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        1669,
+        903,
+        1847,
+        1028
+      ],
+      "resizedPixelSha256": "3D96EC0B9F3253F91654AC36D466723020CD3388252BC8DD88C78691D49BAA21",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/golden-dark.webp",
+      "themeId": "pixel-mine-golden",
+      "themeName": "Pixel Mine — Golden Radiance Dark",
+      "appearance": "dark",
+      "gridRow": 0,
+      "gridColumn": 1,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        1871,
+        903,
+        2049,
+        1028
+      ],
+      "resizedPixelSha256": "A92D02BD7CB4C57ED501CE35FBF09D3EFC1BAA9E63265EF37EEFDB1E9F2186C7",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/amber-dark.webp",
+      "themeId": "pixel-mine-amber",
+      "themeName": "Pixel Mine — Crimson Ember Dark",
+      "appearance": "dark",
+      "gridRow": 0,
+      "gridColumn": 2,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        2073,
+        903,
+        2251,
+        1028
+      ],
+      "resizedPixelSha256": "25B1C225013F9054FBF9CACC89545A7C61DF5DD6C5EBAB04328D23C4B5385D31",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/lavender-dark.webp",
+      "themeId": "pixel-mine-lavender",
+      "themeName": "Pixel Mine — Cyber Lavender Dark",
+      "appearance": "dark",
+      "gridRow": 0,
+      "gridColumn": 3,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        2275,
+        903,
+        2453,
+        1028
+      ],
+      "resizedPixelSha256": "E15FDBAF809AA28E3F997E764531C4990C9E490FF2DFA23AD68B02A8FDF95A3F",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/sakura-dark.webp",
+      "themeId": "pixel-mine",
+      "themeName": "Pixel Mine — Sakura Dark",
+      "appearance": "dark",
+      "gridRow": 1,
+      "gridColumn": 0,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        1669,
+        1032,
+        1847,
+        1157
+      ],
+      "resizedPixelSha256": "A198277D2988DF22E8D1611E7A2C22C88475629DA78A1DB462C71F234BA8C4E7",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/nao-star-dark.webp",
+      "themeId": "pixel-mine-nao-star",
+      "themeName": "Pixel Mine — Starlight Dream Dark",
+      "appearance": "dark",
+      "gridRow": 1,
+      "gridColumn": 1,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        1871,
+        1032,
+        2049,
+        1157
+      ],
+      "resizedPixelSha256": "08DAAC0A7688C2A2260DA9B8496DAC61DDE8C9375094D6DC591C65DBD3750DE5",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/luna-moon-dark.webp",
+      "themeId": "pixel-mine-luna-moon",
+      "themeName": "Pixel Mine — Frozen Moon Dark",
+      "appearance": "dark",
+      "gridRow": 1,
+      "gridColumn": 2,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        2073,
+        1032,
+        2251,
+        1157
+      ],
+      "resizedPixelSha256": "EEDF6187F24FA47CED7317B319469A4CA946753F1C8D7568AB2040387C2F69BC",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/prism-hanfu-dark.webp",
+      "themeId": "pixel-mine-prism-hanfu",
+      "themeName": "Pixel Mine — Prismatic Harmony Dark",
+      "appearance": "dark",
+      "gridRow": 1,
+      "gridColumn": 3,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        2275,
+        1032,
+        2453,
+        1157
+      ],
+      "resizedPixelSha256": "CAEDF6A5FCA4CDFB7F245C79131DFEA2950C22C9CE91FE2F6312A4102BAD052D",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/thunder-light.webp",
+      "themeId": "pixel-mine-thunder-light",
+      "themeName": "Pixel Mine — Violet Thunder Light",
+      "appearance": "light",
+      "gridRow": 2,
+      "gridColumn": 0,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        1669,
+        1188,
+        1847,
+        1313
+      ],
+      "resizedPixelSha256": "D86BC61AFE9738EA99991A41CDA22B0F9785318EDADE3720C31016BCD449911E",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/golden-light.webp",
+      "themeId": "pixel-mine-golden-light",
+      "themeName": "Pixel Mine — Golden Radiance Light",
+      "appearance": "light",
+      "gridRow": 2,
+      "gridColumn": 1,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        1871,
+        1188,
+        2049,
+        1313
+      ],
+      "resizedPixelSha256": "32DB0449F9A3F6408C40DF8347A9A1AAAF720731BABE37D35CEB9151517B1AC1",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/amber-light.webp",
+      "themeId": "pixel-mine-amber-light",
+      "themeName": "Pixel Mine — Crimson Ember Light",
+      "appearance": "light",
+      "gridRow": 2,
+      "gridColumn": 2,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        2073,
+        1188,
+        2251,
+        1313
+      ],
+      "resizedPixelSha256": "3B2FCCCF7E4B92BC8F7D7055523C6258AC109C04313FFDC5B19D838F3E287750",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/lavender-light.webp",
+      "themeId": "pixel-mine-lavender-light",
+      "themeName": "Pixel Mine — Cyber Lavender Light",
+      "appearance": "light",
+      "gridRow": 2,
+      "gridColumn": 3,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        2275,
+        1188,
+        2453,
+        1313
+      ],
+      "resizedPixelSha256": "94293CAB0AF23CFC8C100C8995864072602078084ABDD0811C33A81B12FEB488",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/sakura-light.webp",
+      "themeId": "pixel-mine-sakura",
+      "themeName": "Pixel Mine — Sakura Light",
+      "appearance": "light",
+      "gridRow": 3,
+      "gridColumn": 0,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        1669,
+        1317,
+        1847,
+        1442
+      ],
+      "resizedPixelSha256": "C4F6F7B2AFABEA5AEEE613396A8EDB109376100D01F29424C0839F9024009C4E",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/nao-star-light.webp",
+      "themeId": "pixel-mine-nao-star-light",
+      "themeName": "Pixel Mine — Starlight Dream Light",
+      "appearance": "light",
+      "gridRow": 3,
+      "gridColumn": 1,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        1871,
+        1317,
+        2049,
+        1442
+      ],
+      "resizedPixelSha256": "D06E612AEBA52E342C3B0B5E60E3970125E39C0D9BA379D9ACB3FE7ADE323036",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/luna-moon-light.webp",
+      "themeId": "pixel-mine-luna-moon-light",
+      "themeName": "Pixel Mine — Frozen Moon Light",
+      "appearance": "light",
+      "gridRow": 3,
+      "gridColumn": 2,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        2073,
+        1317,
+        2251,
+        1442
+      ],
+      "resizedPixelSha256": "4DA4CB3BA3639A899B86D482B4A83D3A07E51C947776E39A680719ADEE12DF1A",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    },
+    {
+      "kind": "native-theme-capture",
+      "source": "docs/media/rc5/themes/prism-hanfu-light.webp",
+      "themeId": "pixel-mine-prism-hanfu-light",
+      "themeName": "Pixel Mine — Prismatic Harmony Light",
+      "appearance": "light",
+      "gridRow": 3,
+      "gridColumn": 3,
+      "sourceCrop": [
+        0,
+        0,
+        2078,
+        1455
+      ],
+      "destination": [
+        2275,
+        1317,
+        2453,
+        1442
+      ],
+      "resizedPixelSha256": "087C47D30770ADD90941B6A2FBEA7ED03D3AB5A0CE5B7677CE3C39F4302979F3",
+      "processing": "Aspect-preserving Lanczos resize only; no redrawing, color grading or UI painting"
+    }
+  ],
+  "characterCount": 8,
+  "themeCount": 16,
+  "themeGrid": "4 columns x 4 rows; rows 0/1 Dark, rows 2/3 Light",
+  "cardGrid": "4 columns x 2 rows",
+  "sourcePrivacy": "Approved M1 sanitized disposable native sessions; generic demo project only. No real account, quota, secret, private transcript or personal path. No settings/debug/update overlays.",
+  "nativeUiPixelsUnchangedByComposition": true,
+  "rootPreviewUnchanged": true,
+  "outputs": [
+    {
+      "path": "poster-master.png",
+      "dimensions": [
+        2560,
+        1600
+      ],
+      "bytes": 3012816,
+      "sha256": "1F276021494D0D3F7A8031C801CC192B7871B3072B23FDEEF0E9E3624632BA81"
+    },
+    {
+      "path": "gallery-preview-candidate.png",
+      "dimensions": [
+        1600,
+        1000
+      ],
+      "bytes": 1485502,
+      "sha256": "A0E27D890E985FCF75DCA3BAD18985D71C974FEF1918ABB834184A2822F02869"
+    },
+    {
+      "path": "thumbnail.png",
+      "dimensions": [
+        450,
+        281
+      ],
+      "bytes": 170592,
+      "sha256": "ED46C8589C7456A75BFAC6EBE443B9888D421C2D7ECC1B3C9257F4898A1961C5"
+    },
+    {
+      "path": "thumbnail-comparison.png",
+      "dimensions": [
+        940,
+        331
+      ],
+      "bytes": 272582,
+      "sha256": "B197D3536E0F67C73C6C582C4B842C6A4320E8313264C339A7E66F16DCF452D8"
+    }
+  ]
+}
