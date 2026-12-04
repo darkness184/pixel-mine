@@ -44,7 +44,7 @@ import {
   planSmartOcclusionVisibility,
   projectOccluder,
 } from './world-depth.js';
-import { computeBackgroundLayout } from './world-background.js';
+import { computeBackgroundLayout, computeIslandPanoramaPlacement } from './world-background.js';
 import {
   BASE_MAP_HEIGHT,
   BASE_MAP_WIDTH,
@@ -662,12 +662,18 @@ function stageActorLabel(pos, worker, placed, t, trackWorker, focusWorker, onMou
   const compactText = placed.shortText ?? (placed.displayName ?? worker.displayName ?? character.name).split(/\s+/)[0];
   let labelEl;
   if (mode === 'minimal') {
+    const light = isLightTheme(t);
     const dotColor = isWorking ? (status.color ?? t.accent ?? '#B88CFF') : badgeColor;
-    const borderCol = active || pos.isFollowed ? t.accent : (isWorking ? dotColor : (t.border ?? '#4A3F66'));
-    labelEl = h_flex().items_center().justify_center().gap(3).px(4).py(2).rounded(4)
-      .bg(t.chrome).opacity(0.9).border_1().border_color(borderCol).hover(s => s.border_color(t.accent))
-      .child(pixelProviderGlyph(provider, t))
-      .child(div().size(5).flex_none().rounded_full().bg(dotColor));
+    const pillBg = light ? (provider.lightBg ?? '#EFEBF7') : (provider.badgeBg ?? '#241D35');
+    const codeFg = light ? (provider.lightFg ?? '#4B3E6B') : (provider.accent ?? '#D4CBE8');
+    const providerBorder = light ? (provider.lightBorder ?? '#7D6FA3') : (provider.badgeBorder ?? '#8D80AD');
+    const borderCol = active || pos.isFollowed ? t.accent : providerBorder;
+    const dotRim = light ? '#FFFFFF' : '#140E21';
+    labelEl = h_flex().items_center().justify_center().gap(4).px(5).py(2).rounded(4)
+      .bg(pillBg).opacity(0.96).border_1().border_color(borderCol).hover(s => s.border_color(t.accent))
+      .whitespace_nowrap()
+      .child(div().text_size(10).font_bold().text_color(codeFg).child(provider.short ?? '?'))
+      .child(div().size(6).flex_none().rounded_full().bg(dotColor).border_1().border_color(dotRim));
   } else if (mode === 'indicator') {
     const dotColor = isWorking ? (status.color ?? t.accent ?? '#B88CFF') : (t.muted ?? t.dim ?? '#9E93B8');
     const ringColor = isWorking ? (status.color ?? t.accent ?? '#B88CFF') : (t.border ?? '#4A3F66');
@@ -1158,7 +1164,13 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
               .bg(auraLayout.color).opacity(auraLayout.halo.opacity),
             div().absolute().left(auraLayout.innerHalo.left).top(auraLayout.innerHalo.top)
               .w(auraLayout.innerHalo.width).h(auraLayout.innerHalo.height).rounded_full()
-              .bg(auraLayout.color).opacity(auraLayout.innerHalo.opacity),
+              .bg(auraLayout.color).border_1().border_color('#FFFFFF').opacity(auraLayout.innerHalo.opacity),
+            div().absolute().left(auraLayout.ringContrast.left).top(auraLayout.ringContrast.top)
+              .w(auraLayout.ringContrast.width).h(auraLayout.ringContrast.height).rounded_full()
+              .bg(auraLayout.ringContrast.color).opacity(auraLayout.ringContrast.opacity),
+            div().absolute().left(auraLayout.ring.left).top(auraLayout.ring.top)
+              .w(auraLayout.ring.width).h(auraLayout.ring.height).rounded_full()
+              .bg(auraLayout.color).opacity(auraLayout.ring.fillOpacity),
             div().absolute().left(auraLayout.ring.left).top(auraLayout.ring.top)
               .w(auraLayout.ring.width).h(auraLayout.ring.height).rounded_full()
               .border_2().border_color(auraLayout.color).opacity(auraLayout.ring.opacity),
@@ -1168,7 +1180,10 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         if (auraLayout?.particles?.length) {
           for (const p of auraLayout.particles) {
             if (hudBounds.some(rect => p.x < rect.x + rect.w && p.x + p.w > rect.x && p.y < rect.y + rect.h && p.y + p.h > rect.y)) continue;
-            worldLayers.push(div().absolute().left(p.x).top(p.y).w(p.w).h(p.h).bg(p.color).opacity(p.opacity));
+            worldLayers.push(
+              div().absolute().left(p.x).top(p.y).w(p.w).h(p.h)
+                .bg(p.color).border_1().border_color(p.borderColor ?? '#160E26').opacity(p.opacity),
+            );
           }
         }
       }
@@ -1378,6 +1393,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   const exploreCoopCue = !isOverview && coopCue?.render ? activityCueOverlay(coopCue, 'world-coop') : null;
 
   const bgLayout = computeBackgroundLayout(cam, { verifiedAssets: backgroundAssets });
+  const panoPlacement = computeIslandPanoramaPlacement(cam, { verifiedAssets: backgroundAssets });
   const bgHasOcean = bgLayout.visible && bgLayout.pieces.some(p => p.kind === 'ocean');
   const backgroundLayers = bgLayout.visible ? [
     ...bgLayout.fills.map(f =>
@@ -1473,8 +1489,11 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
           }))
         .when(!!onStageWheel, el2 => el2.on_scroll_wheel((event, cx) => onStageWheel(event, cx)))
         .children(backgroundLayers)
-        .child(image(experimentalIslandArt).absolute().left(mapLeft).top(mapTop)
-          .w(expandedReady ? baseMapW : cam.mapW).h(expandedReady ? baseMapH : cam.mapH))
+        .child(panoPlacement.usePanorama
+          ? image(panoPlacement.asset).absolute().left(panoPlacement.left).top(panoPlacement.top)
+              .w(panoPlacement.width).h(panoPlacement.height)
+          : image(experimentalIslandArt).absolute().left(mapLeft).top(mapTop)
+              .w(expandedReady ? baseMapW : cam.mapW).h(expandedReady ? baseMapH : cam.mapH))
         .children(seamBlendLayers)
         .children(expandedMapLayers)
         .children(locationLayers)

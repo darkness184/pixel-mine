@@ -58,7 +58,7 @@ test('23E.3: expanded world emits at most a single vertical row of ocean.png so 
         // Every ocean tile must share the exact single top coordinate (no second stacked row!)
         const uniqueTops = new Set(oceans.map(o => o.top));
         assert.equal(uniqueTops.size, 1, `Multiple vertical ocean rows at ${vw}x${vh} zoom=${zoom}: ${[...uniqueTops]}`);
-        assert.equal(oceans[0].top, Math.round(cam.offsetY) + baseTileH - 1);
+        assert.equal(oceans[0].top, Math.round(cam.offsetY) + baseTileH - 2);
         assert.equal(oceans[0].width, baseTileW);
         assert.equal(oceans[0].height, baseTileH);
         assert.ok(Math.min(...oceans.map(o => o.left)) <= 0, 'ocean band must cover left edge');
@@ -103,11 +103,11 @@ test('23E.3: horizon flanks align with base 1024 island height and meet single-r
     assert.equal(h.height, baseTileH, 'horizon flank must preserve 1024-tall canonical ratio');
   }
   for (const o of oceans) {
-    assert.equal(o.top, Math.round(cam.offsetY) + baseTileH - 1, 'ocean must underlap base island & horizon by 1 px');
+    assert.equal(o.top, Math.round(cam.offsetY) + baseTileH - 2, 'ocean must underlap base island & horizon by 2 px');
     assert.equal(o.height, baseTileH);
   }
   for (const s of skies) {
-    assert.equal(s.top + s.height, Math.round(cam.offsetY) + 1, 'sky must underlap base island by 1 px');
+    assert.equal(s.top + s.height, Math.round(cam.offsetY) + 2, 'sky must underlap base island by 2 px');
   }
   const skyFill = layout.fills.find(f => f.region === 'sky');
   assert.ok(skyFill && skyFill.color === SKY_DEEP_FILL);

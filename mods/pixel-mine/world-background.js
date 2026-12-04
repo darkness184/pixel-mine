@@ -14,6 +14,10 @@
 import { MAP_HEIGHT, MAP_WIDTH } from './world-navigation.js';
 
 export const ISLAND_BACKGROUND_DIR = 'mods/pixel-mine/art/experimental/island-background/';
+export const ISLAND_PANORAMA_ASSET = 'mods/pixel-mine/art/experimental/sakura-island-v3-panorama.png';
+export const ISLAND_PANORAMA_FLANK_WIDTH = 512;
+export const ISLAND_PANORAMA_WIDTH = MAP_WIDTH + ISLAND_PANORAMA_FLANK_WIDTH * 2; // 2560
+export const ISLAND_PANORAMA_HEIGHT = MAP_HEIGHT; // 1024
 export const ISLAND_HORIZON_Y = 194; // Canonical Y where V3 sky meets sea horizon at left/right edges
 export const SKY_DEEP_FILL = '#0b0c28';
 export const OCEAN_DEEP_FILL = '#07163b';
@@ -49,6 +53,13 @@ export const ISLAND_BACKGROUND_ASSETS = Object.freeze([
     asset: ISLAND_BACKGROUND_DIR + 'horizon-right.png',
     w: 512,
     h: MAP_HEIGHT,
+    optional: true,
+  }),
+  Object.freeze({
+    id: 'panorama',
+    asset: ISLAND_PANORAMA_ASSET,
+    w: ISLAND_PANORAMA_WIDTH,
+    h: ISLAND_PANORAMA_HEIGHT,
     optional: true,
   }),
 ]);
@@ -88,9 +99,9 @@ export async function loadBackgroundAssets(
   return verified;
 }
 
-function tileSpanHorizontal(anchorLeft, tileW, viewWidth) {
+function tileSpanHorizontal(anchorLeft, tileW, viewWidth, overlap = 4) {
   const w = Math.max(1, tileW);
-  const step = Math.max(1, w - 1); // 1 px overlap avoids integer-rounding hairline gaps
+  const step = Math.max(1, w - Math.min(overlap, Math.max(0, w - 1))); // >= 4 px overlap eliminates fractional-DPI seams
   let start = anchorLeft;
   let guard = 0;
   while (start > 0 && guard < MAX_TILES_PER_BAND) {
@@ -106,12 +117,46 @@ function tileSpanHorizontal(anchorLeft, tileW, viewWidth) {
   return xs;
 }
 
+// Compute placement for the deterministic continuous 2560x1024 panorama composed from
+// [horizon-left | sakura-island-v3 | horizon-right]. Eliminates internal texture boundaries
+// at mapLeft/mapRight across all zooms and fractional Windows DPI scales while preserving exact
+// canonical 1536x1024 gameplay coordinates. Falls back cleanly when unavailable.
+export function computeIslandPanoramaPlacement(cam, { verifiedAssets = null } = {}) {
+  const hasPanorama = verifiedAssets == null ? false : verifiedAssets.has('panorama');
+  if (!hasPanorama || !cam) return { usePanorama: false };
+  const mapW = Math.round(Number(cam.mapW));
+  const mapH = Math.round(Number(cam.mapH));
+  const mapLeft = Math.round(Number(cam.offsetX));
+  const mapTop = Math.round(Number(cam.offsetY));
+  if (!Number.isFinite(mapW) || !Number.isFinite(mapH) || mapW <= 0 || mapH <= 0 ||
+      !Number.isFinite(mapLeft) || !Number.isFinite(mapTop)) {
+    return { usePanorama: false };
+  }
+  const scale = Number.isFinite(cam.scale) && cam.scale > 0 ? cam.scale : (mapW / MAP_WIDTH);
+  const baseMapW = Math.max(1, Math.round(MAP_WIDTH * scale));
+  const baseMapH = Math.max(1, Math.round(MAP_HEIGHT * scale));
+  const flankW = Math.max(1, Math.round(ISLAND_PANORAMA_FLANK_WIDTH * scale));
+  return {
+    usePanorama: true,
+    asset: ISLAND_PANORAMA_ASSET,
+    left: mapLeft - flankW,
+    top: mapTop,
+    width: baseMapW + flankW * 2,
+    height: baseMapH,
+    flankW,
+    baseMapW,
+    baseMapH,
+  };
+}
+
 // Derive pointer-transparent decorative background rectangles strictly behind sakura-island-v3.png.
-// Returns { visible, gaps, fills, pieces }. When the map fully covers the viewport, visible is false
+// Returns { visible, usePanorama, gaps, fills, pieces }. When the map fully covers the viewport, visible is false
 // and both fills and pieces are empty so high-zoom views incur zero extra scene nodes.
 export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
+  const usePanorama = verifiedAssets != null && verifiedAssets.has('panorama');
   const empty = {
     visible: false,
+    usePanorama,
     gaps: { top: 0, bottom: 0, left: 0, right: 0 },
     fills: [],
     pieces: [],
@@ -175,67 +220,112 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
 
   const hasAsset = id => (verifiedAssets == null ? true : verifiedAssets.has(id));
   const pieces = [];
+  const UNDERLAP_PX = 2; // 2 logical px underlap (>= 3 device px at 150% DPI) strictly behind foreground layer
 
   // 1. Horizontal horizon flanks (beside base 1536x1024 sakura-island-v3.png; keep exact 1024-tall ratio).
-  // Place at most ONE edge-matched flank immediately adjacent to each side of the base map with exact
-  // integer adjacency (zero gap, zero nonmatching overlap); use original horizon.png for outward tiles
-  // or whenever an optional matched flank is absent/corrupt.
+  // When the deterministic 2560x1024 continuous panorama is active, the immediate left/right 512px
+  // flanks are baked seamlessly inside the panorama with ZERO internal texture boundary; only outward
+  // tiles beyond +/-512 map units are needed (underlapped 2px behind the panorama's outer edges).
+  // When falling back without the panorama, underlap flanks 2px behind sakura-island-v3.png to prevent
+  // fractional-DPI subpixel dark seams.
   if ((leftGap > 0 || rightGap > 0) && (hasAsset('horizon') || hasAsset('horizon-left') || hasAsset('horizon-right'))) {
     const baseSpec = ASSET_BY_ID.horizon;
     const leftSpec = hasAsset('horizon-left') ? ASSET_BY_ID['horizon-left'] : (hasAsset('horizon') ? baseSpec : null);
     const rightSpec = hasAsset('horizon-right') ? ASSET_BY_ID['horizon-right'] : (hasAsset('horizon') ? baseSpec : null);
     const horW = Math.max(1, Math.round(baseSpec.w * scale));
-    if (leftGap > 0 && leftSpec) {
-      let x = mapLeft - horW;
-      let idx = 0;
-      while (x + horW > 0 && idx < MAX_TILES_PER_BAND) {
-        const useSpec = idx === 0 ? leftSpec : (hasAsset('horizon') ? baseSpec : null);
-        if (!useSpec) break;
-        if (x < vw) {
-          pieces.push({
-            id: 'world-bg-horizon-l-' + idx,
-            kind: 'horizon',
-            asset: useSpec.asset,
-            left: x,
-            top: mapTop,
-            width: horW,
-            height: baseTileH,
-          });
+    if (usePanorama) {
+      if (leftGap > horW && hasAsset('horizon')) {
+        let x = mapLeft - horW - horW + UNDERLAP_PX;
+        let idx = 1;
+        while (x + horW > 0 && idx < MAX_TILES_PER_BAND) {
+          if (x < vw) {
+            pieces.push({
+              id: 'world-bg-horizon-l-' + idx,
+              kind: 'horizon',
+              asset: baseSpec.asset,
+              left: x,
+              top: mapTop,
+              width: horW + UNDERLAP_PX,
+              height: baseTileH,
+            });
+          }
+          x -= horW;
+          idx++;
         }
-        x -= horW;
-        idx++;
       }
-    }
-    if (rightGap > 0 && rightSpec) {
-      let x = mapRight;
-      let idx = 0;
-      while (x < vw && idx < MAX_TILES_PER_BAND) {
-        const useSpec = idx === 0 ? rightSpec : (hasAsset('horizon') ? baseSpec : null);
-        if (!useSpec) break;
-        if (x + horW > 0) {
-          pieces.push({
-            id: 'world-bg-horizon-r-' + idx,
-            kind: 'horizon',
-            asset: useSpec.asset,
-            left: x,
-            top: mapTop,
-            width: horW,
-            height: baseTileH,
-          });
+      if (rightGap > horW && hasAsset('horizon')) {
+        let x = mapRight + horW - UNDERLAP_PX;
+        let idx = 1;
+        while (x < vw && idx < MAX_TILES_PER_BAND) {
+          if (x + horW > 0) {
+            pieces.push({
+              id: 'world-bg-horizon-r-' + idx,
+              kind: 'horizon',
+              asset: baseSpec.asset,
+              left: x,
+              top: mapTop,
+              width: horW + UNDERLAP_PX,
+              height: baseTileH,
+            });
+          }
+          x += horW;
+          idx++;
         }
-        x += horW;
-        idx++;
+      }
+    } else {
+      if (leftGap > 0 && leftSpec) {
+        let x = mapLeft - horW;
+        let idx = 0;
+        while (x + horW > 0 && idx < MAX_TILES_PER_BAND) {
+          const useSpec = idx === 0 ? leftSpec : (hasAsset('horizon') ? baseSpec : null);
+          if (!useSpec) break;
+          if (x < vw) {
+            pieces.push({
+              id: 'world-bg-horizon-l-' + idx,
+              kind: 'horizon',
+              asset: useSpec.asset,
+              left: x,
+              top: mapTop,
+              width: idx === 0 ? (horW + UNDERLAP_PX) : horW,
+              height: baseTileH,
+            });
+          }
+          x -= horW;
+          idx++;
+        }
+      }
+      if (rightGap > 0 && rightSpec) {
+        let x = mapRight - UNDERLAP_PX;
+        let idx = 0;
+        while (x < vw && idx < MAX_TILES_PER_BAND) {
+          const useSpec = idx === 0 ? rightSpec : (hasAsset('horizon') ? baseSpec : null);
+          if (!useSpec) break;
+          if (x + horW > 0) {
+            pieces.push({
+              id: 'world-bg-horizon-r-' + idx,
+              kind: 'horizon',
+              asset: useSpec.asset,
+              left: x,
+              top: mapTop,
+              width: idx === 0 ? (horW + UNDERLAP_PX) : horW,
+              height: baseTileH,
+            });
+          }
+          x += horW;
+          idx++;
+        }
       }
     }
   }
 
-  // 2. Sky extension above sakura-island-v3.png (exact 1536x1024 tile aspect, 1 px underlap)
+  // 2. Sky extension above sakura-island-v3.png (exact 1536x1024 3:2 aspect ratio, 2 px vertical underlap,
+  //    4 px horizontal tile overlap to prevent fractional-DPI seams without GPUI contain-fit letterboxing)
   if (topGap > 0 && hasAsset('sky')) {
     const spec = ASSET_BY_ID.sky;
     const skyW = baseTileW;
     const skyH = baseTileH;
-    const skyTop = mapTop - skyH + 1;
-    const xs = tileSpanHorizontal(mapLeft, skyW, vw);
+    const skyTop = mapTop - skyH + UNDERLAP_PX;
+    const xs = tileSpanHorizontal(mapLeft, skyW, vw, 4);
     for (let i = 0; i < xs.length; i++) {
       pieces.push({
         id: 'world-bg-sky-' + i,
@@ -249,17 +339,17 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
     }
   }
 
-  // 3. Ocean extension below base y=1024 (single vertical gradient row: top #0d2b6c matches
-  // sakura-island-v3.png & horizon.png bottom; bottom #07163b matches OCEAN_DEEP_FILL seamlessly).
+  // 3. Ocean extension below base y=1024 (exact 1536x1024 3:2 aspect ratio, single vertical gradient row,
+  //    2 px vertical underlap, 4 px horizontal tile overlap to eliminate fractional-DPI vertical seams).
   // Never tile ocean.png vertically a second time, because its bright top reflections would
   // create a hard horizontal discontinuity against its dark deep-ocean bottom.
   const isExpandedMap = mapH > baseTileH + 2;
-  const oceanStartY = isExpandedMap ? (mapTop + baseTileH - 1) : (mapBottom - 1);
+  const oceanStartY = isExpandedMap ? (mapTop + baseTileH - UNDERLAP_PX) : (mapBottom - UNDERLAP_PX);
   if ((bottomGap > 0 || (isExpandedMap && oceanStartY < vh && (leftGap > 0 || rightGap > 0))) && hasAsset('ocean')) {
     const spec = ASSET_BY_ID.ocean;
     const oceanW = isExpandedMap ? baseTileW : mapW;
     const oceanH = isExpandedMap ? baseTileH : mapH;
-    const xs = tileSpanHorizontal(mapLeft, oceanW, vw);
+    const xs = tileSpanHorizontal(mapLeft, oceanW, vw, 4);
     for (let i = 0; i < xs.length; i++) {
       pieces.push({
         id: 'world-bg-ocean-' + i,
@@ -275,6 +365,7 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
 
   return {
     visible: true,
+    usePanorama,
     gaps: { top: topGap, bottom: bottomGap, left: leftGap, right: rightGap },
     fills,
     pieces,

@@ -13,6 +13,7 @@ export const SHIPPED_WORLD_DIGESTS = Object.freeze({
   'mods/pixel-mine/art/experimental/island-occlusion/torii-right-pillar.png': '582227F1AC8F9FE0E4A37AB7576C38F65775C1F3218DC5A9E52F0A93CC12B7E8',
   'mods/pixel-mine/art/experimental/main-dock-water-patch.png': 'CB806332BAB276E4DA509FC0DCD116C578730499694DCEF7D6E8BDE3B2EAB823',
   'mods/pixel-mine/art/experimental/quiet-hideout-island.png': '371F6360D0E9AC8AF9FE5FC97AF015EE965708082D284567D0B92AF5A8B4AEED',
+  'mods/pixel-mine/art/experimental/sakura-island-v3-panorama.png': '9FE042BA772F9893341916A430F9649187A8228969919D1A3DCC429652B5F9F9',
   'mods/pixel-mine/sprites/chibi/amber/interact.png': '09DB52E5E4B233BB2222F3A0D4927F90CBBD4A367957C7B8CA9386CA2032CDAC',
   'mods/pixel-mine/sprites/chibi/amber/walk.png': '7451BB6E38720360B6DBCB4E3F497EE6A9E2707748852112A9DC57F104C67D5A',
   'mods/pixel-mine/sprites/chibi/amber/work.png': '1E20C699E4A3AB76773E33D7BD367919171B93F0542778F7A726FFA2D7A6C9C8',

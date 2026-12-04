@@ -45,9 +45,9 @@ test('23J.3H.2: edge-matched horizon-left and horizon-right flanks place once im
   assert.ok(leftFlanks.length >= 1 && rightFlanks.length >= 1);
   assert.match(leftFlanks[0].asset, /horizon-left\.png$/);
   assert.match(rightFlanks[0].asset, /horizon-right\.png$/);
-  // Exact integer adjacency with zero gap and zero nonmatching overlap
-  assert.equal(leftFlanks[0].left + leftFlanks[0].width, Math.round(cam.offsetX));
-  assert.equal(rightFlanks[0].left, Math.round(cam.offsetX) + Math.round(cam.mapW));
+  // Fallback flank underlap behind sakura-island-v3.png prevents fractional-DPI dark seams
+  assert.equal(leftFlanks[0].left + leftFlanks[0].width, Math.round(cam.offsetX) + 2);
+  assert.equal(rightFlanks[0].left, Math.round(cam.offsetX) + Math.round(cam.mapW) - 2);
   for (const extra of [...leftFlanks.slice(1), ...rightFlanks.slice(1)]) {
     assert.match(extra.asset, /\/horizon\.png$/, 'outward tiles must use original horizon.png');
   }

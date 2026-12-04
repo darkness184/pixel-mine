@@ -204,3 +204,12 @@ Explicitly approved by `@darkness184` for integration and redistribution under t
 | 111 | `mods/pixel-mine/sprites/chibi/nao-star/work.png` (`512×128` 8-bit RGBA, `4×1` `128×128`) | Owner-approved Nao Star optional working atlas (`23J.3H.1`) | AI-generated + deterministic Pillow normalization | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** | `F06D2D1F460B8640F278C40450130FEB8214CCAB7FEFF3FC80D0B5B9FEC29D28` |
 | 112 | `mods/pixel-mine/sprites/chibi/luna-moon/work.png` (`512×128` 8-bit RGBA, `4×1` `128×128`) | Owner-approved Luna Moon optional working atlas (`23J.3H.1`) | AI-generated + deterministic Pillow normalization | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** | `9F1775E893D785DB398346B7D0CCDF4738D3D3103895BDA2AFBE584B5B35A3EF` |
 | 113 | `mods/pixel-mine/sprites/chibi/prism-hanfu/work.png` (`512×128` 8-bit RGBA, `4×1` `128×128`) | Owner-approved Prism Hanfu optional working atlas (`23J.3H.1`) | AI-generated + deterministic Pillow normalization | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** | `7EBFE7A010C498F93D70291841B04A71FBD79FC387299CF4D0080C51FB527D41` |
+
+## Task 23J.3J Deterministic Continuous Island Panorama (`#114`, Derived Composite)
+
+- **Source Preservation:** All `113 / 113` approved source PNGs remain 100% byte-for-byte untouched.
+- **Derivation:** Losslessly composed from approved `#104` (`horizon-left.png`, `512×1024`), `#20` (`sakura-island-v3.png`, `1536×1024`), and `#105` (`horizon-right.png`, `512×1024`) via `scripts/build-island-panorama.py` (`python scripts/build-island-panorama.py --verify`) to eliminate internal GPU quad boundaries at fractional Windows DPI scales. Zero new artwork generated.
+
+| # | Asset Path | Origin / Provenance | Tooling / Pipeline | License | Status | SHA-256 |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 114 | `mods/pixel-mine/art/experimental/sakura-island-v3-panorama.png` (`2560×1024` 8-bit RGB, derived) | Deterministic lossless horizontal composite of approved `horizon-left.png` + `sakura-island-v3.png` + `horizon-right.png` (`23J.3J`) | `scripts/build-island-panorama.py` (exact pixel copy, fixed PNG metadata) | [LICENSES/ARTWORK-LICENSE.txt](LICENSES/ARTWORK-LICENSE.txt) | **`VERIFIED (Pixel Mine Artwork License)`** | `9FE042BA772F9893341916A430F9649187A8228969919D1A3DCC429652B5F9F9` |

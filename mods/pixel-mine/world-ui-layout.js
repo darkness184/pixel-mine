@@ -19,12 +19,36 @@ export function normalizeWorldLabelMode(value, fallback = DEFAULT_WORLD_LABEL_MO
 }
 
 const PROVIDER_IDENTITIES = Object.freeze({
-  codex: Object.freeze({ id: 'codex', label: 'Codex', short: 'CX', accent: '#7CD4FF' }),
-  claude: Object.freeze({ id: 'claude', label: 'Claude', short: 'CL', accent: '#FFB074' }),
-  gemini: Object.freeze({ id: 'gemini', label: 'Gemini', short: 'GM', accent: '#B88CFF' }),
-  antigravity: Object.freeze({ id: 'antigravity', label: 'Antigravity', short: 'AG', accent: '#FF8AC8' }),
-  opencode: Object.freeze({ id: 'opencode', label: 'OpenCode', short: 'OC', accent: '#7CE8A8' }),
-  neutral: Object.freeze({ id: 'neutral', label: 'Agent', short: '·', accent: null }),
+  codex: Object.freeze({
+    id: 'codex', label: 'Codex', short: 'CX',
+    accent: '#7CD4FF', badgeBg: '#0E2A3D', badgeBorder: '#4FB8F0',
+    lightBg: '#E3F5FF', lightFg: '#0B4D75', lightBorder: '#2E8BC0',
+  }),
+  claude: Object.freeze({
+    id: 'claude', label: 'Claude', short: 'CL',
+    accent: '#FFB074', badgeBg: '#3B2312', badgeBorder: '#E8924F',
+    lightBg: '#FFF0E3', lightFg: '#8C420E', lightBorder: '#C76A24',
+  }),
+  gemini: Object.freeze({
+    id: 'gemini', label: 'Gemini', short: 'GM',
+    accent: '#C6A4FF', badgeBg: '#271944', badgeBorder: '#9D75EE',
+    lightBg: '#F1E8FF', lightFg: '#542A9E', lightBorder: '#7D4FD1',
+  }),
+  antigravity: Object.freeze({
+    id: 'antigravity', label: 'Antigravity', short: 'AG',
+    accent: '#FF8AC8', badgeBg: '#3D1530', badgeBorder: '#F264B0',
+    lightBg: '#FFE8F5', lightFg: '#9E1E63', lightBorder: '#D44292',
+  }),
+  opencode: Object.freeze({
+    id: 'opencode', label: 'OpenCode', short: 'OC',
+    accent: '#7CE8A8', badgeBg: '#123322', badgeBorder: '#47C97E',
+    lightBg: '#E6FAEE', lightFg: '#136339', lightBorder: '#2C9960',
+  }),
+  neutral: Object.freeze({
+    id: 'neutral', label: 'Agent', short: '?',
+    accent: '#D4CBE8', badgeBg: '#241D35', badgeBorder: '#8D80AD',
+    lightBg: '#EFEBF7', lightFg: '#4B3E6B', lightBorder: '#7D6FA3',
+  }),
 });
 
 // Resolve a compact public provider identity badge from trusted worker metadata without
@@ -353,7 +377,8 @@ function resolveNames(worker, duplicateIndex) {
 
 function estimateLabelBox(mode, names, statusKind, statusLabel, maxTileW) {
   if (mode === 'minimal') {
-    return { w: 26, h: 16, text: '' };
+    // Fixed logical-pixel footprint (independent of world zoom) for crisp CX/AG/CL/GM/OC/? + status dot
+    return { w: 36, h: 18, text: '' };
   }
   if (mode === 'indicator') {
     return { w: 14, h: 14, text: '' };
