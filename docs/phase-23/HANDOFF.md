@@ -1,5 +1,34 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23L.3 checkpoint - 2026-12-04
+
+- **Starting Checkpoint:** `591e50928f20823105c7f3b1b7ed98b075b3e587` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched at `2aee5a52d5d87c7123c55233515246e357bf0d9b`, host `herdr-app 0.1.19`).
+- **Capability Guard Implemented (Preserves Implementation for Future Supported Hosts):**
+  - `mods/pixel-mine/desktop-controls.js`:
+    - Added `WINDOWS_TRANSPARENCY_UNSUPPORTED_REASON` and `detectDesktopTransparencyCapability({ platform, hostCapabilities })`: returns `{ supported: false, platform: 'windows', reason }` on Windows unless an explicit future native capability flag (`hostCapabilities.desktopTransparency === true`) is present; never infers support solely from Herdr version numbers and makes no unsupported claims about other platforms.
+    - Updated `surfaceBackground(baseColor, appearance, capability)` to keep surfaces opaque whenever `capability?.supported === false`.
+    - Added `restoreOpaqueLayout(currentLayout)`: removes `window_blur`, sets `terminal_opacity: 1` when `0`, and reverts 8-digit `#RRGGBBAA` alpha backgrounds back to semantic `"canvas"` / `"chrome"` / `"background"` without overwriting unrelated user customizations or custom solid `#RRGGBB` colors.
+    - Updated `applyAppearanceToLayout(...)` to no-op (`changed: false`) when `capability?.supported === false`.
+  - `mods/pixel-mine/main.js`, `mods/pixel-mine/tabs-bar.js`, `mods/pixel-mine-spaces/main.js`:
+    - Wired `appearanceCapability()` so unsupported Windows hosts never repeatedly apply transparency (`syncAppearanceLayout` and `setAppearancePreference` return `false`), chrome surfaces stay opaque, and `resetAppearancePreference` restores the opaque semantic layout while preserving saved `opacity` and `blur` preferences (`enabled: false`).
+  - `mods/pixel-mine-effects/main.js`:
+    - Disabled Transparency toggle (`Unavailable`), Opacity `-`/`+`/presets, and Background Blur toggle (`Background Blur: Unavailable`) on unsupported Windows hosts with an inline explanatory note.
+    - Kept **Restore Opaque** (`popup-appearance-reset`) enabled so previously enabled unsupported transparency can be safely restored while preserving saved `opacity` and `blur`.
+- **Sanitized Upstream Herdr Desktop Issue Drafts (Not Submitted Automatically):**
+  - `docs/upstream/herdr-issue-windows-transparency-blur.md`
+  - `docs/upstream/herdr-issue-global-ctrl-wheel-zoom.md`
+- **Validation Results:**
+  - `node --test tests/*.test.mjs`: **525 / 525 PASS** (`0` fail; includes new 23L.3 unit & controller tests in `tests/phase23l-desktop-controls.test.mjs` and `tests/effects-preferences.test.mjs`).
+  - `node --check` across `mods/**/*.js`: **55 / 55 PASS**.
+  - `python scripts/validate-character.py --all`: **8 / 8 characters + emblem strip OK** (`errors=0, warnings=0`).
+  - `herdr-app check` on all 3 source mods & 3 extracted mods: **6 / 6 PASS** (`rc=0`).
+  - Official public package (`scripts/package-release.py --profile public`, `scratch/phase23/package-23l3/`): **199 files**, **114 PNGs**, **16 themes**, **5 periodic timers**, deterministic double-build SHA-256 `7A4DF4CD9F74712554E4A327095B1199642239FE626DB73790D404A25CC47E69`.
+  - Isolated Native Herdr `0.1.19` UI Verification (`scratch/phase23/qa-23l3/effects-guarded-windows-v2.png`, `overlays: ["pixel-mine-effects"]`, `errors: []`): visually confirmed disabled `Unavailable` transparency & blur controls, clear Windows upstream limitation note, preserved saved opacity (`70%`), and enabled `Restore Opaque` button.
+- **Personal Runtime:** Untouched (`$HOME/.config/herdr-app` unmodified; no personal Herdr/core/terminal restarts).
+- **Status:** **23L.3 COMPLETE — UNSUPPORTED APPEARANCE CAPABILITIES SAFELY GUARDED**
+
+---
+
 ## Task 23L.2 checkpoint - 2026-12-04
 
 - **Starting Checkpoint:** `6f71b73ee36e45fac05bad0abfe23b91a73b94b3` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched at `2aee5a52d5d87c7123c55233515246e357bf0d9b`, host `herdr-app 0.1.19`).

@@ -1,6 +1,27 @@
 import { View, div } from 'gpui-kit';
 import { v_flex, h_flex } from 'gpui-base';
 import { theme, closeOverlay, shared, setShared, run } from 'herdr';
+import * as herdrApi from 'herdr';
+
+const WINDOWS_TRANSPARENCY_UNSUPPORTED_REASON =
+  'Unavailable on Windows in current Herdr Desktop (upstream opaque root canvas). Saved preferences are preserved for future host support.';
+
+function detectAppearanceCapability() {
+  let platform = null;
+  let hostCapabilities = null;
+  try {
+    const win = typeof herdrApi.window === 'function' ? herdrApi.window() : null;
+    platform = typeof win?.platform === 'string' ? win.platform.trim().toLowerCase() : null;
+    hostCapabilities = win?.capabilities ?? null;
+  } catch {}
+  if (platform === 'windows') {
+    if (hostCapabilities && hostCapabilities.desktopTransparency === true) {
+      return { supported: true, platform: 'windows', reason: null };
+    }
+    return { supported: false, platform: 'windows', reason: WINDOWS_TRANSPARENCY_UNSUPPORTED_REASON };
+  }
+  return { supported: true, platform: platform ?? 'unknown', reason: null };
+}
 
 const AMBIENT_KEY = 'pixel-mine.ambient.enabled';
 const INTERACTION_KEY = 'pixel-mine.interactions.enabled';
@@ -85,6 +106,7 @@ export default class EffectsPanel extends View {
               workingAura: prefs.workingAura !== undefined ? !!prefs.workingAura : parseBooleanPreference(shared(WORKING_AURA_ENABLED_KEY), true),
               workingAuraIntensity: normalizeAuraIntensity(prefs.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), 'balanced'),
               appearance: normalizeAppearance(prefs.appearance ?? shared(APPEARANCE_KEY)),
+              appearanceCapability: prefs.appearanceCapability ?? detectAppearanceCapability(),
             };
           }
         }
@@ -98,6 +120,7 @@ export default class EffectsPanel extends View {
         workingAura: host.workingAuraEnabled != null ? !!host.workingAuraEnabled : parseBooleanPreference(shared(WORKING_AURA_ENABLED_KEY), true),
         workingAuraIntensity: normalizeAuraIntensity(host.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), 'balanced'),
         appearance: normalizeAppearance(shared(APPEARANCE_KEY)),
+        appearanceCapability: typeof host.appearanceCapability === 'function' ? host.appearanceCapability() : detectAppearanceCapability(),
       };
     }
     return {
@@ -109,6 +132,7 @@ export default class EffectsPanel extends View {
       workingAura: parseBooleanPreference(shared(WORKING_AURA_ENABLED_KEY), true),
       workingAuraIntensity: normalizeAuraIntensity(shared(WORKING_AURA_INTENSITY_KEY), 'balanced'),
       appearance: normalizeAppearance(shared(APPEARANCE_KEY)),
+      appearanceCapability: detectAppearanceCapability(),
     };
   }
   applyHostToggle(method, next, cx) {
@@ -162,12 +186,17 @@ export default class EffectsPanel extends View {
     return applied;
   }
   setAppearance(partial, cx) {
+    const cap = this.currentPreferences().appearanceCapability;
+    if (!cap?.supported) {
+      cx?.notify?.();
+      return false;
+    }
     const host = liveHost();
     if (host && typeof host.setAppearancePreference === 'function') {
       try {
-        host.setAppearancePreference(partial, host._cx ?? { notify() {} });
+        const applied = host.setAppearancePreference(partial, host._cx ?? { notify() {} }) === true;
         cx?.notify?.();
-        return true;
+        return applied;
       } catch {}
     }
     const prev = normalizeAppearance(shared(APPEARANCE_KEY));
@@ -184,7 +213,13 @@ export default class EffectsPanel extends View {
         return true;
       } catch {}
     }
-    setShared(APPEARANCE_KEY, { enabled: false, opacity: 85, blur: true });
+    const cap = this.currentPreferences().appearanceCapability;
+    if (!cap?.supported) {
+      const prev = normalizeAppearance(shared(APPEARANCE_KEY));
+      setShared(APPEARANCE_KEY, { ...prev, enabled: false });
+    } else {
+      setShared(APPEARANCE_KEY, { enabled: false, opacity: 85, blur: true });
+    }
     cx?.notify?.();
     return true;
   }
@@ -199,7 +234,7 @@ export default class EffectsPanel extends View {
   }
   render() {
     const t = theme();
-    const { ambient, interactions: interact, skillVfx, labelMode, workingAura, workingAuraIntensity, appearance } = this.currentPreferences();
+    const { ambient, interactions: interact, skillVfx, labelMode, workingAura, workingAuraIntensity, appearance, appearanceCapability } = this.currentPreferences();
     const row = (title, sub, id, enabled, onToggle) => v_flex().gap(4).p(7).rounded(6).bg(t.surface).border_1().border_color(t.border)
       .child(h_flex().justify_between().items_center().gap(8)
         .child(v_flex().flex_1().min_w(0).gap(1)
@@ -250,52 +285,71 @@ export default class EffectsPanel extends View {
           .child(opt.label);
       })));
 
-    const appEnabled = appearance.enabled;
+    const appSupported = appearanceCapability?.supported !== false;
+    const appEnabled = appSupported && appearance.enabled;
     const appOpacity = appearance.opacity;
     const appBlur = appearance.blur;
     const appearanceRow = v_flex().gap(6).p(7).rounded(6).bg(t.surface).border_1().border_color(t.border)
       .child(h_flex().justify_between().items_center().gap(8)
         .child(v_flex().flex_1().min_w(0).gap(1)
           .child(div().text_size(12).font_semibold().text_color(t.foreground).child('Window Transparency'))
-          .child(div().text_size(11).text_color(t.dim).child('Translucent desktop glass; text, sprites & badges stay opaque')))
+          .child(div().text_size(11).text_color(t.dim).child(
+            appSupported
+              ? 'Host-dependent desktop glass; text, sprites & badges stay opaque'
+              : 'Disabled on Windows in current Herdr Desktop (opaque root canvas)')))
         .child(div().id('popup-appearance-transparency').px(10).py(4).rounded(5).border_1()
           .bg(appEnabled ? t.accent : t.raised).border_color(appEnabled ? t.accent : t.border)
-          .text_color(appEnabled ? '#ffffff' : t.foreground).text_size(12).font_semibold().cursor_pointer()
-          .hover(s => s.bg(appEnabled ? t.accent : t.hover))
-          .on_click((_e, cx) => this.setAppearance({ enabled: !appEnabled }, cx))
-          .child(appEnabled ? 'Enabled' : 'Disabled')))
-      .child(h_flex().items_center().justify_between().gap(6).opacity(appEnabled ? 1 : 0.55)
-        .child(div().text_size(11).text_color(t.muted ?? t.foreground).child(`Background opacity: ${appOpacity}%`))
+          .text_color(appEnabled ? '#ffffff' : (appSupported ? t.foreground : t.dim)).text_size(12).font_semibold()
+          .opacity(appSupported ? 1 : 0.48)
+          .when(appSupported, el => el.cursor_pointer().hover(s => s.bg(appEnabled ? t.accent : t.hover))
+            .on_click((_e, cx) => this.setAppearance({ enabled: !appEnabled }, cx)))
+          .when(!appSupported, el => el.cursor_default())
+          .child(appSupported ? (appEnabled ? 'Enabled' : 'Disabled') : 'Unavailable')))
+      .when(!appSupported, el => el.child(div().id('popup-appearance-unsupported-note').px(7).py(5).rounded(5)
+        .bg(t.raised).border_1().border_color(t.border).text_size(10.5).text_color(t.muted ?? t.dim)
+        .child(appearanceCapability?.reason ?? WINDOWS_TRANSPARENCY_UNSUPPORTED_REASON)))
+      .child(h_flex().items_center().justify_between().gap(6).opacity(appSupported ? (appEnabled ? 1 : 0.55) : 0.42)
+        .child(div().text_size(11).text_color(t.muted ?? t.foreground).child(
+          appSupported ? `Background opacity: ${appOpacity}%` : `Saved opacity preference: ${appOpacity}%`))
         .child(h_flex().gap(4).items_center()
           .child(div().id('popup-appearance-opacity-dec').px(7).py(2).rounded(4).bg(t.raised).border_1().border_color(t.border)
-            .text_size(11).font_semibold().text_color(t.foreground).cursor_pointer().hover(s => s.bg(t.hover))
-            .on_click((_e, cx) => this.setAppearance({ enabled: true, opacity: Math.max(40, appOpacity - 5) }, cx)).child('−'))
+            .text_size(11).font_semibold().text_color(appSupported ? t.foreground : t.dim)
+            .when(appSupported, el => el.cursor_pointer().hover(s => s.bg(t.hover))
+              .on_click((_e, cx) => this.setAppearance({ enabled: true, opacity: Math.max(40, appOpacity - 5) }, cx)))
+            .when(!appSupported, el => el.cursor_default())
+            .child('−'))
           .child(div().id('popup-appearance-opacity-inc').px(7).py(2).rounded(4).bg(t.raised).border_1().border_color(t.border)
-            .text_size(11).font_semibold().text_color(t.foreground).cursor_pointer().hover(s => s.bg(t.hover))
-            .on_click((_e, cx) => this.setAppearance({ enabled: true, opacity: Math.min(100, appOpacity + 5) }, cx)).child('+'))))
-      .child(h_flex().gap(5).opacity(appEnabled ? 1 : 0.55).children(APPEARANCE_PRESETS.map(pct => {
+            .text_size(11).font_semibold().text_color(appSupported ? t.foreground : t.dim)
+            .when(appSupported, el => el.cursor_pointer().hover(s => s.bg(t.hover))
+              .on_click((_e, cx) => this.setAppearance({ enabled: true, opacity: Math.min(100, appOpacity + 5) }, cx)))
+            .when(!appSupported, el => el.cursor_default())
+            .child('+'))))
+      .child(h_flex().gap(5).opacity(appSupported ? (appEnabled ? 1 : 0.55) : 0.42).children(APPEARANCE_PRESETS.map(pct => {
         const active = appEnabled && appOpacity === pct;
         return div().id('popup-appearance-preset-' + pct).flex_1().px(6).py(3).rounded(5).border_1()
           .flex().items_center().justify_center()
           .bg(active ? t.accent : t.raised).border_color(active ? t.accent : t.border)
-          .text_color(active ? '#ffffff' : t.foreground).text_size(11).font_semibold().cursor_pointer()
-          .hover(s => s.bg(active ? t.accent : t.hover))
-          .on_click((_e, cx) => this.setAppearance({ enabled: pct < 100, opacity: pct }, cx))
+          .text_color(active ? '#ffffff' : (appSupported ? t.foreground : t.dim)).text_size(11).font_semibold()
+          .when(appSupported, el => el.cursor_pointer().hover(s => s.bg(active ? t.accent : t.hover))
+            .on_click((_e, cx) => this.setAppearance({ enabled: pct < 100, opacity: pct }, cx)))
+          .when(!appSupported, el => el.cursor_default())
           .child(pct + '%');
       })))
       .child(h_flex().justify_between().items_center().gap(6)
         .child(div().id('popup-appearance-blur').flex_1().px(8).py(4).rounded(5).border_1()
           .flex().items_center().justify_center()
           .bg(appBlur && appEnabled ? t.accent : t.raised).border_color(appBlur && appEnabled ? t.accent : t.border)
-          .text_color(appBlur && appEnabled ? '#ffffff' : t.foreground).text_size(11).font_semibold().cursor_pointer()
-          .opacity(appEnabled ? 1 : 0.55).hover(s => s.bg(appBlur && appEnabled ? t.accent : t.hover))
-          .on_click((_e, cx) => this.setAppearance({ blur: !appBlur }, cx))
-          .child(appBlur ? 'Background Blur: Enabled' : 'Background Blur: Disabled'))
+          .text_color(appBlur && appEnabled ? '#ffffff' : (appSupported ? t.foreground : t.dim)).text_size(11).font_semibold()
+          .opacity(appSupported ? (appEnabled ? 1 : 0.55) : 0.42)
+          .when(appSupported, el => el.cursor_pointer().hover(s => s.bg(appBlur && appEnabled ? t.accent : t.hover))
+            .on_click((_e, cx) => this.setAppearance({ blur: !appBlur }, cx)))
+          .when(!appSupported, el => el.cursor_default())
+          .child(appSupported ? (appBlur ? 'Background Blur: Enabled' : 'Background Blur: Disabled') : 'Background Blur: Unavailable'))
         .child(div().id('popup-appearance-reset').px(8).py(4).rounded(5).border_1()
           .bg(t.raised).border_color(t.border).text_color(t.muted ?? t.foreground)
           .text_size(11).font_semibold().cursor_pointer().hover(s => s.bg(t.hover))
           .on_click((_e, cx) => this.resetAppearance(cx))
-          .child('Reset')));
+          .child(appSupported ? 'Reset' : 'Restore Opaque')));
 
     return v_flex().size_full().gap(7).p(10).bg(t.popover ?? t.chrome).text_color(t.foreground)
       .on_scroll_wheel((e, cx) => {

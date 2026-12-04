@@ -2,6 +2,7 @@ import { View, div } from 'gpui-kit';
 import { v_flex, h_flex, ScrollHandle } from 'gpui-base';
 import { readFile } from 'fs/promises';
 import { agents, spaces, panes, terminals, machines, run, theme, props, settings, openOverlay, closeOverlay, layout, keys, appHome, checking, exec, readTextFile, writeTextFile, shared, setShared } from 'herdr';
+import * as herdrApi from 'herdr';
 import { crewFor, focusTarget } from './crew.js';
 import { cart, focusDial, minerPortrait, sakuraBackdrop, stageFootOffset, worldScene, worldStageScene } from './scene.js';
 import { EnvironmentController } from './environment.js';
@@ -70,8 +71,10 @@ import {
   DEFAULT_APPEARANCE,
   applyAppearanceToLayout,
   createGlobalZoomWheelHandler,
+  detectDesktopTransparencyCapability,
   normalizeAppearance,
   readAppearance,
+  restoreOpaqueLayout,
   surfaceBackground,
 } from './desktop-controls.js';
 import { PixelMineTabsController } from './tabs-bar.js';
@@ -446,6 +449,17 @@ export default class Mine extends View {
     return true;
   }
 
+  appearanceCapability() {
+    let platform = null;
+    let hostCapabilities = null;
+    try {
+      const win = typeof herdrApi.window === 'function' ? herdrApi.window() : null;
+      platform = win?.platform ?? null;
+      hostCapabilities = win?.capabilities ?? null;
+    } catch {}
+    return detectDesktopTransparencyCapability({ platform, hostCapabilities });
+  }
+
   effectPreferences() {
     if (this._closed) return null;
     return {
@@ -456,6 +470,7 @@ export default class Mine extends View {
       workingAura: this.workingAuraEnabled != null ? !!this.workingAuraEnabled : readEffectPreference(WORKING_AURA_ENABLED_KEY, true),
       workingAuraIntensity: normalizeWorkingAuraIntensity(this.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), DEFAULT_WORKING_AURA_INTENSITY),
       appearance: readAppearance(shared),
+      appearanceCapability: this.appearanceCapability(),
     };
   }
 
@@ -463,11 +478,13 @@ export default class Mine extends View {
     if (checking()) return false;
     try {
       if (shared('layout') !== 'pixel-mine') return false;
+      const capability = this.appearanceCapability();
+      if (!capability.supported) return false;
       const app = readAppearance(shared);
       const sig = JSON.stringify([app.enabled, app.opacity, app.blur, t?.canvas, t?.chrome, t?.background]);
       if (this._lastAppearanceSig === sig) return false;
       const curLayout = layout();
-      const { layout: nextLayout, changed } = applyAppearanceToLayout(curLayout, app, t);
+      const { layout: nextLayout, changed } = applyAppearanceToLayout(curLayout, app, t, { capability });
       this._lastAppearanceSig = sig;
       if (changed && nextLayout) {
         run('layout.set', { layout: nextLayout });
@@ -479,6 +496,7 @@ export default class Mine extends View {
 
   setAppearancePreference(partial, cx) {
     if (this._closed) return false;
+    if (!this.appearanceCapability().supported) return false;
     const prev = readAppearance(shared);
     const next = normalizeAppearance({ ...prev, ...(partial ?? {}) });
     setShared(APPEARANCE_KEY, next);
@@ -490,6 +508,20 @@ export default class Mine extends View {
 
   resetAppearancePreference(cx) {
     if (this._closed) return false;
+    const capability = this.appearanceCapability();
+    if (!capability.supported) {
+      const prev = readAppearance(shared);
+      setShared(APPEARANCE_KEY, { ...prev, enabled: false });
+      this._lastAppearanceSig = null;
+      try {
+        if (!checking() && shared('layout') === 'pixel-mine') {
+          const { layout: nextLayout, changed } = restoreOpaqueLayout(layout());
+          if (changed && nextLayout) run('layout.set', { layout: nextLayout });
+        }
+      } catch {}
+      cx?.notify?.();
+      return true;
+    }
     const next = { ...DEFAULT_APPEARANCE };
     setShared(APPEARANCE_KEY, next);
     this._lastAppearanceSig = null;
@@ -1162,7 +1194,7 @@ export default class Mine extends View {
     const logo = div().size(hl.logoSize).flex_none().rounded(6).bg(t.selected).border_1()
       .border_color(t.accent).flex().items_center().justify_center()
       .text_color(t.done).text_size(hl.logoSize >= 32 ? 17 : 14).child('⛏');
-    const brandBg = surfaceBackground(t.chrome, readAppearance(shared));
+    const brandBg = surfaceBackground(t.chrome, readAppearance(shared), this.appearanceCapability());
     const onWheelZoom = (e, cx) => { if (this.globalZoomWheel?.(e)) cx.stop_propagation(); };
     if (hl.mode === 'rail') {
       return h_flex().size_full().items_center().justify_center().gap(4).bg(brandBg)
@@ -1215,7 +1247,7 @@ export default class Mine extends View {
       cx.notify();
     };
     const action = actions[clock.state];
-    const footerBg = surfaceBackground(t.chrome, readAppearance(shared));
+    const footerBg = surfaceBackground(t.chrome, readAppearance(shared), this.appearanceCapability());
     const onWheelZoom = (e, cx) => { if (this.globalZoomWheel?.(e)) cx.stop_propagation(); };
     if (collapsed) {
       return v_flex().size_full().bg(footerBg).gap(4).items_center().justify_center()
@@ -1286,7 +1318,7 @@ export default class Mine extends View {
       if (!k) return 'COMMANDS';
       return k.keys.replace('ctrl', 'Ctrl').replace('cmd', '⌘').toUpperCase() + ' COMMANDS';
     })();
-    const statusBg = surfaceBackground(t.chrome, readAppearance(shared));
+    const statusBg = surfaceBackground(t.chrome, readAppearance(shared), this.appearanceCapability());
     return h_flex().size_full().overflow_hidden().px(12).gap(10).items_center().bg(statusBg).font_family(mono).text_size(11).text_color(t.muted)
       .on_scroll_wheel((e, cx) => { if (this.globalZoomWheel?.(e)) cx.stop_propagation(); })
       .child(div().font_bold().text_color(t.foreground).child('PIXEL MINE'))
@@ -2258,7 +2290,7 @@ export default class Mine extends View {
     const content = v_flex().relative().size_full().min_h(0).gap(world && !legacyWorld ? 5 : 8)
       .p(world && !legacyWorld ? 6 : CARD_PADDING).text_color(t.foreground)
       .child(this.mineHeading(name, t, width, crew.length));
-    const mineBg = surfaceBackground(t.chrome, readAppearance(shared));
+    const mineBg = surfaceBackground(t.chrome, readAppearance(shared), this.appearanceCapability());
     const root = div().relative().size_full().min_h(0).overflow_hidden().bg(mineBg)
       .on_scroll_wheel((e, cx2) => { if (this.globalZoomWheel?.(e)) cx2.stop_propagation(); })
       .when(legacyWorld, el => el.child(sakuraBackdrop()))

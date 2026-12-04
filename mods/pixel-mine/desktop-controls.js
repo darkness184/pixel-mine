@@ -17,6 +17,27 @@ export const DEFAULT_APPEARANCE = Object.freeze({
   blur: true,
 });
 
+export const WINDOWS_TRANSPARENCY_UNSUPPORTED_REASON =
+  'Unavailable on Windows in current Herdr Desktop (upstream opaque root canvas). Saved preferences are preserved for future host support.';
+
+// Conservative capability detection for genuine desktop window transparency & blur.
+// Never assumes future Herdr versions support Windows transparency solely from version numbers;
+// requires an explicit future native host capability flag on Windows.
+export function detectDesktopTransparencyCapability({ platform = null, hostCapabilities = null } = {}) {
+  const plat = typeof platform === 'string' ? platform.trim().toLowerCase() : null;
+  if (plat === 'windows') {
+    if (hostCapabilities && hostCapabilities.desktopTransparency === true) {
+      return Object.freeze({ supported: true, platform: 'windows', reason: null });
+    }
+    return Object.freeze({
+      supported: false,
+      platform: 'windows',
+      reason: WINDOWS_TRANSPARENCY_UNSUPPORTED_REASON,
+    });
+  }
+  return Object.freeze({ supported: true, platform: plat ?? 'unknown', reason: null });
+}
+
 export const GLOBAL_ZOOM_WHEEL_COOLDOWN_MS = 90;
 export const GLOBAL_ZOOM_WHEEL_STEP_PX = 24;
 export const HEADER_NEW_MENU_DEBOUNCE_MS = 220;
@@ -64,12 +85,42 @@ export function withHexAlpha(color, opacityPct) {
   return `#${hex.toLowerCase()}${alpha}`;
 }
 
-// Compute translucent chrome surface color for mod interiors when transparency is active.
-// Returns opaque theme color when transparency is disabled (default).
-export function surfaceBackground(baseColor, appearance) {
+// Compute translucent chrome surface color for mod interiors when transparency is active and supported.
+// Returns opaque theme color when transparency is disabled, 100%, or unsupported on the current host.
+export function surfaceBackground(baseColor, appearance, capability = null) {
+  if (capability && capability.supported === false) return baseColor;
   if (!appearance?.enabled || appearance.opacity >= 100) return baseColor;
   // Let layout block's translucent background carry the desktop glass without double-darkening.
   return '#00000000';
+}
+
+const isAlphaHexColor = value => typeof value === 'string' && /^#[0-9a-fA-F]{8}$/.test(value.trim());
+
+// Safely restore opaque appearance on a layout without overwriting unrelated user customizations
+// or custom solid #RRGGBB colors: only removes window_blur, restores terminal_opacity: 1 when 0,
+// and reverts 8-digit #RRGGBBAA alpha backgrounds back to their semantic theme tokens.
+export function restoreOpaqueLayout(currentLayout) {
+  if (!currentLayout || typeof currentLayout !== 'object') {
+    return { layout: null, changed: false };
+  }
+  const next = deepClone(currentLayout);
+  const sidebar = findNode(next, 'sidebar');
+  const tabs = findNode(next, 'tabs');
+  const status = findNode(next, 'status');
+  const main = findNode(next, 'main');
+
+  if (Object.hasOwn(next, 'window_blur')) delete next.window_blur;
+  if (isAlphaHexColor(next.background)) next.background = 'canvas';
+  if (next.terminal_opacity === 0) next.terminal_opacity = 1;
+  if (sidebar && isAlphaHexColor(sidebar.background)) sidebar.background = 'chrome';
+  if (tabs && isAlphaHexColor(tabs.background)) tabs.background = 'chrome';
+  if (status && isAlphaHexColor(status.background)) status.background = 'chrome';
+  if (main?.content?.pane && isAlphaHexColor(main.content.pane.background)) {
+    main.content.pane.background = 'background';
+  }
+
+  const changed = JSON.stringify(currentLayout) !== JSON.stringify(next);
+  return { layout: next, changed };
 }
 
 function deepClone(obj) {
@@ -92,11 +143,18 @@ function findNode(node, id) {
 // Applies native Herdr `window_blur`, `terminal_opacity`, and alpha-enabled `#RRGGBBAA`
 // backgrounds derived from the active theme (preserving all 16 themes + Light/Dark/System).
 // When disabled, restores the exact opaque semantic layout fields.
-export function applyAppearanceToLayout(currentLayout, appearance, themeColors = {}) {
+export function applyAppearanceToLayout(currentLayout, appearance, themeColors = {}, { capability = null } = {}) {
   if (!currentLayout || typeof currentLayout !== 'object') {
     return { layout: null, changed: false };
   }
+  if (capability && capability.supported === false) {
+    // Never repeatedly apply unsupported transparency settings on confirmed unsupported hosts.
+    return { layout: deepClone(currentLayout), changed: false };
+  }
   const app = normalizeAppearance(appearance);
+  if (!app.enabled || app.opacity >= 100) {
+    return restoreOpaqueLayout(currentLayout);
+  }
   const next = deepClone(currentLayout);
 
   const sidebar = findNode(next, 'sidebar');
@@ -104,30 +162,20 @@ export function applyAppearanceToLayout(currentLayout, appearance, themeColors =
   const status = findNode(next, 'status');
   const main = findNode(next, 'main');
 
-  if (!app.enabled || app.opacity >= 100) {
-    delete next.window_blur;
-    next.background = 'canvas';
-    next.terminal_opacity = 1;
-    if (sidebar) sidebar.background = 'chrome';
-    if (tabs) tabs.background = 'chrome';
-    if (status) status.background = 'chrome';
-    if (main?.content?.pane) main.content.pane.background = 'background';
-  } else {
-    const canvasBase = themeColors.canvas ?? themeColors.background ?? '#14101e';
-    const chromeBase = themeColors.chrome ?? themeColors.surface ?? '#1a1426';
-    const bgBase = themeColors.background ?? '#14101e';
-    // Root canvas slightly more transparent than chrome blocks so rounded glass cards read crisply
-    const canvasOpacity = clamp(app.opacity - 8, 28, 96);
-    next.window_blur = !!app.blur;
-    next.background = withHexAlpha(canvasBase, canvasOpacity);
-    // Setting terminal_opacity to 0 lets the pane's alpha-tinted background provide single-pass
-    // desktop transparency while terminal text glyphs remain 100% opaque and crisp.
-    next.terminal_opacity = 0;
-    if (sidebar) sidebar.background = withHexAlpha(chromeBase, app.opacity);
-    if (tabs) tabs.background = withHexAlpha(chromeBase, app.opacity);
-    if (status) status.background = withHexAlpha(chromeBase, app.opacity);
-    if (main?.content?.pane) main.content.pane.background = withHexAlpha(bgBase, app.opacity);
-  }
+  const canvasBase = themeColors.canvas ?? themeColors.background ?? '#14101e';
+  const chromeBase = themeColors.chrome ?? themeColors.surface ?? '#1a1426';
+  const bgBase = themeColors.background ?? '#14101e';
+  // Root canvas slightly more transparent than chrome blocks so rounded glass cards read crisply
+  const canvasOpacity = clamp(app.opacity - 8, 28, 96);
+  next.window_blur = !!app.blur;
+  next.background = withHexAlpha(canvasBase, canvasOpacity);
+  // Setting terminal_opacity to 0 lets the pane's alpha-tinted background provide single-pass
+  // desktop transparency while terminal text glyphs remain 100% opaque and crisp.
+  next.terminal_opacity = 0;
+  if (sidebar) sidebar.background = withHexAlpha(chromeBase, app.opacity);
+  if (tabs) tabs.background = withHexAlpha(chromeBase, app.opacity);
+  if (status) status.background = withHexAlpha(chromeBase, app.opacity);
+  if (main?.content?.pane) main.content.pane.background = withHexAlpha(bgBase, app.opacity);
 
   const changed = JSON.stringify(currentLayout) !== JSON.stringify(next);
   return { layout: next, changed };

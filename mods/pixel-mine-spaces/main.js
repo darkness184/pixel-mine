@@ -1200,7 +1200,9 @@ export default class Spaces extends View {
     const compactTargetPx = Math.max(84, Math.min(156, 31 + Math.max(1, sp.length) * 30 + 12));
     const spacesIsCompact = !expanded;
     const appearance = shared("pixel-mine.appearance.v1");
-    const spacesBg = (appearance && appearance.enabled === true && Number(appearance.opacity ?? 85) < 100) ? "#00000000" : t.chrome;
+    const hostWin = typeof window === "function" ? window() : null;
+    const transparencySupported = hostWin?.platform !== "windows" || hostWin?.capabilities?.desktopTransparency === true;
+    const spacesBg = (transparencySupported && appearance && appearance.enabled === true && Number(appearance.opacity ?? 85) < 100) ? "#00000000" : t.chrome;
     return v_flex().size_full().min_h(0).bg(spacesBg).text_size(13)
       .on_scroll_wheel((e, cx) => {
         if (!e?.modifiers?.control || e.modifiers.alt) return;

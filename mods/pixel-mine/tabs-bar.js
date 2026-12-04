@@ -18,6 +18,7 @@ const hostWindow = () => (typeof herdrApi.window === 'function' ? herdrApi.windo
 import {
   createGlobalZoomWheelHandler,
   createHeaderNewMenuController,
+  detectDesktopTransparencyCapability,
   readAppearance,
   surfaceBackground,
 } from './desktop-controls.js';
@@ -110,9 +111,12 @@ export class PixelMineTabsController {
   render() {
     const t = theme();
     const appearance = readAppearance(shared);
-    const barBg = surfaceBackground(t.chrome, appearance);
-    const inactiveTabBg = appearance.enabled && appearance.opacity < 100 ? '#00000000' : t.chrome;
-    const inactiveTabBorder = appearance.enabled && appearance.opacity < 100 ? '#00000000' : t.chrome;
+    const win = hostWindow();
+    const capability = detectDesktopTransparencyCapability({ platform: win?.platform, hostCapabilities: win?.capabilities });
+    const barBg = surfaceBackground(t.chrome, appearance, capability);
+    const translucentChrome = capability.supported && appearance.enabled && appearance.opacity < 100;
+    const inactiveTabBg = translucentChrome ? '#00000000' : t.chrome;
+    const inactiveTabBorder = translucentChrome ? '#00000000' : t.chrome;
     const space = spaces().find(p => p.active);
     const shown = space?.tabs ?? [];
     const active = shown.findIndex(tab => tab.active);
