@@ -1,5 +1,27 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23L checkpoint - 2026-12-04
+
+- **Starting Checkpoint:** `ed53eeaab83cf86b7fc5d0885df677a48026ef2e` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched at `1c33cb47e27b97e681203d8b02383f42f92ba5a1`).
+- **Native Capability Discovery (Installed Herdr Desktop `0.1.19`):**
+  - Header bar & new-terminal menu: `layouts/pixel-mine.json` can route `tabs` to `{ mod: "pixel-mine", props: { part: "tabs" } }` and reuse native `new-menu` (`openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })`) without modifying shipped upstream mods.
+  - Global UI zoom: native `app.zoom_in`/`app.zoom_out`/`app.zoom_reset` (`50%–220%` in `10%` steps, persisted in `settings.json`, bound to `ctrl-+`/`ctrl-=`/`ctrl--`/`ctrl-0`). `gpui-kit.d.ts` has element-local `on_scroll_wheel` only (**no `on_window_scroll_wheel`**), and the native terminal pane does not bind `Ctrl + wheel`.
+  - Transparency & blur: natively supported via root `"window_blur": true|false`, `"terminal_opacity": 0..1`, and `#RRGGBBAA` layout background colors applied live via `layout.set`.
+- **Implemented Changes (Zero Upstream Mod Edits, Zero Binary Patches, Zero New Timers):**
+  - Added [desktop-controls.js](mods/pixel-mine/desktop-controls.js) and [tabs-bar.js](mods/pixel-mine/tabs-bar.js); updated [layouts/pixel-mine.json](layouts/pixel-mine.json), [mods/pixel-mine/main.js](mods/pixel-mine/main.js), [mods/pixel-mine-spaces/main.js](mods/pixel-mine-spaces/main.js), [mods/pixel-mine-effects/main.js](mods/pixel-mine-effects/main.js), [mods/pixel-mine-effects/mod.json](mods/pixel-mine-effects/mod.json), [scripts/package-release.py](scripts/package-release.py), [tests/phase23l-desktop-controls.test.mjs](tests/phase23l-desktop-controls.test.mjs), and [tests/e2e/windows/test_23l_desktop_controls.py](tests/e2e/windows/test_23l_desktop_controls.py).
+- **Verification Results:**
+  - **Automated Unit / Controller Tests (`node --test tests/*.test.mjs`):** **523 / 523 PASS** (`0` fail, `0` skip).
+  - **Static & Native Checks:** `55 / 55` `node --check`, `8 / 8` `validate-character.py --all`, `6 / 6` `herdr-app check` (3 source + 3 extracted), `114` PNGs untouched, `16` themes, `5` periodic timers, `PUBLIC_RELEASE_BUILD = true`.
+  - **Official Deterministic Public Package (`scratch/phase23/package-23l/pixel-mine-v0.1.0-rc.5-public.zip`):** **199 files**, `17,563,100` bytes, SHA-256 `E02229AB5909D7CE91603083B6AD0D49F2491452D3B00AAE9A7BD579E3CC2BCE` (`deterministicDoubleBuildMatch: true`, `extractedVerificationMatch: true`).
+  - **Tracked Windows Native E2E (`scratch/phase23/qa-23l/native-e2e-results.json`):** `23L-HEADER-RCLICK` **PASS**, `23L-APPEARANCE-CONTROLS` **PASS**, `23L-GLOBAL-ZOOM` **FAIL** (native `app.zoom_in`/`zoom_reset`/persistence & unmodified World wheel pass; synthetic Win32 `Ctrl + wheel` blocked by inactive-window `GetKeyState(VK_CONTROL)` + upstream terminal pane limitation).
+  - **Owner-Review ZIP:** `scratch/phase23/qa-23l/pixel-mine-23l-owner-review.zip` (`10` files).
+- **Unresolved Mandatory Capabilities (Reported Honestly):**
+  1. `Ctrl + mouse wheel` over the native terminal pane requires upstream Herdr Desktop support (`on_window_scroll_wheel` or native terminal Ctrl+wheel zoom binding).
+  2. Composited desktop transparency/blur capture against a desktop backdrop (`PIL.ImageGrab.grab`) fails in this non-interactive Windows session (`OSError: screen grab failed`), requiring interactive desktop confirmation.
+- **Status:** **23L INCOMPLETE — SUPPORTED DESKTOP CONTROLS & APPEARANCE IMPLEMENTED; UPSTREAM TERMINAL-WHEEL & COMPOSITED DESKTOP CAPTURE LIMITATIONS DOCUMENTED**
+
+---
+
 ## Task 23J.3K checkpoint - 2026-12-04
 
 - **Owner Authorization:** Explicitly authorized personal installation of the Task `23J.3J` candidate (`1c33cb47e27b97e681203d8b02383f42f92ba5a1`, official `197`-file public package SHA-256 `EC26A8BFEEC36E6B1BBE95E5EC6DA02F9CF96EA4564F660A6859A1EA99EF2571`) following visual review.

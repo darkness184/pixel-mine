@@ -16,7 +16,7 @@
     {
       "id": "work", "type": "column", "gap": 8,
       "children": [
-        { "id": "tabs", "type": "block", "size": { "px": 42 }, "window_drag": true, "background": "chrome", "border": { "width": 1, "color": "border" }, "radius": 12, "content": { "mod": "tabs" } },
+        { "id": "tabs", "type": "block", "size": { "px": 42 }, "window_drag": true, "background": "chrome", "border": { "width": 1, "color": "border" }, "radius": 12, "content": { "mod": "pixel-mine", "props": { "part": "tabs" } } },
         {
           "id": "work-body", "type": "row", "gap": 8, "padding": 8,
           "children": [

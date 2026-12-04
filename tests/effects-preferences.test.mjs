@@ -249,6 +249,7 @@ test('2 & 3. preference write and popup/host state consistency without conflicti
   assert.deepEqual(popup.currentPreferences(), {
     available: true, ambient: true, interactions: true, skillVfx: true,
     labelMode: 'minimal', workingAura: true, workingAuraIntensity: 'balanced',
+    appearance: { enabled: false, opacity: 85, blur: true },
   });
   let tree = popup.render();
   assert.deepEqual(findById(tree, 'popup-ambient-toggle')._text, ['Enabled']);
@@ -302,6 +303,7 @@ test('4, 5 & 6. persistence across host recreation and hot-reload keeps disabled
   assert.deepEqual(reopened.popup.currentPreferences(), {
     available: true, ambient: false, interactions: false, skillVfx: false,
     labelMode: 'minimal', workingAura: true, workingAuraIntensity: 'balanced',
+    appearance: { enabled: false, opacity: 85, blur: true },
   });
 
   // Re-enable all three and verify restoration across another recreation.
@@ -346,6 +348,7 @@ test('8. missing host handling reads persisted state safely and refuses writes w
   assert.deepEqual(popup.currentPreferences(), {
     available: false, ambient: false, interactions: true, skillVfx: false,
     labelMode: 'minimal', workingAura: true, workingAuraIntensity: 'balanced',
+    appearance: { enabled: false, opacity: 85, blur: true },
   });
 
   assert.equal(popup.toggleAmbient(true, cx), false);
@@ -358,6 +361,7 @@ test('8. missing host handling reads persisted state safely and refuses writes w
   assert.deepEqual(popup.currentPreferences(), {
     available: false, ambient: false, interactions: true, skillVfx: false,
     labelMode: 'minimal', workingAura: true, workingAuraIntensity: 'balanced',
+    appearance: { enabled: false, opacity: 85, blur: true },
   });
   await popup.close();
 });
@@ -423,6 +427,7 @@ test('11. startup migrates all three legacy localStorage keys including skill-vf
   assert.deepEqual(mine.effectPreferences(), {
     ambient: false, interactions: false, skillVfx: false,
     labelMode: 'minimal', workingAura: true, workingAuraIntensity: 'balanced',
+    appearance: { enabled: false, opacity: 85, blur: true },
   });
   await mine.close();
 });
