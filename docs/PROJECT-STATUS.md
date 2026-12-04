@@ -4,15 +4,30 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
-## Approved marketing publication — Task 23M.3 (2026-12-04)
+## Marketing published — Task 23M.3 (2026-12-04)
 
-Owner accepted checkpoint `97b6158` and selected the clean native World Experience
-Candidate A. Root preview is an exact copy; all approved compositions stay unchanged.
-Only malformed Unicode provenance names were corrected from the actual theme registry.
-Publication/remote verification is tracked in [MARKETING-23M3.md](phase-23/MARKETING-23M3.md).
-The RC.5 runtime/release/tag remain frozen. No personal Herdr changes or Phase 24 implementation.
+Owner-approved marketing checkpoint `97b6158` and Candidate A are published at
+`3680740275d9f5789f5ffa9db8f34a684f0960d0` via fast-forward-only public main.
+[CI 47379502111](https://github.com/darkness184/pixel-mine/actions/runs/47379502111)
+passed. Repository description matches the approved RPG-companion copy; all topics
+and unrelated metadata are preserved. GitHub rendered README, dynamic Star badge,
+all 26 promotional images plus root preview and installation links verified.
 
-The local-review block below is historical and superseded by this owner approval.
+Root preview is byte-identical to Candidate A, SHA-256
+`136CBA9F05F1C90D34263815C16E12A43129751DE23212439CA3FFD7DCFEFB32`.
+The sixteen malformed Unicode provenance display names were corrected from the registry;
+approved screenshots/compositions are unchanged. Upstream Star request stays unsubmitted.
+
+**Gallery refresh pending:** the observed live index generated `2026-12-04T16:30:15.504Z`
+still serves old `ec286bd` copy/preview. No new-image moderation outcome is known and no
+duplicate submission was made. Repository publication is verified independently.
+See [publication report](phase-23/MARKETING-23M3.md) for exact evidence and limits.
+
+This status/handoff closure is documentation-only. RC.5 tag/assets and runtime remain
+unchanged: 536 Node tests, four detector tests, 55 JS files, eight characters, 114 PNGs,
+sixteen themes and five timers. Marketing images stay outside runtime archives.
+No personal Herdr changes or host updates. **Ready for separately authorized Phase 24;
+performance implementation has not begun.** Older review blocks below are historical.
 
 ## Local marketing review — Task 23M.1 (2026-12-04)
 
