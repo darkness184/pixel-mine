@@ -1,5 +1,36 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.3K checkpoint - 2026-12-04
+
+- **Owner Authorization:** Explicitly authorized personal installation of the Task `23J.3J` candidate (`1c33cb47e27b97e681203d8b02383f42f92ba5a1`, official `197`-file public package SHA-256 `EC26A8BFEEC36E6B1BBE95E5EC6DA02F9CF96EA4564F660A6859A1EA99EF2571`) following visual review.
+- **Incremental Backup & Rollback:**
+  - Backup location: `C:\Users\youto\pixel-mine-backups\rc5-patch-23j3k-20261204-125721` (`backup-manifest.json` + atomic `Rollback.ps1`, PowerShell AST check `0` parse errors; all `13` prior backups preserved untouched).
+  - Exact rollback command: `powershell -ExecutionPolicy Bypass -File "C:\Users\youto\pixel-mine-backups\rc5-patch-23j3k-20261204-125721\Rollback.ps1"` (restores the `5` replaced files atomically and removes the `1` newly added panorama PNG).
+- **Installed Files (Atomic Sibling-Temp Install, `6 / 6` SHA-256 Match):**
+  - **5 Replaced** under `$HOME/.config/herdr-app/mods/pixel-mine/`:
+    - `scene.js` (`85B9F8721F602DCA195C470EA6B31E61E9C5149676220BA8AF6A4029D6E78DB5`)
+    - `world-asset-digests.js` (`078DD2F73B9A458368ED97D615A23E1AB1799F9B30951AFBFC2A883408E2B1F3`)
+    - `world-background.js` (`FDD1159C57C624A44093CE49D4335C0DF32E3CE2425EC6B49A02195DC7C6805D`)
+    - `world-ui-layout.js` (`603901213F2173DF0895E8677C6BF0C8B858055FD7B1C974860C4E5D3BF44C98`)
+    - `world-work-art.js` (`D712D40F364B7BE2C21C329518AFB86B03BB643C1FA031EE36D416AA34AAF737`)
+  - **1 Added** under `$HOME/.config/herdr-app/mods/pixel-mine/`:
+    - `art/experimental/sakura-island-v3-panorama.png` (`9FE042BA772F9893341916A430F9649187A8228969919D1A3DCC429652B5F9F9`)
+- **Post-Installation Native Verification:**
+  - `herdr-app check` on all 3 installed mods (`pixel-mine`, `pixel-mine-spaces`, `pixel-mine-effects`): **3 / 3 PASS** (`rc=0`).
+  - Live personal Herdr hot-reload (`herdr-app status`): **0 host runtime errors** (`errors: []`, `overlays: []`), `layout: "pixel-mine"`, active Space `sp9753ff4e510ac40cf58f5dba7d8f2aaf` and live terminals preserved with zero restarts.
+  - Personal `provider-scope.js` preserved byte-identical (`AF69D8258B21CF95D8382A4BDF81F82ACB9C305B6A819FB7EAB1F34781E5BF28`, `PUBLIC_RELEASE_BUILD: false`, `ENABLE_ANTIGRAVITY_QUOTA: true`).
+  - Invariants confirmed: **114** Pixel Mine PNGs (`113` existing preserved + `1` derived panorama PNG), **16** Pixel Mine native themes, **5** periodic timers, continuous panorama resolves via installed `world-background.js` + `world-asset-digests.js` (`panoramaUse: true`), `CX` (`codex`) and `AG` (`antigravity`) badges resolve from personal provider metadata via installed `crew.js` + `world-ui-layout.js`, and Working Aura preferences remain intact (`enabled` default `true`, `intensity: "balanced"`).
+- **Preserved Acceptance Evidence & Documented Limitations:**
+  - Preserved **519 / 519** automated tests and **6 / 6** focused native Windows E2E results (`scratch/phase23/qa-23j3j/native-e2e-results.json`).
+  - Owner-review ZIP (`pixel-mine-23j3j-owner-review.zip`) passed visual review with the following explicitly documented evidence & runtime limitations:
+    1. Before and after screenshots have different crop dimensions (`612×582` vs `614×490`).
+    2. Subtle, Strong, and Hidden screenshots named `100pct` actually display `56%` zoom.
+    3. Natural two-passenger ferry observation in the personal runtime remains pending.
+    4. Legacy `E2E-B2`, `E2E-B3`, and `E2E-C1` runner flakes remain documented.
+- **Status:** **23J.3K COMPLETE — FINAL RC.5 PATCH INSTALLED, OWNER ACCEPTANCE PENDING**
+
+---
+
 ## Task 23J.3J checkpoint - 2026-12-04
 
 - **Starting Checkpoint:** `d04dd787a181e1d41184dbf9aaae116438ceebc2` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched at `a3d9e5b95c1e7c962ed2971be909a019d3fa701e`).
