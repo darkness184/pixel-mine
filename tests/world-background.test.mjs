@@ -37,7 +37,7 @@ test('background assets exist as valid PNGs and Sakura Island V3 remains byte-id
     msg => warnings.push(msg),
   );
   assert.equal(warnings.length, 0);
-  assert.deepEqual([...verified].sort(), ['horizon', 'ocean', 'sky']);
+  assert.deepEqual([...verified].sort(), ['horizon', 'horizon-left', 'horizon-right', 'ocean', 'sky']);
 
   for (const spec of ISLAND_BACKGROUND_ASSETS) {
     const bytes = await fs.readFile(path.join(REPO_ROOT, spec.asset));
@@ -56,7 +56,7 @@ test('loadBackgroundAssets degrades gracefully when assets are missing or corrup
     },
     msg => warnings.push(msg),
   );
-  assert.deepEqual([...verified], ['horizon']);
+  assert.deepEqual([...verified].sort(), ['horizon', 'horizon-left', 'horizon-right']);
   assert.equal(warnings.length, 2);
 
   // Even with empty verifiedAssets, fills still cover gaps cleanly with no negative dimensions

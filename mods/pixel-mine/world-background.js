@@ -37,6 +37,20 @@ export const ISLAND_BACKGROUND_ASSETS = Object.freeze([
     w: 512,
     h: MAP_HEIGHT,
   }),
+  Object.freeze({
+    id: 'horizon-left',
+    asset: ISLAND_BACKGROUND_DIR + 'horizon-left.png',
+    w: 512,
+    h: MAP_HEIGHT,
+    optional: true,
+  }),
+  Object.freeze({
+    id: 'horizon-right',
+    asset: ISLAND_BACKGROUND_DIR + 'horizon-right.png',
+    w: 512,
+    h: MAP_HEIGHT,
+    optional: true,
+  }),
 ]);
 
 const ASSET_BY_ID = Object.freeze(Object.fromEntries(ISLAND_BACKGROUND_ASSETS.map(a => [a.id, a])));
@@ -162,46 +176,54 @@ export function computeBackgroundLayout(cam, { verifiedAssets = null } = {}) {
   const hasAsset = id => (verifiedAssets == null ? true : verifiedAssets.has(id));
   const pieces = [];
 
-  // 1. Horizontal horizon flanks (beside base 1536x1024 sakura-island-v3.png; keep exact 1024-tall ratio)
-  if ((leftGap > 0 || rightGap > 0) && hasAsset('horizon')) {
-    const spec = ASSET_BY_ID.horizon;
-    const horW = Math.max(1, Math.round(spec.w * scale));
-    const step = Math.max(1, horW - 1);
-    if (leftGap > 0) {
-      let x = mapLeft - horW + 1;
+  // 1. Horizontal horizon flanks (beside base 1536x1024 sakura-island-v3.png; keep exact 1024-tall ratio).
+  // Place at most ONE edge-matched flank immediately adjacent to each side of the base map with exact
+  // integer adjacency (zero gap, zero nonmatching overlap); use original horizon.png for outward tiles
+  // or whenever an optional matched flank is absent/corrupt.
+  if ((leftGap > 0 || rightGap > 0) && (hasAsset('horizon') || hasAsset('horizon-left') || hasAsset('horizon-right'))) {
+    const baseSpec = ASSET_BY_ID.horizon;
+    const leftSpec = hasAsset('horizon-left') ? ASSET_BY_ID['horizon-left'] : (hasAsset('horizon') ? baseSpec : null);
+    const rightSpec = hasAsset('horizon-right') ? ASSET_BY_ID['horizon-right'] : (hasAsset('horizon') ? baseSpec : null);
+    const horW = Math.max(1, Math.round(baseSpec.w * scale));
+    if (leftGap > 0 && leftSpec) {
+      let x = mapLeft - horW;
       let idx = 0;
       while (x + horW > 0 && idx < MAX_TILES_PER_BAND) {
+        const useSpec = idx === 0 ? leftSpec : (hasAsset('horizon') ? baseSpec : null);
+        if (!useSpec) break;
         if (x < vw) {
           pieces.push({
             id: 'world-bg-horizon-l-' + idx,
             kind: 'horizon',
-            asset: spec.asset,
+            asset: useSpec.asset,
             left: x,
             top: mapTop,
             width: horW,
             height: baseTileH,
           });
         }
-        x -= step;
+        x -= horW;
         idx++;
       }
     }
-    if (rightGap > 0) {
-      let x = mapRight - 1;
+    if (rightGap > 0 && rightSpec) {
+      let x = mapRight;
       let idx = 0;
       while (x < vw && idx < MAX_TILES_PER_BAND) {
+        const useSpec = idx === 0 ? rightSpec : (hasAsset('horizon') ? baseSpec : null);
+        if (!useSpec) break;
         if (x + horW > 0) {
           pieces.push({
             id: 'world-bg-horizon-r-' + idx,
             kind: 'horizon',
-            asset: spec.asset,
+            asset: useSpec.asset,
             left: x,
             top: mapTop,
             width: horW,
             height: baseTileH,
           });
         }
-        x += step;
+        x += horW;
         idx++;
       }
     }

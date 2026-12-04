@@ -25,7 +25,7 @@ export const FERRY_CAPACITY = 2; // Two natural cockpit seats verified against a
 export const FERRY_FRAME_MS = 50;
 export const FERRY_SPEED = 78; // Canonical map units/sec (~8.9s full voyage across ~698-unit channel)
 export const FERRY_BOARDING_MS = 900;
-export const FERRY_BOARDING_WAIT_SECOND_MS = 3800;
+export const FERRY_BOARDING_WAIT_SECOND_MS = 7500;
 export const FERRY_ARRIVING_MS = 450;
 export const FERRY_DISEMBARKING_MS = 650;
 export const FERRY_WAIT_TIMEOUT_MS = 36000;
@@ -334,11 +334,14 @@ export class WorldFerryController {
           this.reactions?.interruptActor(q.actorKey, expired ? 'queue-timeout' : 'queue-interrupted', now);
           continue;
         }
-        // If a queued passenger paused/stopped before reaching the dock (e.g. brief hover/settle),
-        // gently re-issue the approach step so they reliably arrive for boarding.
-        if (motion?.requestProximityStep && actor.state !== 'walk') {
+        // If a queued passenger paused/stopped or started wandering away from the dock,
+        // gently re-issue the approach step so they reliably wait and arrive for boarding.
+        if (motion?.requestProximityStep) {
           const distToDock = Math.hypot(actor.x - dockAnchor.x, actor.y - dockAnchor.y);
-          if (distToDock > FERRY_DOCK_ARRIVAL_RADIUS) {
+          const lastWp = Array.isArray(actor.path) && actor.path.length > 0 ? actor.path[actor.path.length - 1] : null;
+          const headingToDock = actor.state === 'walk' && lastWp &&
+            Math.hypot(lastWp.x - dockAnchor.x, lastWp.y - dockAnchor.y) <= FERRY_DOCK_ARRIVAL_RADIUS;
+          if (distToDock > FERRY_DOCK_ARRIVAL_RADIUS && !headingToDock) {
             const stepRes = motion.requestProximityStep(q.actorKey, { x: dockAnchor.x, y: dockAnchor.y }, {
               purpose: 'ferry-approach',
               now,
@@ -385,9 +388,6 @@ export class WorldFerryController {
       if (!actor || actor.held || actor.swimming || actor.aboard) continue;
       const curIsland = islandAt(actor.x, actor.y, { expanded: true });
       if (!curIsland) continue;
-      // On Sakura Island, wait for a pause between strolls; on Quiet Hideout, allow return requests
-      // even between stroll steps so manually placed or exploring characters never feel stranded.
-      if (curIsland !== 'quiet-hideout' && actor.state === 'walk') continue;
       const lastTrip = this.lastTripAt.get(key) ?? -Infinity;
       if (now - lastTrip < FERRY_REQUEST_COOLDOWN_MS) continue;
 
