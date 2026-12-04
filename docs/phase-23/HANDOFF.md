@@ -1,5 +1,19 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23L.7 checkpoint - 2026-12-04
+
+- Owner-authorized installation of `bdcfabb0d8f6ddcfbd9af561d7ced675d0285769`; preflight verified all ten prior 23L.5 runtime hashes, official package `EA2C28B9E7ED6D9A22638AD230A7F3B4BF3BEA898972546588E420A7E5298616`, and exact three-file delta.
+- Installed desktop-controls.js, pixel-mine/main.js and pixel-mine-effects/main.js only: three atomic replacements, zero additions/deletions/PNG changes. Native hot reload, no Desktop/core/terminal restart or update.
+- Fresh incremental backup `C:/Users/youto/pixel-mine-backups/23l7-20261204-191648` has adjacent executable Rollback.ps1/manifest.json, originals, state/SDK snapshots and verified 47-file checksum manifest. Disposable three-file rollback test passed. All earlier backups retained; no installation rollback needed.
+- Three installed hashes/mod checks, 55 syntax checks, 536 Node tests, four detector tests and eight strict characters pass. 114 PNGs, sixteen themes and five timers preserved; zero native host errors.
+- Three Spaces/six terminals, tab membership, installation-start focus, native process identities, personal provider scope=false and integrations preserved. Settings/shared/layout remain byte-identical; generated SDK declaration refresh was reverted to original bytes, leaving exactly three runtime differences.
+- Native personal popup visibly hides unsupported controls and shows Restore Opaque only because legacy settings remain. Saved opacity/blur/profile preserved. Restore was deliberately not invoked by installation, per approved plan. Already-opaque/no-op/persistence coverage is the verified 23L.6 isolated native evidence for the identical payloads plus fresh regressions, not a claimed personal cleanup action.
+- Actual personal popup observed at 144 DPI / 150%; no new physical-device or full 150%-DPI zoom-matrix acceptance claimed. Private native evidence stays in the persistent backup. All temporary verification overlays closed.
+- Detailed checksums, exact rollback and limitations: [INSTALL-23L7.md](INSTALL-23L7.md). No features, artwork, push, merge, tag or publication.
+- **23L.7 COMPLETE - FINAL APPEARANCE CLEANUP INSTALLED**
+
+---
+
 ## Task 23L.6 checkpoint - 2026-12-04
 
 - Started clean at `123ea7b95e1f452365afc5150c61fead65f870a2`; installed personal runtime remains approved `e1054c8`. Read-only personal inspection found legacy alpha layout/blur/zero terminal opacity and saved enabled 70% appearance. Personal files/processes were not modified/restarted.
