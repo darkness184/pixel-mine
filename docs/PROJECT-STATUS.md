@@ -4,6 +4,16 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
+## Approved marketing publication — Task 23M.3 (2026-12-04)
+
+Owner accepted checkpoint `97b6158` and selected the clean native World Experience
+Candidate A. Root preview is an exact copy; all approved compositions stay unchanged.
+Only malformed Unicode provenance names were corrected from the actual theme registry.
+Publication/remote verification is tracked in [MARKETING-23M3.md](phase-23/MARKETING-23M3.md).
+The RC.5 runtime/release/tag remain frozen. No personal Herdr changes or Phase 24 implementation.
+
+The local-review block below is historical and superseded by this owner approval.
+
 ## Local marketing review — Task 23M.1 (2026-12-04)
 
 `docs/rc5-marketing-showcase` prepares native RC.5 media, concise README/RECIPE branding,
