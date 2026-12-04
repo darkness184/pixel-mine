@@ -121,6 +121,7 @@ RUNTIME_ALLOWLIST = (
     "mods/pixel-mine/art/experimental/island-occlusion/torii-right-pillar.png",
     "mods/pixel-mine/art/experimental/main-dock-water-patch.png",
     "mods/pixel-mine/art/experimental/quiet-hideout-island.png",
+    "mods/pixel-mine/art/experimental/sakura-island-v3-panorama.png",
     "mods/pixel-mine/art/experimental/sakura-island-v3.png",
     "mods/pixel-mine/art/sakura-night.png",
     "mods/pixel-mine/art/sakura-shelf.png",

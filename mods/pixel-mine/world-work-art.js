@@ -172,31 +172,37 @@ export function resolveWorkPoseForActor({
 
 const INTENSITY_PROFILES = Object.freeze({
   subtle: Object.freeze({
-    haloScale: 1.16,
-    haloOpacity: 0.14,
-    innerOpacity: 0.18,
-    ringScale: 1.0,
-    ringOpacity: 0.42,
+    haloScale: 1.20,
+    haloOpacity: 0.20,
+    innerOpacity: 0.26,
+    ringScale: 1.04,
+    ringOpacity: 0.62,
+    ringFillOpacity: 0.16,
+    ringContrastOpacity: 0.26,
     particleCount: 3,
-    particleOpacity: 0.72,
+    particleOpacity: 0.84,
   }),
   balanced: Object.freeze({
-    haloScale: 1.28,
-    haloOpacity: 0.22,
-    innerOpacity: 0.28,
-    ringScale: 1.08,
-    ringOpacity: 0.62,
+    haloScale: 1.32,
+    haloOpacity: 0.34,
+    innerOpacity: 0.42,
+    ringScale: 1.14,
+    ringOpacity: 0.86,
+    ringFillOpacity: 0.28,
+    ringContrastOpacity: 0.38,
     particleCount: 5,
-    particleOpacity: 0.88,
+    particleOpacity: 0.94,
   }),
   strong: Object.freeze({
-    haloScale: 1.38,
-    haloOpacity: 0.30,
-    innerOpacity: 0.36,
-    ringScale: 1.15,
-    ringOpacity: 0.78,
+    haloScale: 1.44,
+    haloOpacity: 0.44,
+    innerOpacity: 0.54,
+    ringScale: 1.24,
+    ringOpacity: 0.96,
+    ringFillOpacity: 0.38,
+    ringContrastOpacity: 0.46,
     particleCount: 6,
-    particleOpacity: 0.96,
+    particleOpacity: 1.0,
   }),
 });
 
@@ -224,7 +230,7 @@ export function computeWorkingAuraLayout(pos, {
   const pulse = reducedMotion ? 0 : Math.sin(((Number(now) || 0) / 720) * Math.PI * 2);
   const pulseMul = reducedMotion ? 1 : (1 + pulse * 0.12);
 
-  // Soft 2-band halo behind the character (1.2-1.35x visible width at Balanced)
+  // Soft 2-band halo behind the character (1.20-1.44x visible width, contrasted against light & dark scenery)
   const haloW = Math.round(spriteSize * prof.haloScale);
   const haloH = Math.round(spriteSize * (prof.haloScale * 0.92));
   const haloLeft = Math.round(pos.screenX - haloW / 2);
@@ -235,9 +241,9 @@ export function computeWorkingAuraLayout(pos, {
   const innerLeft = Math.round(pos.screenX - innerW / 2);
   const innerTop = Math.round(pos.screenY - spriteSize * 0.52 - innerH / 2);
 
-  // Thin ground-contact energy ring near foot anchor (1.0-1.15x visible width)
+  // Ground-contact energy ring near foot anchor with dark contrast under-rim for light-scenery legibility
   const ringW = Math.round(spriteSize * prof.ringScale);
-  const ringH = Math.max(8, Math.round(spriteSize * 0.24));
+  const ringH = Math.max(10, Math.round(spriteSize * 0.28));
   const ringLeft = Math.round(pos.screenX - ringW / 2);
   const ringTop = Math.round(pos.screenY - Math.round(ringH * 0.45));
 
@@ -245,21 +251,22 @@ export function computeWorkingAuraLayout(pos, {
   const particles = [];
   if (!reducedMotion) {
     const count = Math.min(MAX_AURA_PARTICLES, prof.particleCount);
-    const pSize = Math.max(2, Math.round((spriteSize / 62) * 3));
+    const pSize = Math.max(3, Math.round((spriteSize / 62) * 4));
     const tSec = ((Number(now) || 0) % 2400) / 2400;
-    const slots = [-0.46, 0.44, -0.34, 0.36, -0.52, 0.50];
+    const slots = [-0.48, 0.46, -0.35, 0.37, -0.54, 0.52];
     for (let i = 0; i < count; i++) {
       const phase = (tSec + i / count) % 1;
       const px = Math.round(pos.screenX + slots[i] * spriteSize);
-      const py = Math.round(pos.screenY - spriteSize * (0.14 + phase * 0.78));
-      const fade = phase < 0.2 ? phase / 0.2 : (phase > 0.75 ? (1 - phase) / 0.25 : 1);
+      const py = Math.round(pos.screenY - spriteSize * (0.14 + phase * 0.80));
+      const fade = phase < 0.16 ? phase / 0.16 : (phase > 0.78 ? (1 - phase) / 0.22 : 1);
       particles.push({
         x: px,
         y: py,
         w: pSize,
         h: pSize,
         color: i % 3 === 0 ? '#FFFFFF' : color,
-        opacity: Math.round(prof.particleOpacity * fade * 100) / 100,
+        borderColor: '#160E26',
+        opacity: Math.round(Math.min(1, prof.particleOpacity * fade) * 100) / 100,
       });
     }
   }
@@ -271,21 +278,30 @@ export function computeWorkingAuraLayout(pos, {
       top: haloTop,
       width: haloW,
       height: haloH,
-      opacity: Math.round(Math.min(0.45, prof.haloOpacity * pulseMul) * 100) / 100,
+      opacity: Math.round(Math.min(0.56, prof.haloOpacity * pulseMul) * 100) / 100,
     },
     innerHalo: {
       left: innerLeft,
       top: innerTop,
       width: innerW,
       height: innerH,
-      opacity: Math.round(Math.min(0.50, prof.innerOpacity * pulseMul) * 100) / 100,
+      opacity: Math.round(Math.min(0.64, prof.innerOpacity * pulseMul) * 100) / 100,
+    },
+    ringContrast: {
+      left: ringLeft - 2,
+      top: ringTop - 1,
+      width: ringW + 4,
+      height: ringH + 2,
+      color: '#120A22',
+      opacity: Math.round(Math.min(0.55, prof.ringContrastOpacity * (reducedMotion ? 0.85 : 1)) * 100) / 100,
     },
     ring: {
       left: ringLeft,
       top: ringTop,
       width: ringW,
       height: ringH,
-      opacity: Math.round(Math.min(0.90, prof.ringOpacity * (reducedMotion ? 0.75 : pulseMul)) * 100) / 100,
+      fillOpacity: Math.round(Math.min(0.48, prof.ringFillOpacity * (reducedMotion ? 0.8 : pulseMul)) * 100) / 100,
+      opacity: Math.round(Math.min(1.0, prof.ringOpacity * (reducedMotion ? 0.85 : pulseMul)) * 100) / 100,
     },
     particles,
   };

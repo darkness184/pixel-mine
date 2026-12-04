@@ -1,5 +1,30 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.3J checkpoint - 2026-12-04
+
+- **Starting Checkpoint:** `d04dd787a181e1d41184dbf9aaae116438ceebc2` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched at `a3d9e5b95c1e7c962ed2971be909a019d3fa701e`).
+- **Implemented Polish & Root-Cause Fixes:**
+  1. **P0 — Persistent Vertical World Rendering Seam Eliminated (`scripts/build-island-panorama.py`, `mods/pixel-mine/art/experimental/sakura-island-v3-panorama.png`, `world-background.js`, `scene.js`, `world-asset-digests.js`, `ASSET_LICENSES.md`, `scripts/package-release.py`):**
+     - Reproduced at the owner's `~612×582` physical viewport (`1.5x` Windows DPI, `50%` zoom): adjacent GPUI `image(...)` quads landed on half-device-pixel boundaries (`63 * 1.5 = 94.5`, `347 * 1.5 = 520.5`), exposing dark vertical lines (`-17.81` luma drop at `mapLeft`, `-19.69` luma drop at `mapRight`).
+     - Deterministically composed continuous `2560×1024` 8-bit RGB panorama (`sakura-island-v3-panorama.png`, SHA-256 `9FE042BA772F9893341916A430F9649187A8228969919D1A3DCC429652B5F9F9`) losslessly from approved `[horizon-left.png | sakura-island-v3.png | horizon-right.png]`, preserving all `113` source PNGs byte-for-byte (`114` total runtime PNGs) and exact canonical `1536×1024` gameplay coordinates. Upgraded `sky.png`/`ocean.png` horizontal tile overlap to `4px` (preserving exact 3:2 aspect ratios) and vertical underlap to `2px`, reducing seam dips to `2.27` (left upper), `1.58` (right upper), `0.24` (lower ocean), and `0.09` (top sky) at `50%`, `Fit`, and `56%` fractional zoom.
+  2. **P0 — Readable Minimal Provider Identity (`world-ui-layout.js`, `scene.js`):**
+     - Replaced tiny `9×9` glyphs in `Minimal` mode with crisp, zoom-independent `36×18` logical-px high-contrast badges (`10px` bold): `CX` (Codex), `AG` (Antigravity), `CL` (Claude), `GM` (Gemini), `OC` (OpenCode), `?` (Unknown) + independent `6px` rimmed status dot. Preserved `Hidden`/`Full` modes, hover inspection, full `Blocked`/`Error` warnings, exact terminal focus, and public/private `quotaProvider` boundaries.
+  3. **Working Aura Visibility & Contrast (`world-work-art.js`, `scene.js`):**
+     - Preserved all `8` `work.png` atlases byte-for-byte, `0` new aura PNGs, and `5` periodic timers. Added dark contrast under-rim + glowing inner fill to the ground energy ring, brighter character-tinted 2-band halo (Balanced visibly stronger than prior Balanced), and larger (`>= 3px`) dark-rimmed rising pixel particles (`<= 6`). Preserved `Subtle`/`Balanced`/`Strong`, enable/disable, and `reducedMotion` (`0` particles, static halo + ring).
+- **Verification Results (Strictly Separated):**
+  - **Automated Unit / Controller Tests (`node --test tests/*.test.mjs`):** **519 / 519 PASS** (`0` fail, `0` skip — includes `tests/phase23j3j-rendering-identity-aura.test.mjs`).
+  - **Static & Native Mod Checks:** `53 / 53` `node --check`, `8 / 8` `validate-character.py --all` (`0` errors, `0` warnings), `python scripts/build-island-panorama.py --verify` (`OK`), `6 / 6` `herdr-app check` (3 source + 3 extracted official `197`-file public mods), `113` source PNGs untouched + `1` derived panorama PNG (`114` total), `16` themes, `5` periodic timers, `PUBLIC_RELEASE_BUILD = true`.
+  - **Official Deterministic Public Package (`scratch/phase23/package-23j3j/pixel-mine-v0.1.0-rc.5-public.zip`):** **197 files**, `17,554,394` bytes, SHA-256 `EC26A8BFEEC36E6B1BBE95E5EC6DA02F9CF96EA4564F660A6859A1EA99EF2571`, `deterministicDoubleBuildMatch: true`, `extractedVerificationMatch: true`.
+  - **Focused Native Windows E2E (`scratch/phase23/qa-23j3j/native-e2e-results.json`, extracted `197`-file public package):** **6 / 6 PASS** (`3J-SEAM-50-FULLHEIGHT`, `3J-SEAM-FIT`, `3J-FRACTIONAL-56-MULTIWORK`, `3J-BADGES-AND-AURA`, `3J-CLICK-DRAG-ESC`, `3J-TWO-PASSENGER-FERRY`; `0` host errors).
+  - **Consolidated Owner-Review ZIP:** `scratch/phase23/qa-23j3j/pixel-mine-23j3j-owner-review.zip` (`15` files, `8,287,266` bytes, SHA-256 `5471245F41F4CF7768FB39212897C73EFE5FFE3CA7181346B47A48E32FBD56CE`).
+- **Minimal Personal Runtime Patch Plan (Awaiting Owner Authorization — NOT Applied):**
+  - Replace **5 runtime files** under `$HOME/.config/herdr-app/mods/pixel-mine/`: `scene.js`, `world-asset-digests.js`, `world-background.js`, `world-ui-layout.js`, `world-work-art.js`.
+  - Add **1 derived panorama PNG**: `mods/pixel-mine/art/experimental/sakura-island-v3-panorama.png` (`9FE042BA772F9893341916A430F9649187A8228969919D1A3DCC429652B5F9F9`).
+  - Preserve all prior backups, `provider-scope.js`, `settings.json`, `shared.json`, `layouts/`, `themes/`, and all `113` existing PNGs; hot-reload without restarting Herdr Desktop, `herdr-core`, or active terminals.
+- **Status:** **23J.3J COMPLETE — RENDERING AND VISUAL CLARITY READY FOR OWNER REVIEW**
+
+---
+
 ## Task 23J.3I checkpoint - 2026-12-04
 
 - **Owner Authorization:** Explicitly authorized installation of the Task `23J.3H.2` candidate (`a3d9e5b95c1e7c962ed2971be909a019d3fa701e`, official `196`-file public package SHA-256 `10BAEB3BC0FA8507874A52B1EFFB5C269185C772488C2BFB9AD16863E0BD1FDD`).

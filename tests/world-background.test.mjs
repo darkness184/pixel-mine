@@ -37,7 +37,7 @@ test('background assets exist as valid PNGs and Sakura Island V3 remains byte-id
     msg => warnings.push(msg),
   );
   assert.equal(warnings.length, 0);
-  assert.deepEqual([...verified].sort(), ['horizon', 'horizon-left', 'horizon-right', 'ocean', 'sky']);
+  assert.deepEqual([...verified].sort(), ['horizon', 'horizon-left', 'horizon-right', 'ocean', 'panorama', 'sky']);
 
   for (const spec of ISLAND_BACKGROUND_ASSETS) {
     const bytes = await fs.readFile(path.join(REPO_ROOT, spec.asset));
@@ -56,7 +56,7 @@ test('loadBackgroundAssets degrades gracefully when assets are missing or corrup
     },
     msg => warnings.push(msg),
   );
-  assert.deepEqual([...verified].sort(), ['horizon', 'horizon-left', 'horizon-right']);
+  assert.deepEqual([...verified].sort(), ['horizon', 'horizon-left', 'horizon-right', 'panorama']);
   assert.equal(warnings.length, 2);
 
   // Even with empty verifiedAssets, fills still cover gaps cleanly with no negative dimensions
@@ -104,15 +104,15 @@ test('low zoom (50%, 65%, Fit Island) covers top and bottom gaps seamlessly acro
         assert.ok(skies.length >= 1, 'sky piece required');
         assert.ok(oceans.length >= 1, 'ocean piece required');
 
-        // Exact 1 px underlap behind sakura-island-v3.png eliminates rounding cracks
+        // 2 px underlap behind sakura-island-v3.png / panorama eliminates fractional-DPI rounding cracks
         for (const s of skies) {
-          assert.equal(s.top + s.height, cam.offsetY + 1);
+          assert.equal(s.top + s.height, cam.offsetY + 2);
           assert.equal(s.width, cam.mapW);
           assert.equal(s.height, cam.mapH);
           assert.ok(s.width > 0 && s.height > 0);
         }
         for (const o of oceans) {
-          assert.equal(o.top, cam.offsetY + cam.mapH - 1);
+          assert.equal(o.top, cam.offsetY + cam.mapH - 2);
           assert.equal(o.width, cam.mapW);
           assert.equal(o.height, cam.mapH);
           assert.ok(o.width > 0 && o.height > 0);
@@ -158,7 +158,7 @@ test('horizontal margins (wide Overview or short/wide Fit) emit seamless left & 
     const flanks = layout.pieces.filter(p => p.kind === 'horizon');
     assert.ok(flanks.length >= 2, 'expected left and right horizon flanks');
     const leftFlanks = flanks.filter(p => p.left < cam.offsetX);
-    const rightFlanks = flanks.filter(p => p.left >= cam.offsetX + cam.mapW - 1);
+    const rightFlanks = flanks.filter(p => p.left >= cam.offsetX + cam.mapW - 2);
     assert.ok(leftFlanks.length >= 1 && rightFlanks.length >= 1);
     assert.ok(Math.min(...leftFlanks.map(p => p.left)) <= 0);
     assert.ok(Math.max(...rightFlanks.map(p => p.left + p.width)) >= cam.viewWidth);
