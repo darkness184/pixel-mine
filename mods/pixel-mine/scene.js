@@ -467,9 +467,10 @@ function stageWorldHud(stage, t, bounds, {
   // Floating HUD buttons sit on dark translucent night-island chrome; keep glyphs & zoom text high-contrast on light themes.
   const hudFg = light ? '#F5F0FF' : t.foreground;
   const hudDim = light ? '#A79BB8' : t.dim;
+  const hudSize = bounds.map.w;
   const chip = (id, tip, glyph, activate, {
-    width = 32, active = false, disabled = false, accent = t.accent, handle = camFocus?.get(id), secondary, extraKey,
-  } = {}) => div().id('world-hud-' + id).w(width).h(32).flex_none().flex().items_center().justify_center()
+    width = hudSize, active = false, disabled = false, accent = t.accent, handle = camFocus?.get(id), secondary, extraKey,
+  } = {}) => div().id('world-hud-' + id).w(width).h(hudSize).flex_none().flex().items_center().justify_center()
     .rounded(6).border_1().border_color(active ? accent : '#5c486d')
     .bg(active ? '#49335bea' : '#21172bea')
     .text_color(disabled ? hudDim : hudFg).text_size(11).font_semibold()
@@ -503,7 +504,7 @@ function stageWorldHud(stage, t, bounds, {
     const active = lantern ? !!ctrl?.lit : (ctrl?.petals?.length ?? 0) > 0;
     const accent = lantern ? '#ffbd74' : '#f79bc6';
     const label = lantern ? (active ? 'Turn lantern off' : 'Turn lantern on') : 'Release sakura blossoms';
-    const glyph = div().relative().size(30).flex().items_center().justify_center().overflow_hidden()
+    const glyph = div().relative().size(Math.min(30, hudSize)).flex().items_center().justify_center().overflow_hidden()
       .child(hudIcon(type, !lantern || active ? accent : hudDim, '#ffe1ed'))
       .children((ctrl?.petals ?? []).map(petal =>
         div().absolute().left(petal.x / 4).top(petal.y / 4).size(petal.size / 2)
@@ -566,7 +567,7 @@ function stageWorldHud(stage, t, bounds, {
     .child(h_flex().gap(3).children([
       ['west', 'Workshop'], ['courtyard', 'Courtyard'], ['east', 'Bridge'],
     ].map(([preset, label]) => menuChip('region-' + preset, label, 'Center on ' + label, { type: 'preset', preset }, { width: 60 }))));
-  const zoomPopup = Popup.new('world-camera-menu', zoom).w(52).h(32).flex_none().anchor('top_right')
+  const zoomPopup = Popup.new('world-camera-menu', zoom).w(52).h(hudSize).flex_none().anchor('top_right')
     .when(menuOpen, e => e.content(menu()));
 
   return [

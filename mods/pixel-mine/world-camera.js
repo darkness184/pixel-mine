@@ -70,8 +70,8 @@ export function computeFitIslandZoom({
   mapWidth = MAP_WIDTH,
   mapHeight = MAP_HEIGHT,
 } = {}) {
-  const vw = Math.max(120, Math.round(Number.isFinite(viewWidth) ? viewWidth : 377));
-  const vh = Math.max(120, Math.round(Number.isFinite(viewHeight) ? viewHeight : 400));
+  const vw = Math.max(1, Math.round(Number.isFinite(viewWidth) ? viewWidth : 377));
+  const vh = Math.max(1, Math.round(Number.isFinite(viewHeight) ? viewHeight : 400));
   const refAspect = MAP_WIDTH / MAP_HEIGHT;
   const targetH = Math.max(vh, Math.round(vw / refAspect));
   const baseScale = (targetH * 1.15) / MAP_HEIGHT;
@@ -133,8 +133,8 @@ export function computeCameraTransform({
   focusY = CAMERA_PRESETS.courtyard.y,
   zoom = DEFAULT_ZOOM,
 }) {
-  const vw = Math.max(120, Math.round(viewWidth));
-  const vh = Math.max(120, Math.round(viewHeight));
+  const vw = Math.max(1, Math.round(viewWidth));
+  const vh = Math.max(1, Math.round(viewHeight));
   const aspect = mapWidth / mapHeight;
 
   if (mode === 'overview') {
@@ -213,8 +213,8 @@ export function computeCameraTransform({
 
 export class IslandCamera {
   constructor({ width = 377, height = 400, mode = 'explore', zoom = DEFAULT_ZOOM, mapWidth = MAP_WIDTH, mapHeight = MAP_HEIGHT } = {}) {
-    this.width = Math.max(120, Math.round(width));
-    this.height = Math.max(120, Math.round(height));
+    this.width = Math.max(1, Math.round(width));
+    this.height = Math.max(1, Math.round(height));
     this.mapWidth = Number.isFinite(mapWidth) && mapWidth >= MAP_WIDTH ? Math.round(mapWidth) : MAP_WIDTH;
     this.mapHeight = Number.isFinite(mapHeight) && mapHeight >= MAP_HEIGHT ? Math.round(mapHeight) : MAP_HEIGHT;
     this.mode = normalizeCameraMode(mode) ?? 'explore';
@@ -281,8 +281,8 @@ export class IslandCamera {
   }
 
   resize(width, height) {
-    const nextW = Number.isFinite(width) ? Math.max(120, Math.round(width)) : this.width;
-    const nextH = Number.isFinite(height) ? Math.max(120, Math.round(height)) : this.height;
+    const nextW = Number.isFinite(width) ? Math.max(1, Math.round(width)) : this.width;
+    const nextH = Number.isFinite(height) ? Math.max(1, Math.round(height)) : this.height;
     if (nextW === this.width && nextH === this.height) return false;
     this.width = nextW;
     this.height = nextH;

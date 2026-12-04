@@ -1,5 +1,17 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23L.4 checkpoint - 2026-12-04
+
+- Started clean at `544734a2f5b1035d4801c4a4b0047853b6a921b5` on `feat/interactive-character-environment`.
+- Confirmed duplicated application zoom in raw Cards/World size callbacks and pointer coordinates; also confirmed the sub-120-unit stage fallback/clamp defect at 220% zoom. Fixed host-boundary conversion and short-stage/HUD geometry without PNG or panorama edits.
+- 529 tests, 55 syntax checks, eight strict characters, six source/extracted mod checks; 114 PNGs unchanged, sixteen themes, five periodic timers. Strict deterministic public package: 199 files; SHA-256 `420A9EA0B10C090AD5ED897E4509B75E5FA0D0C8034E21313432A3E608EAC846`.
+- Native application-zoom matrix 50%-220%, sidebar widths 350/450/680 plus 395 sequence, camera Fit/25/50/100%, narrow/tall/short captures. 143 accepted captures; three initial Interrupted frames excluded and replaced. Native command/harness/Win32-message evidence is explicitly separated from physical interaction. Five unmodified-package World renders also checked.
+- Cumulative personal patch: zero additions, nine JS replacements, manifest and fixture-tested rollback. Personal runtime and provider-scope remain unchanged. 23L.3 capability guard, Restore Opaque and issue drafts preserved.
+- **INCOMPLETE: required native 150% Windows DPI verification is outstanding; available native display is 100%.** Rendering coverage/HUD fixes pass at the available DPI. Physical Ctrl-wheel/keyboard and some host-update-banner-obscured footer acceptance remain owner checks. No installation or publication.
+- Detailed report, exact delta and installation/rollback plan: [ZOOM-23L4.md](ZOOM-23L4.md). Evidence and consolidated review ZIP: `scratch/phase23/qa-23l4/`.
+
+---
+
 ## Task 23L.3 checkpoint - 2026-12-04
 
 - **Starting Checkpoint:** `591e50928f20823105c7f3b1b7ed98b075b3e587` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched at `2aee5a52d5d87c7123c55233515246e357bf0d9b`, host `herdr-app 0.1.19`).
