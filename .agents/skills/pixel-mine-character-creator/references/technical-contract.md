@@ -52,3 +52,17 @@ Source: `mods/pixel-mine/card-theme.js`, `mods/pixel-mine/card-view.js` & `scrip
 ## Phase 23 interactions
 
 See [interaction-contract.md](interaction-contract.md) for saved version-1 profiles, shared reaction IDs and optional 512 x 640 interact.png export constraints. Standard atlas/walk characters remain valid.
+
+## RC.5 optional Working artwork and gesture compatibility
+
+Standard `atlas.png` and `walk.png` remain sufficient. Optional `work.png` is 512×128 RGBA8,
+four 128×128 frames at 220 ms/frame, anchor `[64,123]`; register its digest and packaging
+entry only when the owner has approved actual artwork. Read `world-work-art.js` for the
+live contract. Missing/corrupt work artwork falls back to this character's own `work_loop`;
+missing/corrupt `interact.png` uses the same character's shared reaction fallbacks.
+No cross-character art substitution, new timers or mandatory optional sheets.
+Validate personality exports with `--personality-profile`; initialization and reaction choice
+are stable outside render. Preserve future schemas, reduced motion and saved overrides.
+Current input contract: click-release focuses immediately; one press and drag picks up,
+Escape cancels. No second click is required. See the interaction contract for profile enums,
+locations, optional five-row interaction art, and disposable custom-pack acceptance.

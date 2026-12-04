@@ -1,6 +1,6 @@
-# Pixel Mine Asset Licenses & Concrete 92-PNG Provenance Catalog
+# Pixel Mine Asset Licenses & Concrete 114-PNG Provenance Catalog
 
-**Public Artwork Clearance Status: `44 / 44` Original Character/Island/Card Runtime PNGs `VERIFIED` + `48 / 48` Space Material Icon Runtime PNGs `VERIFIED` (`92 / 92` Total Runtime PNGs)**
+**Public Artwork Clearance Status: `44 / 44` Original Character/Island/Card Runtime PNGs `VERIFIED` + `48 / 48` Space Material Icon Runtime PNGs `VERIFIED` (`92 / 92` RC.4 baseline) + `22 / 22` Phase 23 additions (`114 / 114` Total Runtime PNGs)**
 
 Pixel Mine keeps software code, procedural artwork, and official character/island artwork strictly separated:
 
@@ -13,7 +13,7 @@ Pixel Mine keeps software code, procedural artwork, and official character/islan
 
 ---
 
-## 1. Concrete Runtime Artwork Catalog (All 44 Runtime PNGs)
+## 1. Original Character/Island/Card Runtime Artwork Catalog (44 PNGs)
 
 | # | Path | Origin | Generation Tool | Applicable Terms / License | Redistribution Status | SHA-256 Digest |
 | ---: | --- | --- | --- | --- | --- | --- |

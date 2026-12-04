@@ -62,7 +62,7 @@ Pixel Mine does **not** bundle any of the following binaries, libraries, or font
 
 | Component | Role | Verified Version | License / Terms | Notes |
 | --- | --- | --- | --- | --- |
-| **Herdr Desktop** | Required host runtime (`herdr`, `gpui-kit`, `gpui-base`, `fs/promises`) | `0.1.18` (Windows) | `Apache-2.0` | Operator-installed host application. |
+| **Herdr Desktop** | Required host runtime (`herdr`, `gpui-kit`, `gpui-base`, `fs/promises`) | `0.1.19` (Windows, final RC.5 runtime) | `Apache-2.0` | Operator-installed host application; 0.1.18 evidence is historical, not final-package certification. |
 | **Herdr Core (`hc`)** | Optional terminal model footer probe & PTY status | `0.1.22` | `Apache-2.0` | Operator-installed companion binary (`hc --licenses`). |
 | **OpenAI Codex CLI** | Optional local default-profile quota (`codex app-server`) | `0.172.0` | `Apache-2.0` (CLI); OpenAI terms apply to account use | Invoked via local stdlib helper `mods/pixel-mine/codex-quota.py`. |
 | **CPython** | Optional Codex quota helper & local packaging/art scripts | `3.14+` observed | `PSF-2.0` | Standard library only in runtime helper & packager. |

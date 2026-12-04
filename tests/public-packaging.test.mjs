@@ -38,14 +38,17 @@ test('strict --profile public packaging succeeds on cleared repository with publ
       '--name', 'pixel-mine-cleared-test',
       '--skip-double-check',
     ]);
-    assert.equal(res.status, 0, `strict public profile must succeed once 44/44 PNGs are cleared:\n${res.stdout}\n${res.stderr}`);
+    assert.equal(res.status, 0, `strict public profile must succeed with all approved PNGs cleared:\n${res.stdout}\n${res.stderr}`);
     const zipPath = path.join(outDir, 'pixel-mine-cleared-test.zip');
     const manPath = path.join(outDir, 'pixel-mine-cleared-test.manifest.json');
     assert.equal(fs.existsSync(zipPath), true);
     const man = JSON.parse(fs.readFileSync(manPath, 'utf-8'));
     assert.equal(man.profile, 'public');
     assert.equal(man.publishablePublicRelease, true);
-    assert.equal(man.fileCount, 199);
+    assert.equal(man.fileCount, 203);
+    for (const document of ['README.md', 'RECIPE.md', 'CHANGELOG.md', 'docs/RELEASE-NOTES-v0.1.0-rc.5.md']) {
+      assert.ok(man.entries.some(entry => entry.path === document), `bundle public release guidance: ${document}`);
+    }
     for (const module of ['desktop-controls', 'tabs-bar', 'world-ferry', 'world-interact-art', 'world-personality', 'world-pickup', 'world-proximity', 'world-reactions', 'world-swim', 'world-terrain', 'world-work-art']) {
       assert.ok(man.entries.some(entry => entry.path === 'mods/pixel-mine/' + module + '.js'));
     }

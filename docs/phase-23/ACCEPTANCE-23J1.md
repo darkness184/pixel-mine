@@ -1,5 +1,7 @@
 # Task 23J.1 - isolated RC.5 integration acceptance
 
+> Historical checkpoint evidence. Final RC.5 uses immediate single-click terminal focus and single-press click-and-drag pickup (Escape cancels); old second-click instructions below are superseded. Final host/acceptance status: see RELEASE-23K1.md and HANDOFF.md.
+
 ## Candidate and scope
 
 - Runtime commit: `516af19e2f0a392a3a14e76d9e50d073ac75cfb6`; branch `feat/interactive-character-environment`.

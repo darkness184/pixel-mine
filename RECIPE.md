@@ -10,20 +10,20 @@ Pixel Mine is a Sakura Night desktop layout for **Herdr** that turns every live 
 
 Pixel Mine uses the bundled **Sakura Night** companion theme (`themes/pixel-mine.json`) — deep plum surfaces (`#171326` chrome/canvas/background, `#241C35` surface, `#302440` raised, `#4A3B60` border), pale text (`#F5F0FF` foreground, `#A79BB8` muted/dim), and violet (`#B77BEE`), sakura pink (`#F29AC7`), lantern amber (`#FFBE73`), and coral error (`#FF898C`) accents. The root window is borderless (`"titlebar": "none"`, `"traffic_lights": [12, 16]`, `8 px` outer padding and gap, `0 px` invisible divider) split into two columns:
 
-- **Left sidebar (`id: "sidebar"`, `395 px` default, resizable `44 px`–`520 px`, `14 px` radius, `1 px` border, `md` shadow):**
+- **Left sidebar (`id: "sidebar"`, `395 px` default, resizable `44 px`–`680 px`, `14 px` radius, `1 px` border, `md` shadow):**
   - **Brand bar (`id: "brand"`, `56 px` tall, `window_drag: true`):** Left pickaxe badge (`⛏`), title `Pixel Mine` with subtitle `wibu shafts · pomodoro`, and three right-aligned buttons (`Theme`, `Effects`, `⚙` Settings). Below `160 px` rail width it collapses cleanly to the pickaxe logo and compact `✦` Effects button.
   - **Spaces list (`id: "spaces"`, `184 px` default, resizable `84 px`–`360 px`):** Compact Herdr Spaces list with colored space avatars, active branch/worktree hierarchy, attention dots (`●` for blocked/done, `·` otherwise), `+ New` button, and a compact-mode toggle.
   - **Mine stage + pinned Pomodoro bar (`id: "mine"`, `weight: 1`, `min: 229 px`):**
     - **Stage heading:** Active Space name on the left and a **Cards | World** toggle on the right.
-    - **Cards View (default on fresh install):** Adaptive 1-, 2-, or 3-column grid (full-width hero card when 1 worker is present; 2 columns from `284 px` content width; 3 columns from `490 px`). Each compact card (`160 px` grid / `176 px` hero base height) shows an illustrated `160×106` stage framed by a `160×194` beveled overlay and top-left `12×12` pixel emblem, the animated chibi portrait (`96 px` hero / `80 px` grid), custom display name + `✎` edit button (with full worker identity tooltip), status pill (`Idle`, `Working`, `Blocked`, `Completed`, `Error`, `Unknown`), optional detected model line, optional local Codex quota bars (`5h` and `Week`), and a bottom character selector dropdown.
-    - **Sakura Island World (default in World View, theme-independent):** A `1536×1024` pixel-art 2.5D island with seamless night-sky, horizon, and ocean extensions (`sky.png`, `horizon.png`, `ocean.png`), five foreground occlusion masks (Torii arch/pillars, red bridge railing, west sakura canopy), an optional collapsible `50 px` decorative shelf (`sakura-shelf.png`), a minimal floating camera HUD (Overview map toggle, zoom percentage + keyboard menu, Fit Island, Follow/Locate crosshair), animated chibi workers with ground shadows, congestion-aware Adaptive Smart World Labels, and pixel VFX. Stays active across Herdr themes and light/dark appearances.
+    - **Cards View (default on fresh install):** Adaptive 1-, 2-, or 3-column grid (full-width hero card when 1 worker is present; 2 columns from `284 px` content width; 3 columns from `490 px`). Each compact card (`161 px` grid / `177 px` hero base height) shows an illustrated `160×106` stage framed by a `160×194` beveled overlay and top-left `12×12` pixel emblem, the animated chibi portrait (`96 px` hero / `80 px` grid), custom display name + `✎` edit button (with full worker identity tooltip), status pill (`Idle`, `Working`, `Blocked`, `Completed`, `Error`, `Unknown`), optional detected model line, optional local Codex quota bars (`5h` and `Week`), and a bottom character selector dropdown.
+    - **Sakura Island World (default in World View, theme-independent):** An expanded `1536×1568` world containing the unchanged `1536×1024` main island, Quiet Hideout Island, automatic two-way ferry travel, swimming and shore recovery, with a continuous `2560×1024` main-island panorama and seamless night-sky/ocean extensions, five foreground occlusion masks (Torii arch/pillars, red bridge railing, west sakura canopy), an optional collapsible `50 px` decorative shelf (`sakura-shelf.png`), a minimal floating camera HUD (Overview map toggle, zoom percentage + keyboard menu, Fit Island, Follow/Locate crosshair), animated chibi workers with ground shadows, congestion-aware Adaptive Smart World Labels, and pixel VFX. Stays active across Herdr themes and light/dark appearances.
     - **Legacy Phase 2 World (explicit opt-in):** Activates when `shared("pixel-mine.world-stage.v1") === false`, showing `sakura-night.png`, the interactive shelf, and horizontal walking lanes.
     - **Pinned Pomodoro Focus bar (`109 px` tall at the bottom of `mine`):** Circular 25-minute Focus / 5-minute Short Break / 15-minute Long Break progress dial, phase label, `Start` / `Pause` / `Resume` + `Reset` buttons, and a pixel ore cart with live ore counter. Collapses vertically when the sidebar is narrower than `265 px`.
 - **Right work area (`id: "work"`, flexible width, `8 px` gap):**
-  - **Tabs bar (`id: "tabs"`, `42 px` tall, `window_drag: true`, `12 px` radius):** Shipped Herdr `tabs` mod.
+  - **Tabs bar (`id: "tabs"`, `42 px` tall, `window_drag: true`, `12 px` radius):** Pixel Mine tabs presentation using native tab actions and preserved context menus.
   - **Work body (`id: "work-body"`, `8 px` padding/gap):** Shipped active tab container (`id: "main"`) with `14 px` framed terminal panes (`32 px` always-visible `pane` header, `1.5 px` accent focus border, `lone: true`) plus a hidden-by-default `360 px` right stack (`id: "panel"`, `280 px`–`900 px`) hosting Herdr's shipped `files` and `changes` mods.
   - **Status bar (`id: "status"`, `28 px` tall, `12 px` radius, `JetBrains Mono` `11 px`):** Displays `PIXEL MINE`, active Space name, total miner count across all Spaces, live status pills (`mining`, `needs you`, `shipped`, `idle`), and right-side buttons for the Command Palette, Settings, and Switcher.
-- **Visual Effects dialog (`mods/pixel-mine-effects/`, `420×325 px` overlay):** Three independent toggles — **Ambient Effects** (petals, sparkles, lantern), **Character Interactions** (greetings, conversations, celebrations, landmark visits, click reactions), and **World Skill Effects** (skill bursts and victory bursts) — plus a reminder that decorative effects never override real agent status.
+- **Visual Effects dialog (`mods/pixel-mine-effects/`, `420×540 px` overlay):** Three independent toggles — **Ambient Effects** (petals, sparkles, lantern), **Character Interactions** (greetings, conversations, celebrations, landmark visits, click reactions), and **World Skill Effects** (skill bursts and victory bursts) — plus a reminder that decorative effects never override real agent status.
 
 ---
 
@@ -46,6 +46,18 @@ Pixel Mine uses the bundled **Sakura Night** companion theme (`themes/pixel-mine
 
 ---
 
+## RC.5 interaction and desktop controls
+
+- **Sprite click:** one press and release below 6 logical pixels focuses the exact terminal immediately. **Pickup:** press once and drag at least 6 logical pixels; release to drop, or Escape to cancel. No second click is required. Background drag pans the camera. Native agent status remains independent of character reactions.
+- **Personality:** use Effects and the personality editor for the master interaction toggle, stable per-character profiles, favorite/disliked locations, water/boat preferences, explicit randomization and reset. Reduced motion uses shared fallbacks. Optional `interact.png` and `work.png` are never mandatory for custom packs.
+- **World:** Fit, Follow and Locate use the expanded world; the ferry dispatches on demand and can seat two passengers. Minimal/Hidden/Full identity modes, provider badges and Working Aura are configurable through existing controls.
+- **Header:** right-click empty header space for the existing new-terminal menu; terminal-tab context menus keep their original behavior.
+- **Zoom:** native application zoom shortcuts and Ctrl + wheel on supported Pixel Mine surfaces resize Cards and World without resetting World camera zoom. Ordinary World wheel zoom keeps its established behavior. Native terminal panes and host-owned overlays do not support the Pixel Mine Ctrl-wheel route; use native keyboard zoom there.
+- **Appearance:** tested Windows Herdr 0.1.19 cannot provide genuine desktop transparency/blur. The popup shows a concise limitation and Restore Opaque only when cleanup is needed. Restoration removes unsupported layout alpha/blur while preserving custom RGB, themes and saved future-host preferences; repeating it is a no-op with opaque-state confirmation.
+- **Coverage limits:** swimmer pickup at the extreme bottom edge can be unreliable; legacy E2E-B2/B3/C1 remain coordinate/timing/stochastic-sensitive. Native deterministic two-passenger ferry passed, but natural simultaneous personal boarding is unobserved. Owner zoom acceptance passed; automated 150% Windows DPI matrix coverage is outstanding. See the release notes for the full evidence classification.
+
+---
+
 ## Built from
 
 ### Layout tree & theme
@@ -57,11 +69,11 @@ Pixel Mine uses the bundled **Sakura Night** companion theme (`themes/pixel-mine
 
 | Mod Folder | License | Role & `props` |
 | --- | --- | --- |
-| `mods/pixel-mine/` | `MIT` (cleared code) | Main controller (`main.js` + 28 ES modules including `provider-scope.js` + `codex-quota.py`). Handles `props.part`: `"brand"`, `"mine"` (with `"showFocusBar": true`, optional `"reducedMotion"` and `"frameDurations"`), `"status"`, `"footer"`, plus overlay dialogs `"character-picker"`, `"character-name"`, and `"world-settings"`. |
+| `mods/pixel-mine/` | `MIT` (cleared code) | Main controller (`main.js` and its runtime ES modules including `provider-scope.js` + `codex-quota.py`). Handles `props.part`: `"brand"`, `"mine"` (with `"showFocusBar": true`, optional `"reducedMotion"` and `"frameDurations"`), `"status"`, `"footer"`, plus overlay dialogs `"character-picker"`, `"character-name"`, and `"world-settings"`. |
 | `mods/pixel-mine-spaces/` | `Apache-2.0` (adapted from Herdr `spaces` `v0.1.16`) | Compact Spaces sidebar with Hierarchical Space Tree (`agent-registry.js`, `character-lookup.js`), per-Space manual expansion, Native Order / Attention First sorting, static character portraits, direct local terminal navigation (`pane.focus`), 24 Space materials, git branch/worktree grouping, drag reorder, and keyboard navigation (`"focusable": true`). Remote agent rows remain read-only. |
-| `mods/pixel-mine-effects/` | `MIT` | `420×325 px` Visual Effects dialog synchronizing `pixel-mine.ambient.enabled`, `pixel-mine.interactions.enabled`, and `pixel-mine.skill-vfx.enabled` via `shared` state and `globalThis.__pixelMineHost`. |
+| `mods/pixel-mine-effects/` | `MIT` | `420×540 px` Visual Effects dialog synchronizing `pixel-mine.ambient.enabled`, `pixel-mine.interactions.enabled`, and `pixel-mine.skill-vfx.enabled` via `shared` state and `globalThis.__pixelMineHost`. |
 
-Shipped Herdr mods reused by `layouts/pixel-mine.json`: `tabs`, `pane`, `files`, `changes` (and `status` invokes `mod.open { name: "company-switcher" }` on the `SWITCHER` button).
+Shipped Herdr mods reused by `layouts/pixel-mine.json`: `pane`, `files`, `changes` (and `status` invokes `mod.open { name: "company-switcher" }` on the `SWITCHER` button).
 
 ### Herdr APIs, commands & external programs disclosed
 
@@ -77,11 +89,14 @@ Shipped Herdr mods reused by `layouts/pixel-mine.json`: `tabs`, `pane`, `files`,
   - *Public provider scope:* Unsupported third-party CLI quota probes are disabled in public builds via `mods/pixel-mine/provider-scope.js`; any agent reporting Herdr OSC 7501 status animates normally.
 - **Persistent `shared.json` keys written:** `pixel-mine.pick.<space>.<address>`, `pixel-mine.character-names.v1.<key>`, `pixel-mine.space-material-icons.v1`, `pixel-mine.space-tree-preferences.v1.<key>`, `pixel-mine.ambient.enabled`, `pixel-mine.interactions.enabled`, `pixel-mine.skill-vfx.enabled`, `pixel-mine.world-stage.v1`, `pixel-mine.world-stage-camera.v1`, `pixel-mine.world-stage-zoom.v1`, `pixel-mine.world-shelf-compact.v1`.
 
-### Asset requirements (92 runtime PNGs: 44 character/island/card PNGs + 48 Space material PNGs, all 8-bit RGBA)
+### Asset requirements (114 approved runtime PNGs; source RGB/RGBA formats preserved)
 
 | Category | Paths | Exact Dimensions |
 | --- | --- | --- |
 | **Portrait atlases (8)** | `mods/pixel-mine/sprites/chibi/<id>/atlas.png` | `512×768` (`4×6` grid of `128×128` cells: `idle`, `work_loop`, `skill_burst`, `happy`, `blocked`, `error`) |
+| **Optional interaction atlases (8 built-in)** | `mods/pixel-mine/sprites/chibi/<id>/interact.png` | `512×640`, `4×5` 128-pixel cells, RGBA8; 160 total cells |
+| **Optional Working atlases (8 built-in)** | `mods/pixel-mine/sprites/chibi/<id>/work.png` | `512×128`, `4×1` 128-pixel cells, RGBA8; 32 total frames |
+| **Phase 23 environment (6)** | Quiet Hideout Island, ferry, water repair, edge-matched left/right horizons and deterministic panorama | Exact source formats, dimensions and SHA-256 in `ASSET_LICENSES.md`; panorama `2560×1024` |
 | **Walk atlases (8)** | `mods/pixel-mine/sprites/chibi/<id>/walk.png` | `512×256` (`4×2` grid of `128×128` cells: row `0` right, row `1` left, valid PNG chunk CRCs) |
 | **Card backgrounds (8)** | `mods/pixel-mine/art/cards/<id>.png` | `160×106` (reproducible via `scripts/build-card-art.py`) |
 | **Card frames (8)** | `mods/pixel-mine/art/cards/<id>-frame.png` | `160×194` (reproducible via `scripts/build-card-art.py`) |
@@ -93,6 +108,12 @@ Shipped Herdr mods reused by `layouts/pixel-mine.json`: `tabs`, `pane`, `files`,
 | **Space material icons (48)** | `mods/pixel-mine-spaces/art/space-materials/{24,48}/<id>.png` | `24×24` (Spaces sidebar) and `48×48` (material picker) for all 24 materials |
 
 ### Installation & validation (non-destructive)
+
+For RC.5 use the official `pixel-mine-v0.1.0-rc.5.zip`, matching `.manifest.json` and `.sha256.txt`. Verify the archive with `Get-FileHash -Algorithm SHA256` before extraction. The public archive contains 203 files: the approved 199-file baseline plus four public guidance documents. It excludes development SDK declarations, tests and native E2E runners.
+
+**Existing installation upgrade:** first back up each incoming file that would replace an installed file and record additions with SHA-256. Snapshot settings/shared/layout/theme/provider files privately. Review the diff rather than running the fresh-install copy commands blindly: preserve custom layouts/colors, unrelated themes/mods, active terminals and especially a personal `provider-scope.js` (`PUBLIC_RELEASE_BUILD = false`). Never replace it with the public version. Apply only reviewed runtime files with native hot reload; do not restart Desktop/core/terminals. Rollback restores only changed runtime files from the verified backup and removes recorded additions; do not restore stale settings/shared/session snapshots over live state.
+
+The commands below are for a fresh installation or an explicitly reviewed collision-free copy. Repository-only media and Character Creator tooling are available from the checkout; they are not runtime dependencies.
 
 1. Locate the active Herdr Desktop app home (`$HERDR_APP_HOME` if set, otherwise `~/.config/herdr-app`). **Never** overwrite existing layouts (`layouts/main.json`, etc.), `shared.json`, `settings.json`, `keys.json`, running terminals, or unrelated mods.
 2. Check for name collisions before copying (`layouts/pixel-mine.json`, `themes/pixel-mine*.json`, `mods/pixel-mine/`, `mods/pixel-mine-spaces/`, `mods/pixel-mine-effects/`). If a user already has custom files under those names, rename the incoming layout/mods and update `content.mod` and `mods/<name>/` asset paths instead of overwriting.
@@ -134,7 +155,7 @@ Shipped Herdr mods reused by `layouts/pixel-mine.json`: `tabs`, `pane`, `files`,
 
 ## Watch out
 
-- **Supported host versions:** Verified on **Herdr Desktop `0.1.18`** on Windows (with `0.1.16` pointer-event compatibility preserved). macOS and Linux have not yet been verified on native hardware; `traffic_lights` (`[12, 16]`) is configured for macOS, while Windows relies on `tabs` window buttons and `window_drag`.
+- **Supported host versions:** Final RC.5 is validated on **Herdr Desktop `0.1.19` for Windows**, the supported minimum for this release. Native settings/zoom and window-pointer/layout APIs were verified there; API introduction versions are not established. Historical 0.1.18 tests do not certify the final package. Final 0.1.18, 0.1.20/newer, macOS and Linux compatibility is unverified. No host update is required or performed by this recipe.
 - **`themes/pixel-mine.json` recommended with the layout:** Bundled **Sakura Night** (`pixel-mine`) pairs with the layout chrome by filename; Sakura Island 2.5D World also stays active if you switch to another Herdr theme or appearance (set `"pixel-mine.world-stage.v1": false` in `shared.json` to opt into Legacy Phase 2 World).
 - **Windows binary `readFile` sandbox:** On Windows, Herdr's QuickJS `readFile` may deny raw PNG reads inside `<appHome>`. `world-asset-digests.js` falls back to matching exact uppercase SHA-256 hashes via fixed-path PowerShell `Get-FileHash`. Any new or replaced `walk.png`, occlusion mask, or backdrop PNG **must** have its updated uppercase SHA-256 registered in `mods/pixel-mine/world-asset-digests.js` or World View will fall back to stationary portraits.
 - **Current static-registry architecture (before Phase 4 SDK):** Dynamic emblem strip width (`13 * cardThemeIds.length` in `card-view.js`) and arbitrary multi-color click VFX palettes (`character-click-vfx.js`) are supported out of the box; adding a new character still registers it across the static runtime tables documented in [docs/CHARACTER-CONTRIBUTION.md](docs/CHARACTER-CONTRIBUTION.md) and `.agents/skills/pixel-mine-character-creator/references/technical-contract.md`. World View preserves `7` verified grounded simultaneous spawns (`ISLAND_SPAWNS`) shared safely across selectable roster characters.

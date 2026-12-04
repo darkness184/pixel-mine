@@ -1,5 +1,26 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23K.1 — Final RC.5 acceptance and feature freeze (2026-12-04)
+
+- **Final owner acceptance PASSED.** Cards/World during application Ctrl-wheel zoom, continuous background coverage without internal seams, HUD alignment, independent camera zoom, accurate click-and-drag and all accepted World Experience features remain approved. Windows transparency/blur and Ctrl-wheel over native terminal panes are accepted upstream limitations. Personal 23L.7 installation is complete; no new personal runtime input or writes were performed during release preparation.
+- Frozen runtime implementation: `bdcfabb0d8f6ddcfbd9af561d7ced675d0285769`. Starting release-preparation HEAD: `3462b0d291629e723dacf2c0a3a5c8f8bc95d476`, clean. Only version/packaging metadata, documentation and its packaging assertion changed; mods/layouts/themes and 114 PNGs are untouched.
+- Current gesture contract: one short click-release immediately focuses the exact terminal; one press and drag >= 6 logical pixels picks up, with Escape cancellation. Earlier second-click references in the checkpoint log are historical, superseded evidence, not current instructions.
+- Fresh validation: **536/536 Node**, **4/4 detector**, **55/55 production syntax**, **8/8 strict characters**, **3/3 source + 3/3 extracted native mod checks**, **114/114 catalog digests** (including all 92 original RC.4 PNGs byte-identical), deterministic panorama, sixteen themes, five timers, public gate/privacy/import checks and deterministic official double build.
+- Official RC.5 artifacts: `dist/pixel-mine-v0.1.0-rc.5.{zip,manifest.json,sha256.txt}`. **203 files, 17,584,243 ZIP bytes**; SHA-256 **`83897C06394E8F33BEC985825BA0C022EB29F3EFF80817EAE7D4A0F361C90871`**. Relative to approved 199-file package: add four public guidance documents, replace only the catalog header/host-version notice, remove nothing; 197 existing entries remain byte-identical and no runtime changes are introduced.
+- Focused isolated native smoke: twenty captures, twelve passing assertions, no host errors/seams; actual measured DPI **150%**, app zoom 70/100/120%, camera preservation/reset, pickup/release, normal-wheel isolation, native Space selection, narrow/tall/short layouts. Separate unmodified extracted-runtime render smoke: four captures at app 70/120/150/100%, camera 25%, no host errors. Evidence is native commands, synthetic disposable crew/controller setup and targeted OS messages, **not physical input**. Representative native pixels were visually inspected. No personal runtime automation.
+- Full historical 108-capture zoom matrix remains at DPI 100%; the new focused DPI 150% smoke is partial coverage, not the complete nine-level matrix. Legacy E2E-B2/B3/C1 remain flaky/limited, swimmer pickup at the bottom edge can be unreliable, and natural simultaneous personal ferry boarding remains unobserved. Deterministic native two-passenger lifecycle evidence remains valid. Appearance cleanup/native preference preservation evidence is reused only because runtime/art is unchanged.
+- Final validated/supported minimum: Windows **Herdr Desktop 0.1.19**. Historical 0.1.18 observations do not certify final RC.5; API introduction versions and final 0.1.18/0.1.20+/macOS/Linux compatibility remain unverified. No host updates. Upstream drafts remain sanitized and unsubmitted.
+- Complete release report, exact file changes, manifest delta, classified evidence, compatibility limits, Phase 24 baseline and **proposed (unexecuted) Task 23K.2 commands**: [RELEASE-23K1.md](RELEASE-23K1.md). Prepared public release body: [RC.5 release notes](../RELEASE-NOTES-v0.1.0-rc.5.md). Original Task 23K prompt pack was not located; this task follows the owner's full explicit 23K.1 contract and existing release conventions.
+- **Feature freeze / publication gate:** local preparation checkpoint only. No push, merge, tag, release/Gallery publication, personal restart or Phase 24 work. Stop for separate owner Task 23K.2 authorization.
+
+**23K.1 COMPLETE — RC.5 RELEASE READY FOR PUBLICATION APPROVAL**
+
+---
+
+The checkpoint records below are historical and retain their original evidence classifications.
+This final acceptance/freeze entry supersedes earlier pending-acceptance and gesture instructions.
+
+
 ## Task 23L.7 checkpoint - 2026-12-04
 
 - Owner-authorized installation of `bdcfabb0d8f6ddcfbd9af561d7ced675d0285769`; preflight verified all ten prior 23L.5 runtime hashes, official package `EA2C28B9E7ED6D9A22638AD230A7F3B4BF3BEA898972546588E420A7E5298616`, and exact three-file delta.
@@ -509,7 +530,7 @@
 
 ### Prepared owner checklist (not claimed passed)
 
-- Mouse proximity and shy/avoid/hide responses; single click versus double-click pickup, held struggle and dragging.
+- Mouse proximity and shy/avoid/hide responses; immediate single-click focus versus single-press drag pickup, held struggle and dragging (final gesture supersedes the earlier second-click design).
 - Land/water drops, Escape/outside release, swimming/re-pickup/shore recovery and automatic two-way ferry travel.
 - Personality editing, Random Personality, Reset and master interaction toggle.
 - Camera Follow/Locate/zoom/pan; keyboard, mouse-wheel and short-window scrolling/focus.

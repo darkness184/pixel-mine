@@ -1,0 +1,22 @@
+# Changelog
+
+## v0.1.0-rc.5 — World Experience
+
+- Persistent character personalities, proximity and environmental reactions, single-click terminal focus, and single-press drag pickup with Escape cancellation.
+- Expanded Sakura Island and Quiet Hideout Island, swimming with shore recovery, and demand-driven two-passenger ferry travel.
+- Dedicated interaction and Working animations, configurable Working Aura, identity modes and provider badges; optional artwork for compatible custom packs.
+- Native application zoom on supported Pixel Mine surfaces, responsive Cards/World, corrected viewport projection, HUD placement and panorama seams.
+- Capability-aware appearance controls and idempotent opaque-layout restoration that preserves saved preferences.
+- Developer validation adds Windows native E2E infrastructure, deterministic panorama verification and pixel-level seam detection.
+
+See [complete RC.5 release notes](docs/RELEASE-NOTES-v0.1.0-rc.5.md) for compatibility, coverage and known limitations.
+
+## v0.1.0-rc.4 — Global Agent Monitor
+
+Published: Hierarchical Space Tree, cross-Space agent visibility, direct local terminal navigation, per-Space sorting and persistent expansion preferences. See [RC.4 notes](docs/RELEASE-NOTES-v0.1.0-rc.4.md).
+
+## Earlier releases
+
+- rc.3: Space materials and eight adaptive character theme families.
+- rc.2: Original artwork recovery, compact Cards, theme-independent World and adaptive labels.
+- rc.1: Initial Pixel Mine layout, Cards, Sakura Island, effects and Pomodoro.

@@ -91,3 +91,17 @@ The Character Creation Skill will automatically:
 Open a Card character picker and choose **Configure personality** for its currently assigned character. Controls cycle through valid trait, water, boat and intensity values; location slots cycle through valid zones. Changes save immediately and apply to all agents using that character definition. Random Personality explicitly rerolls and saves; Reset restores a repeatable valid baseline. The existing Effects ? Character Interactions toggle controls the shared engine. Reduced-motion behavior and native agent status remain authoritative.
 
 Character authors should read `.agents/skills/pixel-mine-character-creator/references/interaction-contract.md`. Standard atlas and walk sheets remain sufficient; dedicated interaction artwork is optional. An exported version-1 profile can be validated using `python scripts/validate-character.py --character <id> --personality-profile <profile.json>`; it is not automatically imported into user preferences.
+
+## RC.5 optional Working artwork and gesture compatibility
+
+Standard `atlas.png` and `walk.png` remain sufficient. Optional `work.png` is 512×128 RGBA8,
+four 128×128 frames at 220 ms/frame, anchor `[64,123]`; register its digest and packaging
+entry only when the owner has approved actual artwork. Read `world-work-art.js` for the
+live contract. Missing/corrupt work artwork falls back to this character's own `work_loop`;
+missing/corrupt `interact.png` uses the same character's shared reaction fallbacks.
+No cross-character art substitution, new timers or mandatory optional sheets.
+Validate personality exports with `--personality-profile`; initialization and reaction choice
+are stable outside render. Preserve future schemas, reduced motion and saved overrides.
+Current input contract: click-release focuses immediately; one press and drag picks up,
+Escape cancels. No second click is required. See the interaction contract for profile enums,
+locations, optional five-row interaction art, and disposable custom-pack acceptance.

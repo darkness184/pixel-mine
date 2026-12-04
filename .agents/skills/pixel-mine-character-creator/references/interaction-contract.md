@@ -61,3 +61,14 @@ Use existing interaction tests as fixtures; never call reused art newly generate
 Validate an exported authored profile with `python scripts/validate-character.py --character <id> --personality-profile <profile.json>`. This is an authoring export, not an automatically loaded runtime manifest; use the saved-profile editor/PersonalityStore for runtime configuration. Legacy characters need no profile file.
 
 Synchronize the canonical read-only roster in `mods/pixel-mine-spaces/character-lookup.js` when registering a custom ID; run its canonical-source guard. Do not add assignment writes to that lookup.
+
+## RC.5 optional Working extension
+
+`work.png` is optional: 512×128 RGBA8, four 128×128 cells, 220 ms/frame and anchor
+`[64,123]`. Use `world-work-art.js` for validation and `world-asset-digests.js` for its
+verified digest. Missing/corrupt art falls back to the actor's own standard `work_loop`.
+Working Aura is a separate configurable procedural presentation on the shared clock.
+Never require this sheet for a custom pack or substitute another character's Working art.
+Test a disposable pack without both optional sheets and exclude it from public packaging.
+Current pickup gesture is one press and drag; a short click-release focuses the terminal
+immediately and Escape cancels pickup. No second click or per-render selection is required.
