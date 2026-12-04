@@ -4,21 +4,27 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
-## Current Phase 23 checkpoint (2026-12-03)
+## Current RC.5 release preparation (2026-12-04)
 
-RC.4 is published. Active branch: `feat/interactive-character-environment`, RC.5 in development.
-Tasks 23A-23I accepted at runtime `516af19`; Task 23J.1 isolated integration is complete.
-Verification: 500 tests, 19 custom extracted controller checks, 52 syntax checks, eight strict
-characters, 103 unchanged PNGs, 16 themes, five periodic timers and six native mod checks.
-The deterministic candidate has 185 files. See [Phase 23 handoff](phase-23/HANDOFF.md) and
-[acceptance matrix](phase-23/ACCEPTANCE-23J1.md) for exact evidence and limitations.
-Personal Herdr was upgraded in Task 23J.2 using the approved 19-add/10-replace plan,
-verified backup and native hot reload. Personal integrations, preferences and live sessions
-were preserved. Owner physical acceptance remains pending; Task 23J.3/23K and publication
-are not executed or implicitly authorized.
+Published release remains RC.4. Branch: `feat/interactive-character-environment`.
+Final runtime implementation: `bdcfabb0d8f6ddcfbd9af561d7ced675d0285769` (23L.6);
+personal installation 23L.7 completed, and final owner acceptance **PASSED**.
+Responsive zoom, World coverage/seams/HUD and character gestures are accepted.
+Windows transparency/blur and native-terminal Ctrl-wheel are accepted upstream limitations.
+RC.5 is feature-frozen; only Task 23K.1 release preparation is authorized. No publication,
+merge, tag, push, personal runtime change or Phase 24 implementation is authorized here.
 
-The older release history below is retained as historical context; this block supersedes
-its outdated active-branch/task statements.
+Release baseline: 536 Node tests, four detector tests, 55 production JS files, eight strict
+characters, 114 PNGs, eight optional interaction atlases (160 cells), eight Working atlases
+(32 frames), sixteen themes, five periodic timers and the shared animation clock.
+The final official public package adds four public guidance documents to the 199-file
+approved candidate (203 files); no runtime/art changes. See [release report](phase-23/RELEASE-23K1.md),
+[RC.5 notes](RELEASE-NOTES-v0.1.0-rc.5.md) and [handoff](phase-23/HANDOFF.md) for exact results.
+Final validated host baseline is Windows Herdr Desktop 0.1.19. Automated zoom matrix DPI
+150% remains outstanding; historical 0.1.18 evidence is not final compatibility validation.
+
+The older sections below are retained as historical release context and are superseded
+by this current block where active branch/task/publication statements differ.
 
 ## 1. Current Branch & Baseline
 

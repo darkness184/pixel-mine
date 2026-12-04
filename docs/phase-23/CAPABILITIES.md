@@ -1,5 +1,7 @@
 # Phase 23 — Native Capability & Architecture Discovery (`23A`)
 
+> Historical checkpoint evidence. Final RC.5 uses immediate single-click terminal focus and single-press click-and-drag pickup (Escape cancels); old second-click instructions below are superseded. Final host/acceptance status: see RELEASE-23K1.md and HANDOFF.md.
+
 **Host Verified:** Herdr Desktop `0.1.18` (`gpui-shell 0.7.1`) on Windows (macOS/Linux unverified).  
 **Baseline:** Public `v0.1.0-rc.4` (`2548eebdaa7ab5316be4497728c32cdaf8bd85bd`, implementation ancestor `d48d7e8b61e6d5812ffc39d150a84494a3957380`).  
 **Branch:** `feat/interactive-character-environment`.

@@ -23,19 +23,21 @@
 
 - Published `v0.1.0-rc.3` (*Material & Adaptive Theme Update*, `9b6141f`) with 24 Space materials, automatic/random assignment, 8 adaptive character theme families (16 Light/Dark variants), and simplified README.
 
-## Phase 22 — Global Agent Monitor (`v0.1.0-rc.4` — Prepared, Pending Publication Authorization)
+## Phase 22 — Global Agent Monitor (`v0.1.0-rc.4` — Published)
 
 - Hierarchical Space Tree inside the Spaces sidebar with cross-Space local agent visibility, static character portraits, semantic status counts, adaptive provider/Codex model metadata, single-click local terminal navigation, Native Order / Attention First sorting, and persistent per-Space preferences.
-- Implementation (`d48d7e8`), isolated integration (`22F.1`), personal installation (`22F.2`), owner manual acceptance, and local RC.4 release preparation (`22G`) completed; awaiting separate explicit publication approval.
+- Implementation (`d48d7e8`), isolated integration (`22F.1`), personal installation (`22F.2`), owner manual acceptance, and local RC.4 release preparation (`22G`) completed; RC.4 is published.
 
-## Phase 23 — Interactive Character & Environment *(Targeting `v0.1.0-rc.5`)*
+## Phase 23 — Interactive Character & Environment *(RC.5 feature-frozen; publication pending)*
 
-- Extend character and environment interaction following owner-approved designs.
-- Preserve navigation, workplace behavior, and artwork integrity. Planned roadmap item only; not yet implemented.
+- Complete: persistent personalities and shared reactions, click/drag pickup, expanded islands, swimming, demand-driven two-passenger ferry, dedicated interaction/Working animations, Working Aura, identity modes and continuous panorama.
+- Complete: native desktop controls, responsive independent application/World zoom, background seam fixes and capability-aware opaque restoration. Owner final acceptance passed at `bdcfabb`.
+- Task 23K.1 prepares the frozen RC.5 release locally; push/merge/tag/publication await Task 23K.2 approval.
 
 ## Phase 24 — Performance & Scalability *(Targeting `v0.1.0-rc.6`)*
 
-- Establish representative benchmarks, measure rendering costs, and validate scalability before optimization.
+- Establish 1/8/16/32-agent Cards/World and expanded-tree benchmarks; measure snapshot joins, shared animation clock, panorama rendering, Working Aura/particles, memory, CPU and frame timing before optimization.
+- Carry forward the frozen RC.5 package/runtime baseline and native E2E/seam detector infrastructure; no unmeasured performance gains are claimed.
 - Planned roadmap item only; not yet implemented.
 
 ## Longer-term considerations
