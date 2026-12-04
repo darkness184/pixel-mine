@@ -8,6 +8,7 @@ from pathlib import Path
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from win32_driver import *
+from background_seams import analyze_capture
 R=Path(__file__).resolve().parents[3]
 
 def instrument(s):
@@ -61,7 +62,7 @@ def zoom(s,z):
  raise RuntimeError('Requested native zoom unavailable '+str(z))
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--package-dir',type=Path,required=True);ap.add_argument('--output-dir',type=Path,required=True);ap.add_argument('--quick',action='store_true');ap.add_argument('--interactions-only',action='store_true');ap.add_argument('--widths',default='350,450,680');ap.add_argument('--levels',default='.5,.7,.8,.9,1,1.1,1.2,1.5,2.2');a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--package-dir',type=Path,required=True);ap.add_argument('--output-dir',type=Path,required=True);ap.add_argument('--quick',action='store_true');ap.add_argument('--background-only',action='store_true');ap.add_argument('--allow-seams',action='store_true');ap.add_argument('--interactions-only',action='store_true');ap.add_argument('--widths',default='350,450,680');ap.add_argument('--levels',default='.5,.7,.8,.9,1,1.1,1.2,1.5,2.2');a=ap.parse_args()
  out=a.output_dir;out.mkdir(parents=True,exist_ok=True);shots=out/'shots';shots.mkdir(exist_ok=True)
  s=IsolatedHerdrSession('23l4-matrix',a.package_dir,sidebar_px=395);s.prepare();instrument(s);s.launch();rows=[]
  try:
@@ -82,7 +83,7 @@ def main():
     time.sleep(.1);sh=read_shared_safe(s.home);measurement=sh.get('qa.zoom.world',{})
    name=f'{view}-w{width}-app{z:g}-cam{camera}{label}-{len(rows):03d}.png';path=shots/name
    run_cli(['shot',str(path)],s.env)
-   row={'view':view,'sidebarLayoutWidth':width,'globalZoom':st['zoom'],'requestedCamera':camera,'dpiScale':s.dpi_scale,'physicalWindow':client_size(s.hwnd),'windowViewport':{'width':client_size(s.hwnd)[0]/s.dpi_scale,'height':client_size(s.hwnd)[1]/s.dpi_scale},'measurement':measurement,'camera':sh.get('qa.e2e.obs',{}).get('cam') if view=='world' else None,'windowCanvasBounds':sh.get('qa.zoom.bounds') if view=='world' else None,'layers':sh.get('qa.zoom.layers') if view=='world' else None,'errors':st['errors'],'screenshot':str(path.relative_to(out)),'evidence':'native renderer; synthetic crew; harness view/camera setup; native app zoom/layout commands'}
+   row={'view':view,'sidebarLayoutWidth':width,'globalZoom':st['zoom'],'requestedCamera':camera,'dpiScale':s.dpi_scale,'physicalWindow':client_size(s.hwnd),'windowViewport':{'width':client_size(s.hwnd)[0]/s.dpi_scale,'height':client_size(s.hwnd)[1]/s.dpi_scale},'measurement':measurement,'camera':sh.get('qa.e2e.obs',{}).get('cam') if view=='world' else None,'projectedActors':sh.get('qa.e2e.obs',{}).get('actors',[]) if view=='world' else [],'windowCanvasBounds':sh.get('qa.zoom.bounds') if view=='world' else None,'layers':sh.get('qa.zoom.layers') if view=='world' else None,'errors':st['errors'],'screenshot':str(path.relative_to(out)),'evidence':'native renderer; synthetic crew; harness view/camera setup; native app zoom/layout commands'}
    if view=='world' and measurement.get('raw'):
     dims=measurement['dims'];raw=measurement['raw'];row['projectionMatchesCallback']=abs(dims['width']-raw['width']/st['zoom'])<=1.1 and abs(dims['height']-raw['height']/st['zoom'])<=1.1
    if view=='world' and row['windowCanvasBounds']:
@@ -93,15 +94,26 @@ def main():
      else:run=0
     row['renderedRightEdge']={'longestChromeRunPx':longest,'noLargeBlankRectangle':longest<12}
     row['physicalCanvasDimensions']={'width':b['width']*dpi,'height':b['height']*dpi}
+   if view=='world' and row['windowCanvasBounds']:
+    row['internalBackgroundSeams']=analyze_capture(path,row)
    rows.append(row);print(json.dumps({k:row[k] for k in ['view','sidebarLayoutWidth','globalZoom','requestedCamera','measurement','errors']}),flush=True)
   for width in ([] if a.interactions_only else widths):
    run_cli(['do','layout.resize','--id','sidebar','--px',str(width)],s.env)
    for z in levels:
     zoom(s,z)
-    control(s,view='cards');capture('cards',width,z)
+    if not a.background_only:
+     control(s,view='cards');capture('cards',width,z)
     control(s,view='world')
     for camera in (['fit',.25] if a.quick else ['fit',.25,.5,1]):
      control(s,camera=camera);capture('world',width,z,camera)
+  if a.background_only:
+   (out/'measurements.json').write_text(json.dumps(rows,indent=2))
+   assert all(not r['errors'] for r in rows)
+   assert all(r.get('renderedRightEdge',{}).get('noLargeBlankRectangle',True) for r in rows)
+   assert all(r.get('projectionMatchesCallback',True) for r in rows)
+   assert all(r['requestedCamera']=='fit' or abs(r['camera']['zoom']-r['requestedCamera'])<.001 for r in rows)
+   if not a.allow_seams:assert all(not r['internalBackgroundSeams']['seams'] for r in rows), 'Internal background seam detected'
+   return 0
   interactions=[]
   control(s,crewCount=1);time.sleep(.4)
   # Native zoom sequence without view remount; preserve camera 50% throughout.
@@ -149,6 +161,7 @@ def main():
    for im in frames:
     canvas=Image.new('RGB',(900,650),'#171326');canvas.paste(im,(0,0));canvases.append(canvas)
    canvases[0].save(out/'native-zoom-demo.gif',save_all=True,append_images=canvases[1:],duration=650,loop=0)
+  if not a.allow_seams:assert all(not r.get('internalBackgroundSeams',{}).get('seams') for r in rows), 'Internal background seam detected'
   assert all(not r['errors'] for r in rows)
   assert all(r['pass'] for r in interactions), 'Interaction check failed; see interaction-results.json'
   assert all(r.get('projectionMatchesCallback',True) for r in rows), 'Projection mismatch'
