@@ -65,6 +65,16 @@ import { QuotaCache, readAgyQuota, readCodexQuota, readSelectedModel, supportsAg
 import { ENABLE_ANTIGRAVITY_QUOTA } from './provider-scope.js';
 import { AmbientController, AMBIENT_KEY, ambientOverlay, isSakuraTheme } from './ambient.js';
 import { InteractionController, INTERACTION_KEY } from './interaction.js';
+import {
+  APPEARANCE_KEY,
+  DEFAULT_APPEARANCE,
+  applyAppearanceToLayout,
+  createGlobalZoomWheelHandler,
+  normalizeAppearance,
+  readAppearance,
+  surfaceBackground,
+} from './desktop-controls.js';
+import { PixelMineTabsController } from './tabs-bar.js';
 
 const storageKey = 'pixel-mine.clock.v1';
 const animationStorageKey = 'pixel-mine.animation.v1';
@@ -128,6 +138,11 @@ export default class Mine extends View {
     const options = props();
     const part = options?.part ?? 'mine';
     this.part = part;
+    this.globalZoomWheel = createGlobalZoomWheelHandler({ runCommand: run });
+    if (part === 'tabs') {
+      this.tabsBar = new PixelMineTabsController();
+      return;
+    }
     this.showFocusBar = part === 'mine' && options?.showFocusBar === true;
     if (part === 'character-name') {
       const worker = options.worker;
@@ -440,7 +455,47 @@ export default class Mine extends View {
       labelMode: normalizeWorldLabelMode(this.worldLabelMode ?? shared(WORLD_LABEL_MODE_KEY), DEFAULT_WORLD_LABEL_MODE),
       workingAura: this.workingAuraEnabled != null ? !!this.workingAuraEnabled : readEffectPreference(WORKING_AURA_ENABLED_KEY, true),
       workingAuraIntensity: normalizeWorkingAuraIntensity(this.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), DEFAULT_WORKING_AURA_INTENSITY),
+      appearance: readAppearance(shared),
     };
+  }
+
+  syncAppearanceLayout(t = theme()) {
+    if (checking()) return false;
+    try {
+      if (shared('layout') !== 'pixel-mine') return false;
+      const app = readAppearance(shared);
+      const sig = JSON.stringify([app.enabled, app.opacity, app.blur, t?.canvas, t?.chrome, t?.background]);
+      if (this._lastAppearanceSig === sig) return false;
+      const curLayout = layout();
+      const { layout: nextLayout, changed } = applyAppearanceToLayout(curLayout, app, t);
+      this._lastAppearanceSig = sig;
+      if (changed && nextLayout) {
+        run('layout.set', { layout: nextLayout });
+        return true;
+      }
+    } catch {}
+    return false;
+  }
+
+  setAppearancePreference(partial, cx) {
+    if (this._closed) return false;
+    const prev = readAppearance(shared);
+    const next = normalizeAppearance({ ...prev, ...(partial ?? {}) });
+    setShared(APPEARANCE_KEY, next);
+    this._lastAppearanceSig = null;
+    this.syncAppearanceLayout(theme());
+    cx?.notify?.();
+    return true;
+  }
+
+  resetAppearancePreference(cx) {
+    if (this._closed) return false;
+    const next = { ...DEFAULT_APPEARANCE };
+    setShared(APPEARANCE_KEY, next);
+    this._lastAppearanceSig = null;
+    this.syncAppearanceLayout(theme());
+    cx?.notify?.();
+    return true;
   }
 
   setWorkingAuraEnabled(enabled, cx) {
@@ -1107,8 +1162,11 @@ export default class Mine extends View {
     const logo = div().size(hl.logoSize).flex_none().rounded(6).bg(t.selected).border_1()
       .border_color(t.accent).flex().items_center().justify_center()
       .text_color(t.done).text_size(hl.logoSize >= 32 ? 17 : 14).child('⛏');
+    const brandBg = surfaceBackground(t.chrome, readAppearance(shared));
+    const onWheelZoom = (e, cx) => { if (this.globalZoomWheel?.(e)) cx.stop_propagation(); };
     if (hl.mode === 'rail') {
-      return h_flex().size_full().items_center().justify_center().gap(4).bg(t.chrome)
+      return h_flex().size_full().items_center().justify_center().gap(4).bg(brandBg)
+        .on_scroll_wheel(onWheelZoom)
         .child(focusable(logo.cursor_pointer().when(!this.themeTooltipSuppressed, el => el.tooltip('Change theme'))
           .accessibility_label('Change theme')
           .on_hover((hovered, cx) => { if (!hovered && this.themeTooltipSuppressed) { this.themeTooltipSuppressed = false; cx.notify(); } })
@@ -1119,7 +1177,8 @@ export default class Mine extends View {
           .hover(s => s.bg(t.hover)).cursor_pointer().tooltip('Visual effects').accessibility_label('Visual effects')
           .on_mouse_down('left', stopDrag).on_click(openEffects).child('✦'), this.brandFocus?.effects, openEffects));
     }
-    return h_flex().size_full().bg(t.chrome).px(hl.padX).gap(hl.gap).items_center().overflow_hidden()
+    return h_flex().size_full().bg(brandBg).px(hl.padX).gap(hl.gap).items_center().overflow_hidden()
+      .on_scroll_wheel(onWheelZoom)
       .child(logo)
       .child(v_flex().flex_1().min_w(0).gap(1).justify_center()
         .child(div().min_w(0).whitespace_nowrap().truncate().font_semibold().text_size(hl.titleSize)
@@ -1156,8 +1215,11 @@ export default class Mine extends View {
       cx.notify();
     };
     const action = actions[clock.state];
+    const footerBg = surfaceBackground(t.chrome, readAppearance(shared));
+    const onWheelZoom = (e, cx) => { if (this.globalZoomWheel?.(e)) cx.stop_propagation(); };
     if (collapsed) {
-      return v_flex().size_full().bg(t.chrome).gap(4).items_center().justify_center()
+      return v_flex().size_full().bg(footerBg).gap(4).items_center().justify_center()
+        .on_scroll_wheel(onWheelZoom)
         .child(div().text_size(11).font_bold().text_color(t.foreground).tooltip(clock.phase).child(time))
         .child(div().size(25).flex().items_center().justify_center().rounded(4).bg(t.accent)
           .text_color(t.chrome).tooltip(action).cursor_pointer()
@@ -1166,7 +1228,8 @@ export default class Mine extends View {
           .text_color(t.foreground).on_click(onControl('Reset')).child('↺')))
         .child(div().text_size(10).text_color(t.blocked).child(clock.ore + ' ore'));
     }
-    return div().size_full().bg(t.chrome).px(8).pb(8)
+    return div().size_full().bg(footerBg).px(8).pb(8)
+      .on_scroll_wheel(onWheelZoom)
       .child(h_flex().size_full().px(12).gap(12).items_center().rounded(8)
         .bg(t.surface).border_1().border_color(t.border).text_color(t.foreground)
         .child(focusDial(time, remainingFraction(clock, now), t))
@@ -1223,7 +1286,9 @@ export default class Mine extends View {
       if (!k) return 'COMMANDS';
       return k.keys.replace('ctrl', 'Ctrl').replace('cmd', '⌘').toUpperCase() + ' COMMANDS';
     })();
-    return h_flex().size_full().overflow_hidden().px(12).gap(10).items_center().bg(t.chrome).font_family(mono).text_size(11).text_color(t.muted)
+    const statusBg = surfaceBackground(t.chrome, readAppearance(shared));
+    return h_flex().size_full().overflow_hidden().px(12).gap(10).items_center().bg(statusBg).font_family(mono).text_size(11).text_color(t.muted)
+      .on_scroll_wheel((e, cx) => { if (this.globalZoomWheel?.(e)) cx.stop_propagation(); })
       .child(div().font_bold().text_color(t.foreground).child('PIXEL MINE'))
       .child(div().min_w(0).truncate().text_color(t.dim).child(cur?.name ?? ''))
       .child(div().text_color(t.dim).tooltip('All workers across all Spaces; World shows the current Space and camera viewport only')
@@ -2098,8 +2163,12 @@ export default class Mine extends View {
             }
           },
           onStageWheel: (event, cx2) => {
-            this.characterClickPress.cancel();
             if (!event) return;
+            if (this.globalZoomWheel?.(event)) {
+              cx2.stop_propagation();
+              return;
+            }
+            this.characterClickPress.cancel();
             const dir = this.mapPointer?.handleWheel({
               deltaY: event.delta?.y ?? 0,
               deltaLinesY: event.delta_lines?.y ?? null,
@@ -2166,6 +2235,7 @@ export default class Mine extends View {
 
   mineView(cx) {
     const t = theme();
+    this.syncAppearanceLayout(t);
     this.syncAmbientAppearance(t, this.windowIsActive(), Date.now());
     const knownSpaces = spaces();
     const space = knownSpaces.find(s => s.active);
@@ -2188,7 +2258,9 @@ export default class Mine extends View {
     const content = v_flex().relative().size_full().min_h(0).gap(world && !legacyWorld ? 5 : 8)
       .p(world && !legacyWorld ? 6 : CARD_PADDING).text_color(t.foreground)
       .child(this.mineHeading(name, t, width, crew.length));
-    const root = div().relative().size_full().min_h(0).overflow_hidden().bg(t.chrome)
+    const mineBg = surfaceBackground(t.chrome, readAppearance(shared));
+    const root = div().relative().size_full().min_h(0).overflow_hidden().bg(mineBg)
+      .on_scroll_wheel((e, cx2) => { if (this.globalZoomWheel?.(e)) cx2.stop_propagation(); })
       .when(legacyWorld, el => el.child(sakuraBackdrop()))
       .when(!!moonAndPetals, el => el.child(moonAndPetals));
     if (world) {
@@ -2227,6 +2299,7 @@ export default class Mine extends View {
 
   render(cx) {
     const part = this.part;
+    if (part === 'tabs') return this.tabsBar.render();
     if (part === 'theme-picker') return this.themePickerView();
     if (part === 'character-picker') return this.characterPickerView();
     if (part === 'character-name') return this.characterNameView();

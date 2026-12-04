@@ -1199,7 +1199,19 @@ export default class Spaces extends View {
     const spacesPx = find(layout(), "spaces")?.size?.px ?? 184;
     const compactTargetPx = Math.max(84, Math.min(156, 31 + Math.max(1, sp.length) * 30 + 12));
     const spacesIsCompact = !expanded;
-    return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
+    const appearance = shared("pixel-mine.appearance.v1");
+    const spacesBg = (appearance && appearance.enabled === true && Number(appearance.opacity ?? 85) < 100) ? "#00000000" : t.chrome;
+    return v_flex().size_full().min_h(0).bg(spacesBg).text_size(13)
+      .on_scroll_wheel((e, cx) => {
+        if (!e?.modifiers?.control || e.modifiers.alt) return;
+        const now = Date.now();
+        if (now - (this._lastZoomWheelAt ?? 0) < 90) { cx.stop_propagation(); return; }
+        const dy = Number.isFinite(e.delta_lines?.y) && e.delta_lines.y !== 0 ? e.delta_lines.y : (e.delta?.y ?? 0);
+        if (!dy) return;
+        this._lastZoomWheelAt = now;
+        cx.stop_propagation();
+        run(dy > 0 ? "app.zoom_in" : "app.zoom_out");
+      })
       .child(h_flex().h(31).pl(16).pr(10).items_center().justify_between().text_size(11.5).text_color(t.dim)
         .when(collapsed, el => el.pl(0).pr(0).justify_center())
         .when(!collapsed, el => el.child(h_flex().gap(4).items_center()

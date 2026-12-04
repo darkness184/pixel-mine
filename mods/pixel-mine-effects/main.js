@@ -1,6 +1,6 @@
 import { View, div } from 'gpui-kit';
 import { v_flex, h_flex } from 'gpui-base';
-import { theme, closeOverlay, shared } from 'herdr';
+import { theme, closeOverlay, shared, setShared, run } from 'herdr';
 
 const AMBIENT_KEY = 'pixel-mine.ambient.enabled';
 const INTERACTION_KEY = 'pixel-mine.interactions.enabled';
@@ -8,6 +8,8 @@ const SKILL_VFX_KEY = 'pixel-mine.skill-vfx.enabled';
 const WORLD_LABEL_MODE_KEY = 'pixel-mine.world-labels.mode';
 const WORKING_AURA_ENABLED_KEY = 'pixel-mine.working-aura.enabled';
 const WORKING_AURA_INTENSITY_KEY = 'pixel-mine.working-aura.intensity';
+const APPEARANCE_KEY = 'pixel-mine.appearance.v1';
+const APPEARANCE_PRESETS = [40, 70, 85, 100];
 const LABEL_MODES = [
   { id: 'minimal', label: 'Minimal' },
   { id: 'hidden', label: 'Hidden' },
@@ -42,6 +44,15 @@ function normalizeAuraIntensity(value, fallback = 'balanced') {
   return fallback;
 }
 
+function normalizeAppearance(raw) {
+  if (!raw || typeof raw !== 'object') return { enabled: false, opacity: 85, blur: true };
+  const enabled = raw.enabled === true;
+  const num = Number(raw.opacity);
+  const opacity = Number.isFinite(num) ? Math.max(40, Math.min(100, Math.round(num))) : 85;
+  const blur = raw.blur === undefined ? true : Boolean(raw.blur);
+  return { enabled, opacity, blur };
+}
+
 function liveHost() {
   try {
     const host = globalThis.__pixelMineHost ?? null;
@@ -53,6 +64,7 @@ function liveHost() {
 export default class EffectsPanel extends View {
   init(_props, cx) {
     this._cx = cx;
+    this._lastZoomWheelAt = 0;
   }
   async close() {
     this._cx = null;
@@ -72,6 +84,7 @@ export default class EffectsPanel extends View {
               labelMode: normalizeLabelMode(prefs.labelMode, 'minimal'),
               workingAura: prefs.workingAura !== undefined ? !!prefs.workingAura : parseBooleanPreference(shared(WORKING_AURA_ENABLED_KEY), true),
               workingAuraIntensity: normalizeAuraIntensity(prefs.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), 'balanced'),
+              appearance: normalizeAppearance(prefs.appearance ?? shared(APPEARANCE_KEY)),
             };
           }
         }
@@ -84,6 +97,7 @@ export default class EffectsPanel extends View {
         labelMode: normalizeLabelMode(host.worldLabelMode ?? shared(WORLD_LABEL_MODE_KEY), 'minimal'),
         workingAura: host.workingAuraEnabled != null ? !!host.workingAuraEnabled : parseBooleanPreference(shared(WORKING_AURA_ENABLED_KEY), true),
         workingAuraIntensity: normalizeAuraIntensity(host.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), 'balanced'),
+        appearance: normalizeAppearance(shared(APPEARANCE_KEY)),
       };
     }
     return {
@@ -94,6 +108,7 @@ export default class EffectsPanel extends View {
       labelMode: normalizeLabelMode(shared(WORLD_LABEL_MODE_KEY), 'minimal'),
       workingAura: parseBooleanPreference(shared(WORKING_AURA_ENABLED_KEY), true),
       workingAuraIntensity: normalizeAuraIntensity(shared(WORKING_AURA_INTENSITY_KEY), 'balanced'),
+      appearance: normalizeAppearance(shared(APPEARANCE_KEY)),
     };
   }
   applyHostToggle(method, next, cx) {
@@ -146,6 +161,33 @@ export default class EffectsPanel extends View {
     cx?.notify?.();
     return applied;
   }
+  setAppearance(partial, cx) {
+    const host = liveHost();
+    if (host && typeof host.setAppearancePreference === 'function') {
+      try {
+        host.setAppearancePreference(partial, host._cx ?? { notify() {} });
+        cx?.notify?.();
+        return true;
+      } catch {}
+    }
+    const prev = normalizeAppearance(shared(APPEARANCE_KEY));
+    setShared(APPEARANCE_KEY, normalizeAppearance({ ...prev, ...(partial ?? {}) }));
+    cx?.notify?.();
+    return true;
+  }
+  resetAppearance(cx) {
+    const host = liveHost();
+    if (host && typeof host.resetAppearancePreference === 'function') {
+      try {
+        host.resetAppearancePreference(host._cx ?? { notify() {} });
+        cx?.notify?.();
+        return true;
+      } catch {}
+    }
+    setShared(APPEARANCE_KEY, { enabled: false, opacity: 85, blur: true });
+    cx?.notify?.();
+    return true;
+  }
   toggleAmbient(next, cx) {
     return this.applyHostToggle('setAmbientEnabled', next, cx);
   }
@@ -157,7 +199,7 @@ export default class EffectsPanel extends View {
   }
   render() {
     const t = theme();
-    const { ambient, interactions: interact, skillVfx, labelMode, workingAura, workingAuraIntensity } = this.currentPreferences();
+    const { ambient, interactions: interact, skillVfx, labelMode, workingAura, workingAuraIntensity, appearance } = this.currentPreferences();
     const row = (title, sub, id, enabled, onToggle) => v_flex().gap(4).p(7).rounded(6).bg(t.surface).border_1().border_color(t.border)
       .child(h_flex().justify_between().items_center().gap(8)
         .child(v_flex().flex_1().min_w(0).gap(1)
@@ -173,7 +215,7 @@ export default class EffectsPanel extends View {
     const labelRow = v_flex().gap(5).p(7).rounded(6).bg(t.surface).border_1().border_color(t.border)
       .child(v_flex().gap(1)
         .child(div().text_size(12).font_semibold().text_color(t.foreground).child('World Character Labels'))
-        .child(div().text_size(11).text_color(t.dim).child('Minimal shows provider icon + status dot; hover reveals details; alerts always show.')))
+        .child(div().text_size(11).text_color(t.dim).child('Minimal shows provider code + status dot; hover reveals details; alerts always show.')))
       .child(h_flex().gap(6).children(LABEL_MODES.map(opt => {
         const active = labelMode === opt.id;
         return div().id('popup-label-mode-' + opt.id).flex_1().px(8).py(4).rounded(5).border_1()
@@ -208,18 +250,76 @@ export default class EffectsPanel extends View {
           .child(opt.label);
       })));
 
+    const appEnabled = appearance.enabled;
+    const appOpacity = appearance.opacity;
+    const appBlur = appearance.blur;
+    const appearanceRow = v_flex().gap(6).p(7).rounded(6).bg(t.surface).border_1().border_color(t.border)
+      .child(h_flex().justify_between().items_center().gap(8)
+        .child(v_flex().flex_1().min_w(0).gap(1)
+          .child(div().text_size(12).font_semibold().text_color(t.foreground).child('Window Transparency'))
+          .child(div().text_size(11).text_color(t.dim).child('Translucent desktop glass; text, sprites & badges stay opaque')))
+        .child(div().id('popup-appearance-transparency').px(10).py(4).rounded(5).border_1()
+          .bg(appEnabled ? t.accent : t.raised).border_color(appEnabled ? t.accent : t.border)
+          .text_color(appEnabled ? '#ffffff' : t.foreground).text_size(12).font_semibold().cursor_pointer()
+          .hover(s => s.bg(appEnabled ? t.accent : t.hover))
+          .on_click((_e, cx) => this.setAppearance({ enabled: !appEnabled }, cx))
+          .child(appEnabled ? 'Enabled' : 'Disabled')))
+      .child(h_flex().items_center().justify_between().gap(6).opacity(appEnabled ? 1 : 0.55)
+        .child(div().text_size(11).text_color(t.muted ?? t.foreground).child(`Background opacity: ${appOpacity}%`))
+        .child(h_flex().gap(4).items_center()
+          .child(div().id('popup-appearance-opacity-dec').px(7).py(2).rounded(4).bg(t.raised).border_1().border_color(t.border)
+            .text_size(11).font_semibold().text_color(t.foreground).cursor_pointer().hover(s => s.bg(t.hover))
+            .on_click((_e, cx) => this.setAppearance({ enabled: true, opacity: Math.max(40, appOpacity - 5) }, cx)).child('−'))
+          .child(div().id('popup-appearance-opacity-inc').px(7).py(2).rounded(4).bg(t.raised).border_1().border_color(t.border)
+            .text_size(11).font_semibold().text_color(t.foreground).cursor_pointer().hover(s => s.bg(t.hover))
+            .on_click((_e, cx) => this.setAppearance({ enabled: true, opacity: Math.min(100, appOpacity + 5) }, cx)).child('+'))))
+      .child(h_flex().gap(5).opacity(appEnabled ? 1 : 0.55).children(APPEARANCE_PRESETS.map(pct => {
+        const active = appEnabled && appOpacity === pct;
+        return div().id('popup-appearance-preset-' + pct).flex_1().px(6).py(3).rounded(5).border_1()
+          .flex().items_center().justify_center()
+          .bg(active ? t.accent : t.raised).border_color(active ? t.accent : t.border)
+          .text_color(active ? '#ffffff' : t.foreground).text_size(11).font_semibold().cursor_pointer()
+          .hover(s => s.bg(active ? t.accent : t.hover))
+          .on_click((_e, cx) => this.setAppearance({ enabled: pct < 100, opacity: pct }, cx))
+          .child(pct + '%');
+      })))
+      .child(h_flex().justify_between().items_center().gap(6)
+        .child(div().id('popup-appearance-blur').flex_1().px(8).py(4).rounded(5).border_1()
+          .flex().items_center().justify_center()
+          .bg(appBlur && appEnabled ? t.accent : t.raised).border_color(appBlur && appEnabled ? t.accent : t.border)
+          .text_color(appBlur && appEnabled ? '#ffffff' : t.foreground).text_size(11).font_semibold().cursor_pointer()
+          .opacity(appEnabled ? 1 : 0.55).hover(s => s.bg(appBlur && appEnabled ? t.accent : t.hover))
+          .on_click((_e, cx) => this.setAppearance({ blur: !appBlur }, cx))
+          .child(appBlur ? 'Background Blur: Enabled' : 'Background Blur: Disabled'))
+        .child(div().id('popup-appearance-reset').px(8).py(4).rounded(5).border_1()
+          .bg(t.raised).border_color(t.border).text_color(t.muted ?? t.foreground)
+          .text_size(11).font_semibold().cursor_pointer().hover(s => s.bg(t.hover))
+          .on_click((_e, cx) => this.resetAppearance(cx))
+          .child('Reset')));
+
     return v_flex().size_full().gap(7).p(10).bg(t.popover ?? t.chrome).text_color(t.foreground)
-      .child(h_flex().justify_between().items_center()
-        .child(div().text_size(15).font_semibold().text_color(t.foreground).child('Visual Effects'))
+      .on_scroll_wheel((e, cx) => {
+        if (!e?.modifiers?.control || e.modifiers.alt) return;
+        const now = Date.now();
+        if (now - this._lastZoomWheelAt < 90) { cx.stop_propagation(); return; }
+        const dy = Number.isFinite(e.delta_lines?.y) && e.delta_lines.y !== 0 ? e.delta_lines.y : (e.delta?.y ?? 0);
+        if (!dy) return;
+        this._lastZoomWheelAt = now;
+        cx.stop_propagation();
+        run(dy > 0 ? 'app.zoom_in' : 'app.zoom_out');
+      })
+      .child(h_flex().justify_between().items_center().flex_none()
+        .child(div().text_size(15).font_semibold().text_color(t.foreground).child('Visual Effects & Appearance'))
         .child(div().id('effects-close').px(8).py(4).rounded(5).bg(t.surface).border_1().border_color(t.border)
           .text_color(t.dim).text_size(12).cursor_pointer().hover(s => s.bg(t.hover))
           .on_click(() => closeOverlay()).child('Close')))
-      .child(labelRow)
-      .child(auraRow)
-      .child(row('Ambient Effects', 'Petals, sparkles, lantern', 'popup-ambient-toggle', ambient, (v, cx) => this.toggleAmbient(v, cx)))
-      .child(row('Character Interactions', 'Proximity, pickup, swimming and ferry reactions', 'popup-interaction-toggle', interact, (v, cx) => this.toggleInteract(v, cx)))
-      .child(row('World Skill Effects', 'Skill bursts and victory effects', 'popup-skill-vfx-toggle', skillVfx, (v, cx) => this.toggleSkillVfx(v, cx)))
-      .child(div().text_size(10).text_color(t.dim).child('Decorative only — real agent work always wins. Closes on outside click or Esc.'))
-      .child(div().flex_1());
+      .child(v_flex().flex_1().min_h(0).gap(7).overflow_y_scrollbar()
+        .child(labelRow)
+        .child(auraRow)
+        .child(appearanceRow)
+        .child(row('Ambient Effects', 'Petals, sparkles, lantern', 'popup-ambient-toggle', ambient, (v, cx) => this.toggleAmbient(v, cx)))
+        .child(row('Character Interactions', 'Proximity, pickup, swimming and ferry reactions', 'popup-interaction-toggle', interact, (v, cx) => this.toggleInteract(v, cx)))
+        .child(row('World Skill Effects', 'Skill bursts and victory effects', 'popup-skill-vfx-toggle', skillVfx, (v, cx) => this.toggleSkillVfx(v, cx))))
+      .child(div().flex_none().text_size(10).text_color(t.dim).child('Decorative only — real agent work always wins. Closes on outside click or Esc.'));
   }
 }
