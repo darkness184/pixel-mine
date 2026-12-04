@@ -4,24 +4,41 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
-## Current RC.5 release preparation (2026-12-04)
+## Current release — RC.5 published; Phase 23 closed (2026-12-04)
 
-Published release remains RC.4. Branch: `feat/interactive-character-environment`.
-Final runtime implementation: `bdcfabb0d8f6ddcfbd9af561d7ced675d0285769` (23L.6);
-personal installation 23L.7 completed, and final owner acceptance **PASSED**.
-Responsive zoom, World coverage/seams/HUD and character gestures are accepted.
-Windows transparency/blur and native-terminal Ctrl-wheel are accepted upstream limitations.
-RC.5 is feature-frozen; only Task 23K.1 release preparation is authorized. No publication,
-merge, tag, push, personal runtime change or Phase 24 implementation is authorized here.
+**Published prerelease:** [v0.1.0-rc.5 — World Experience](https://github.com/darkness184/pixel-mine/releases/tag/v0.1.0-rc.5).
+Release commit: `da378aeceac07a8ff7537a89dfa9b532bfcdd19a`, annotated tag `v0.1.0-rc.5`.
+Public main fast-forwarded from RC.4 to that approved commit. Subsequent Phase 23 closure
+changes are documentation-only and distinct from the tagged release/archive; main retains
+all approved release runtime files. The feature branch is preserved.
 
-Release baseline: 536 Node tests, four detector tests, 55 production JS files, eight strict
-characters, 114 PNGs, eight optional interaction atlases (160 cells), eight Working atlases
-(32 frames), sixteen themes, five periodic timers and the shared animation clock.
-The final official public package adds four public guidance documents to the 199-file
-approved candidate (203 files); no runtime/art changes. See [release report](phase-23/RELEASE-23K1.md),
-[RC.5 notes](RELEASE-NOTES-v0.1.0-rc.5.md) and [handoff](phase-23/HANDOFF.md) for exact results.
-Final validated host baseline is Windows Herdr Desktop 0.1.19. Automated zoom matrix DPI
-150% remains outstanding; historical 0.1.18 evidence is not final compatibility validation.
+Final runtime implementation remains `bdcfabb0d8f6ddcfbd9af561d7ced675d0285769` (23L.6).
+Personal 23L.7 installation and final owner acceptance passed before publication; no personal
+runtime change, input, host update or session restart was performed during 23K.2.
+
+Official archive: `pixel-mine-v0.1.0-rc.5.zip`, **203 files / 17,584,243 bytes**.
+SHA-256: `83897C06394E8F33BEC985825BA0C022EB29F3EFF80817EAE7D4A0F361C90871`.
+Official deterministic rebuild and all three downloaded artifacts match; anonymous ZIP
+retrieval/checksum also passed. [Release CI 47366625621](https://github.com/darkness184/pixel-mine/actions/runs/47366625621)
+passed. Notes exactly match the approved draft. See [Phase 23 handoff](phase-23/HANDOFF.md)
+for tag object, artifact links, validation evidence and the later documentation checkpoint.
+
+Frozen baseline: **536 Node tests, four detector tests, 55 production JS files, eight strict
+characters, 114 PNGs, eight interaction atlases/160 cells, eight Working atlases/32 frames,
+sixteen themes, five timers**, shared animation clock and continuous panorama. Required
+software/artwork license separation, public provider gate and existing preferences are preserved.
+
+Validated host: Windows Herdr Desktop **0.1.19**. Owner zoom/gesture acceptance passed;
+focused native DPI 150% smoke passed, but the full nine-level automated DPI 150% matrix
+remains outstanding. Other host versions/platforms remain unverified for the final package.
+Published notes retain upstream transparency/blur/native-terminal Ctrl-wheel limits,
+bottom-edge swimmer pickup sensitivity, flaky E2E-B2/B3/C1 and the unobserved natural
+personal two-passenger boarding case. No performance gains are claimed.
+
+Gallery visibility is unconfirmed: no Pixel Mine/darkness184 entry was located in the live
+catalog; the repository-main installation URL remains available. No duplicate submission.
+**Phase 23 is complete. Phase 24 benchmarking/optimization is deferred and not implemented.**
+The release preparation report records proposed 1/8/16/32-agent benchmarks and tooling.
 
 The older sections below are retained as historical release context and are superseded
 by this current block where active branch/task/publication statements differ.
