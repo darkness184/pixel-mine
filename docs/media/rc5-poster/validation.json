@@ -1,0 +1,39 @@
+{
+  "characterCards": 8,
+  "nativeThemes": 16,
+  "cardGrid": "4x2",
+  "themeGrid": "4x4; two Dark rows, two Light rows",
+  "allSourceHashesVerified": true,
+  "allNativeSourcesMatchApprovedMarketingCommit": "3680740",
+  "deterministicDoubleComposition": true,
+  "sourceManifestDoubleBuildMatch": true,
+  "allUiPlacementPixelsUnfiltered": true,
+  "allThemesInsidePanel": true,
+  "allCardsInsidePanel": true,
+  "masterDimensions": [
+    2560,
+    1600
+  ],
+  "galleryDimensions": [
+    1600,
+    1000
+  ],
+  "thumbnailDimensions": [
+    450,
+    281
+  ],
+  "thumbnailComparison": "Equal 450x281 slots; old full window contained without cropping",
+  "privacyReview": "Approved sanitized native M1 captures, re-inspected at full preview and thumbnail; no private info, quotas, settings/debug/update overlays. Reference UI regions opaquely replaced.",
+  "nodeTests": 536,
+  "productionSyntax": 55,
+  "strictCharacters": 8,
+  "sourceNativeModChecks": 3,
+  "runtimePngDigests": 114,
+  "runtimeThemes": 16,
+  "periodicTimers": 5,
+  "runtimeChanges": 0,
+  "rootPreviewUnchanged": true,
+  "publicPackaging": "Strict deterministic double build and extracted verification PASS; no marketing assets/root preview included",
+  "officialReleaseUnchanged": true,
+  "galleryCompositionPermission": "UNCONFIRMED: published instructions require a screenshot and screening; no explicit composition policy found. No replacement/publication attempted."
+}

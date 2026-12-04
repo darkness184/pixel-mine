@@ -1,5 +1,16 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23M.4 — Authentic Premium Gallery Poster (2026-12-05)
+
+- Local owner-review branch `docs/rc5-authentic-gallery-poster`, based on main `4262da8530ea2862bd19d59535ce60c24eb02dc7`. Root preview, approved M1 assets, runtime, published RC.5 release/tag and personal Herdr remain unchanged; no push/publication or Phase 24 work.
+- Deterministic Pillow composition follows the supplied Sakura Neon reference's decorative backdrop/branding. All reference-generated application regions are opaquely covered. Left: full authentic native RC.5 Candidate A window. Right: eight exact native Card crops in 4×2; sixteen full native theme captures in 4×4, Dark rows above Light. No generated/repainted app UI, recoloring, extra view-mode section or new artwork generation.
+- Deliverables in `docs/media/rc5-poster/`: 2560×1600 master, 1600×1000 Gallery candidate, 450×281 thumbnail, equal-size old/new thumbnail comparison, reproducible `compose.py`, source manifest, validation and policy/provenance README. Original full-window preview is contained without cropping in its comparison slot.
+- All eight identities/sixteen theme IDs, crop/destination bounds, input hashes against approved marketing commit `3680740`, untouched native resized pixels and deterministic double composition/manifest pass. The extracted owner-review ZIP independently reproduces all four PNGs under recorded Pillow 13.0.0/system font bytes. Font files are not bundled.
+- Fresh 536 Node tests, 55 syntax checks, eight strict characters, three source native mod checks and strict deterministic public packaging pass. All 114 PNG digests, sixteen themes and five timers preserved. Marketing images/root preview remain excluded from runtime archives. No private accounts/quotas/transcripts or personal paths in the approved native sources; generic disposable demo only.
+- **Gallery promotional-composition permission remains UNCONFIRMED**: official instructions request a screenshot and image screening, with no explicit composition allowance/prohibition located. No upload probe, moderation claim, duplicate submission or upstream message. Existing root preview is deliberately retained pending owner approval and Gallery-policy clarification.
+- Owner-review ZIP: `scratch/phase23/marketing-23m4/Task-23M4-owner-review.zip` — 38 files, 37 verified checksums, 17,443,620 bytes, SHA-256 `D7A33C44B0A4E476E2E80A3F8F9E8A1753EEAC69790A24A7AEC63B1FA3C23791`. Includes source captures/reference, public registry metadata, composer, outputs and sanitized validation logs; not a runtime installer.
+- **23M.4 COMPLETE — AUTHENTIC PREMIUM GALLERY POSTER READY FOR APPROVAL**
+
 ## Task 23M.3 — Approved marketing publication (2026-12-04)
 
 - Owner approved Task 23M.1 checkpoint `97b6158`, all showcase media, the Star badge and repository description, and selected **Candidate A — World Experience** for the official Gallery preview.
