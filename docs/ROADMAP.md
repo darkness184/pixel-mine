@@ -28,11 +28,12 @@
 - Hierarchical Space Tree inside the Spaces sidebar with cross-Space local agent visibility, static character portraits, semantic status counts, adaptive provider/Codex model metadata, single-click local terminal navigation, Native Order / Attention First sorting, and persistent per-Space preferences.
 - Implementation (`d48d7e8`), isolated integration (`22F.1`), personal installation (`22F.2`), owner manual acceptance, and local RC.4 release preparation (`22G`) completed; RC.4 is published.
 
-## Phase 23 — Interactive Character & Environment *(RC.5 feature-frozen; publication pending)*
+## Phase 23 — Interactive Character & Environment *(`v0.1.0-rc.5` Published — Phase closed)*
 
 - Complete: persistent personalities and shared reactions, click/drag pickup, expanded islands, swimming, demand-driven two-passenger ferry, dedicated interaction/Working animations, Working Aura, identity modes and continuous panorama.
 - Complete: native desktop controls, responsive independent application/World zoom, background seam fixes and capability-aware opaque restoration. Owner final acceptance passed at `bdcfabb`.
-- Task 23K.1 prepares the frozen RC.5 release locally; push/merge/tag/publication await Task 23K.2 approval.
+- Task 23K.2 published the approved prerelease at `da378ae` with annotated tag `v0.1.0-rc.5`; release CI and downloaded artifact verification passed. Subsequent publication records are documentation-only. Phase 23 is closed; runtime/art remain frozen.
+- Official ZIP: 203 files, 17,584,243 bytes, SHA-256 `83897C06394E8F33BEC985825BA0C022EB29F3EFF80817EAE7D4A0F361C90871`. See the Phase 23 handoff for links, evidence and known limitations. Gallery catalog visibility remains unconfirmed; no duplicate submission.
 
 ## Phase 24 — Performance & Scalability *(Targeting `v0.1.0-rc.6`)*
 
