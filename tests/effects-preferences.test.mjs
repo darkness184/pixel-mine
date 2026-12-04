@@ -4,8 +4,11 @@ import test from 'node:test';
 
 const sharedStore = new Map();
 const sharedWrites = [];
+const runCalls = [];
 let mockProps = { part: 'mine' };
 let mockChecking = true;
+let mockWindow = null;
+let mockLayout = null;
 
 function makeElement() {
   const el = {
@@ -33,6 +36,12 @@ function makeElement() {
         return fn => {
           target._handlers.on_click = fn;
           return new Proxy(target, this);
+        };
+      }
+      if (prop === 'when') {
+        return (cond, fn) => {
+          const proxy = new Proxy(target, this);
+          return cond ? (fn(proxy) ?? proxy) : proxy;
         };
       }
       if (prop === 'id') {
@@ -74,13 +83,14 @@ const modules = {
     export const panes = () => [];
     export const terminals = () => [];
     export const machines = () => [];
-    export const run = () => null;
+    export const run = (cmd, args) => { globalThis.__testRunCalls.push([cmd, args]); return null; };
     export const settings = () => ({ dark: true });
     export const theme = () => ({ chrome: '#171326', surface: '#241C35', raised: '#302440', border: '#4A3B60', foreground: '#F5F0FF', dim: '#9A8FB8', accent: '#B77BEE', hover: '#3B2C51', popover: '#1E172E' });
     export const props = () => globalThis.__testProps();
     export const openOverlay = () => 'ov-1';
     export const closeOverlay = () => null;
-    export const layout = () => null;
+    export const layout = () => globalThis.__testLayout();
+    export const window = () => globalThis.__testWindow();
     export const keys = () => [];
     export const appHome = () => '';
     export const checking = () => globalThis.__testChecking();
@@ -99,8 +109,11 @@ const modules = {
 globalThis.__testMakeElement = makeElement;
 globalThis.__testShared = sharedStore;
 globalThis.__testSharedWrites = sharedWrites;
+globalThis.__testRunCalls = runCalls;
 globalThis.__testProps = () => mockProps;
 globalThis.__testChecking = () => mockChecking;
+globalThis.__testWindow = () => mockWindow;
+globalThis.__testLayout = () => mockLayout;
 
 const hook = registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -190,12 +203,15 @@ function makeCx() {
   };
 }
 
-function resetEnv({ local = {}, shared = {}, check = true } = {}) {
+function resetEnv({ local = {}, shared = {}, check = true, win = null, lay = null } = {}) {
   sharedStore.clear();
   for (const [k, v] of Object.entries(shared)) sharedStore.set(k, v);
   sharedWrites.length = 0;
+  runCalls.length = 0;
   mockProps = { part: 'mine' };
   mockChecking = check;
+  mockWindow = win;
+  mockLayout = lay;
   const localStore = makeStorage(local);
   const sessionStore = makeStorage();
   globalThis.localStorage = localStore;
@@ -250,6 +266,7 @@ test('2 & 3. preference write and popup/host state consistency without conflicti
     available: true, ambient: true, interactions: true, skillVfx: true,
     labelMode: 'minimal', workingAura: true, workingAuraIntensity: 'balanced',
     appearance: { enabled: false, opacity: 85, blur: true },
+    appearanceCapability: { supported: true, platform: 'unknown', reason: null },
   });
   let tree = popup.render();
   assert.deepEqual(findById(tree, 'popup-ambient-toggle')._text, ['Enabled']);
@@ -304,6 +321,7 @@ test('4, 5 & 6. persistence across host recreation and hot-reload keeps disabled
     available: true, ambient: false, interactions: false, skillVfx: false,
     labelMode: 'minimal', workingAura: true, workingAuraIntensity: 'balanced',
     appearance: { enabled: false, opacity: 85, blur: true },
+    appearanceCapability: { supported: true, platform: 'unknown', reason: null },
   });
 
   // Re-enable all three and verify restoration across another recreation.
@@ -349,6 +367,7 @@ test('8. missing host handling reads persisted state safely and refuses writes w
     available: false, ambient: false, interactions: true, skillVfx: false,
     labelMode: 'minimal', workingAura: true, workingAuraIntensity: 'balanced',
     appearance: { enabled: false, opacity: 85, blur: true },
+    appearanceCapability: { supported: true, platform: 'unknown', reason: null },
   });
 
   assert.equal(popup.toggleAmbient(true, cx), false);
@@ -362,6 +381,7 @@ test('8. missing host handling reads persisted state safely and refuses writes w
     available: false, ambient: false, interactions: true, skillVfx: false,
     labelMode: 'minimal', workingAura: true, workingAuraIntensity: 'balanced',
     appearance: { enabled: false, opacity: 85, blur: true },
+    appearanceCapability: { supported: true, platform: 'unknown', reason: null },
   });
   await popup.close();
 });
@@ -428,6 +448,7 @@ test('11. startup migrates all three legacy localStorage keys including skill-vf
     ambient: false, interactions: false, skillVfx: false,
     labelMode: 'minimal', workingAura: true, workingAuraIntensity: 'balanced',
     appearance: { enabled: false, opacity: 85, blur: true },
+    appearanceCapability: { supported: true, platform: 'unknown', reason: null },
   });
   await mine.close();
 });
@@ -448,5 +469,71 @@ test('12. character clicks share one animation wake and clear it when interactio
   mine.scheduleAnimation(cx);
   assert.equal(mine.characterClicks.active.size, 0);
   assert.equal(cx.pending.size, 0);
+  await mine.close();
+});
+
+test('13. 23L.3 Windows capability guard disables unsupported transparency controls and safely restores opaque layout while preserving saved preferences', async () => {
+  const translucentLayout = {
+    theme: { light: 'pixel-mine-amber-light', dark: 'pixel-mine-amber' },
+    window_blur: true,
+    terminal_opacity: 0,
+    background: '#2013109e',
+    children: [
+      { id: 'sidebar', background: '#201310b3', width: 395 },
+      {
+        id: 'work',
+        children: [
+          { id: 'tabs', background: '#201310b3' },
+          { id: 'main', content: { kind: 'panes', pane: { background: '#201310b3' } } },
+        ],
+      },
+    ],
+  };
+  resetEnv({
+    check: false,
+    win: { platform: 'windows' },
+    lay: translucentLayout,
+    shared: {
+      layout: 'pixel-mine',
+      'pixel-mine.appearance.v1': { enabled: true, opacity: 70, blur: true },
+    },
+  });
+  const { mine, cx: mineCx } = mountMine();
+  const { popup, cx: popupCx } = mountPopup();
+
+  // Capability reports unsupported on Windows; syncAppearanceLayout must NOT reapply transparency.
+  assert.equal(mine.appearanceCapability().supported, false);
+  assert.equal(mine.syncAppearanceLayout(), false);
+  assert.equal(runCalls.length, 0);
+
+  // Popup renders disabled controls, explanatory note, and enabled Restore Opaque button.
+  const tree = popup.render();
+  assert.deepEqual(findById(tree, 'popup-appearance-transparency')._text, ['Unavailable']);
+  assert.equal(findById(tree, 'popup-appearance-transparency')._handlers.on_click, undefined);
+  assert.equal(findById(tree, 'popup-appearance-blur')._handlers.on_click, undefined);
+  assert.ok(findById(tree, 'popup-appearance-unsupported-note')._text[0].includes('Unavailable on Windows'));
+  assert.deepEqual(findById(tree, 'popup-appearance-reset')._text, ['Restore Opaque']);
+  assert.equal(typeof findById(tree, 'popup-appearance-reset')._handlers.on_click, 'function');
+
+  // Attempting to mutate appearance on unsupported Windows is a strict no-op.
+  assert.equal(popup.setAppearance({ enabled: true, opacity: 40 }, popupCx), false);
+  assert.deepEqual(sharedStore.get('pixel-mine.appearance.v1'), { enabled: true, opacity: 70, blur: true });
+
+  // Clicking Restore Opaque restores opaque semantic layout while preserving saved opacity & blur.
+  findById(tree, 'popup-appearance-reset')._handlers.on_click({}, popupCx);
+  assert.deepEqual(sharedStore.get('pixel-mine.appearance.v1'), { enabled: false, opacity: 70, blur: true });
+  assert.equal(runCalls.length, 1);
+  assert.equal(runCalls[0][0], 'layout.set');
+  const nextLayout = runCalls[0][1].layout;
+  assert.equal(nextLayout.window_blur, undefined);
+  assert.equal(nextLayout.terminal_opacity, 1);
+  assert.equal(nextLayout.background, 'canvas');
+  assert.equal(nextLayout.children[0].background, 'chrome');
+  assert.equal(nextLayout.children[0].width, 395);
+  assert.deepEqual(nextLayout.theme, { light: 'pixel-mine-amber-light', dark: 'pixel-mine-amber' });
+  assert.equal(nextLayout.children[1].children[1].content.pane.background, 'background');
+  assert.ok(mineCx.notifications >= 0);
+
+  await popup.close();
   await mine.close();
 });

@@ -10,11 +10,14 @@ import {
   APPEARANCE_MIN_OPACITY,
   APPEARANCE_PRESETS,
   DEFAULT_APPEARANCE,
+  WINDOWS_TRANSPARENCY_UNSUPPORTED_REASON,
   applyAppearanceToLayout,
   createGlobalZoomWheelHandler,
   createHeaderNewMenuController,
+  detectDesktopTransparencyCapability,
   normalizeAppearance,
   readAppearance,
+  restoreOpaqueLayout,
   surfaceBackground,
   withHexAlpha,
 } from '../mods/pixel-mine/desktop-controls.js';
@@ -148,4 +151,57 @@ test('23L: Window Transparency & Blur appearance model respects defaults, 40-100
   assert.equal(rReset.layout.terminal_opacity, 1);
   assert.equal(rReset.layout.children[0].background, 'chrome');
   assert.equal(rReset.layout.children[1].children[1].children[0].content.pane.background, 'background');
+});
+
+test('23L.3: Windows transparency capability guard disables unsupported writes and safely restores opaque layout', async () => {
+  const winCap = detectDesktopTransparencyCapability({ platform: 'windows' });
+  assert.equal(winCap.supported, false);
+  assert.equal(winCap.platform, 'windows');
+  assert.equal(winCap.reason, WINDOWS_TRANSPARENCY_UNSUPPORTED_REASON);
+
+  // Never assumes future Herdr versions support Windows transparency solely from version numbers;
+  // requires explicit native hostCapabilities.desktopTransparency === true.
+  const winVersionOnly = detectDesktopTransparencyCapability({ platform: 'Windows', hostCapabilities: { version: '9.9.9' } });
+  assert.equal(winVersionOnly.supported, false);
+  const winSupported = detectDesktopTransparencyCapability({ platform: 'windows', hostCapabilities: { desktopTransparency: true } });
+  assert.equal(winSupported.supported, true);
+  assert.equal(winSupported.reason, null);
+
+  // surfaceBackground stays opaque on unsupported Windows hosts even if saved appearance is enabled.
+  assert.equal(surfaceBackground('#1a1426', { enabled: true, opacity: 70, blur: true }, winCap), '#1a1426');
+  assert.equal(surfaceBackground('#1a1426', { enabled: true, opacity: 70, blur: true }, winSupported), '#00000000');
+
+  // applyAppearanceToLayout is a strict no-op when capability.supported === false.
+  const baseLayout = JSON.parse(await fs.readFile(path.join(REPO, 'layouts/pixel-mine.json'), 'utf-8'));
+  const darkTheme = { canvas: '#14101e', chrome: '#1a1426', background: '#14101e' };
+  const blocked = applyAppearanceToLayout(baseLayout, { enabled: true, opacity: 70, blur: true }, darkTheme, { capability: winCap });
+  assert.equal(blocked.changed, false);
+  assert.deepEqual(blocked.layout, baseLayout);
+
+  // restoreOpaqueLayout reverts translucent #RRGGBBAA fields, window_blur, and terminal_opacity: 0
+  // while preserving unrelated user customizations (e.g., custom theme object, custom solid #RRGGBB colors, custom width).
+  const customized = JSON.parse(JSON.stringify(baseLayout));
+  customized.theme = { light: 'pixel-mine-amber-light', dark: 'pixel-mine-amber' };
+  customized.window_blur = true;
+  customized.terminal_opacity = 0;
+  customized.background = '#2013109e';
+  customized.children[0].width = 412;
+  customized.children[0].background = '#201310b3';
+  customized.children[1].children[0].background = '#221122'; // custom solid 6-digit hex color must be preserved
+  customized.children[1].children[1].children[0].content.pane.background = '#201310b3';
+
+  const restored = restoreOpaqueLayout(customized);
+  assert.equal(restored.changed, true);
+  assert.deepEqual(restored.layout.theme, { light: 'pixel-mine-amber-light', dark: 'pixel-mine-amber' });
+  assert.equal(restored.layout.window_blur, undefined);
+  assert.equal(restored.layout.terminal_opacity, 1);
+  assert.equal(restored.layout.background, 'canvas');
+  assert.equal(restored.layout.children[0].width, 412);
+  assert.equal(restored.layout.children[0].background, 'chrome');
+  assert.equal(restored.layout.children[1].children[0].background, '#221122');
+  assert.equal(restored.layout.children[1].children[1].children[0].content.pane.background, 'background');
+
+  // Re-running restoreOpaqueLayout on an already opaque layout is a clean no-op.
+  const secondRestore = restoreOpaqueLayout(restored.layout);
+  assert.equal(secondRestore.changed, false);
 });
