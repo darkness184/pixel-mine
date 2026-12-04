@@ -10,6 +10,11 @@ import {
   SEATED_FERRY_SPRITE_SCALE,
   resolveInteractPoseForActor,
 } from './world-interact-art.js';
+import {
+  DEFAULT_WORKING_AURA_INTENSITY,
+  computeWorkingAuraLayout,
+  resolveWorkPoseForActor,
+} from './world-work-art.js';
 import { workerNameTooltip } from './character-names.js';
 import { div, image } from 'gpui-kit';
 import { h_flex, v_flex, Popup } from 'gpui-base';
@@ -925,12 +930,13 @@ function buildActorSpriteContent(pos, worker, animation, spriteSize, footScale, 
   return { sprite, effect, footShift };
 }
 
-function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover, proximitySample = null, heldSample = null, swimSample = null, envSample = null, now = 0, ferryBobY = 0) {
+function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onMouseUp, onHover, proximitySample = null, heldSample = null, swimSample = null, envSample = null, now = 0, ferryBobY = 0, reducedMotion = false) {
   const { character, status } = worker;
+  const statusKind = worker.agentStatus ?? status?.kind ?? 'idle';
   const effectiveSize = pos.aboard ? Math.max(24, Math.round(spriteSize * SEATED_FERRY_SPRITE_SCALE)) : spriteSize;
   const interact = resolveInteractPoseForActor({
     interactSpec: worker.interact,
-    statusKind: worker.agentStatus ?? status?.kind ?? 'idle',
+    statusKind,
     heldSample,
     swimSample,
     proximitySample,
@@ -939,6 +945,17 @@ function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAu
     facing: pos.facing,
     now,
   });
+  const dedicatedWork = !interact ? resolveWorkPoseForActor({
+    workSpec: worker.work,
+    statusKind,
+    state: pos.state,
+    held: !!pos.held || !!heldSample,
+    swimming: !!pos.swimming || !!swimSample,
+    aboard: !!pos.aboard,
+    socialActive: !!(pos.social?.greeting || pos.social?.waitingPartner),
+    now,
+    reducedMotion,
+  }) : null;
 
   let sprite;
   let effect;
@@ -947,6 +964,11 @@ function stageActorSprite(pos, worker, animation, spriteSize, footScale, groupAu
     sprite = atlasSprite({ ...interact, id: character.id }, effectiveSize);
     effect = worker.effect;
     footShift = 0;
+  } else if (dedicatedWork) {
+    sprite = atlasSprite({ ...dedicatedWork, id: character.id }, effectiveSize);
+    effect = worker.effect;
+    // Align dedicated work.png anchor y=123/128 cleanly to ground contact
+    footShift = Math.round(effectiveSize * ((128 - (dedicatedWork.anchor?.[1] ?? 123)) / 128));
   } else {
     ({ sprite, effect, footShift } = buildActorSpriteContent(pos, worker, animation, effectiveSize, effectiveSize / STAGE_SPRITE_SIZE, groupAura));
   }
@@ -1037,6 +1059,8 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   previousLabels = null,
   onLabelLayout = null,
   labelMode = DEFAULT_WORLD_LABEL_MODE,
+  workingAuraEnabled = true,
+  workingAuraIntensity = DEFAULT_WORKING_AURA_INTENSITY,
   onCameraAction = () => {},
   isDraggingMap = false,
   onStageMouseDown = null,
@@ -1108,11 +1132,45 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         if (!worker) continue;
         const swimSample = swimSampleFor?.(item.pos.key) ?? null;
         const envSample = envSampleFor?.(item.pos.key) ?? null;
+        const heldSample = heldReactionFor?.(item.pos.key) ?? null;
         if (depthEnabled && !swimSample && !item.pos.aboard) {
           const shadow = groundContactShadow(item.pos, spriteSize, cam);
           if (shadow) worldLayers.push(shadow);
         }
-        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover, proximityReactionFor?.(item.pos.key) ?? null, heldReactionFor?.(item.pos.key) ?? null, swimSample, envSample, now, ferrySnapshot?.bobY ?? 0));
+        // Working Aura back layer (soft 2-band halo + ground-contact energy ring strictly BEHIND sprite)
+        const auraLayout = computeWorkingAuraLayout(item.pos, {
+          charId: worker.character?.id,
+          statusKind: worker.agentStatus ?? worker.status?.kind ?? 'idle',
+          enabled: workingAuraEnabled,
+          intensity: workingAuraIntensity,
+          spriteSize,
+          held: !!item.pos.held || !!heldSample,
+          swimming: !!item.pos.swimming || !!swimSample,
+          aboard: !!item.pos.aboard,
+          socialActive: !!(item.pos.social?.greeting || item.pos.social?.waitingPartner),
+          reducedMotion: !!ambient?.reducedMotion,
+          now,
+        });
+        if (auraLayout) {
+          worldLayers.push(
+            div().absolute().left(auraLayout.halo.left).top(auraLayout.halo.top)
+              .w(auraLayout.halo.width).h(auraLayout.halo.height).rounded_full()
+              .bg(auraLayout.color).opacity(auraLayout.halo.opacity),
+            div().absolute().left(auraLayout.innerHalo.left).top(auraLayout.innerHalo.top)
+              .w(auraLayout.innerHalo.width).h(auraLayout.innerHalo.height).rounded_full()
+              .bg(auraLayout.color).opacity(auraLayout.innerHalo.opacity),
+            div().absolute().left(auraLayout.ring.left).top(auraLayout.ring.top)
+              .w(auraLayout.ring.width).h(auraLayout.ring.height).rounded_full()
+              .border_2().border_color(auraLayout.color).opacity(auraLayout.ring.opacity),
+          );
+        }
+        worldLayers.push(stageActorSprite(item.pos, worker, animation, spriteSize, footScale, groupAura, t, trackWorker, focusWorker, onCharacterMouseUp, onCharacterHover, proximityReactionFor?.(item.pos.key) ?? null, heldSample, swimSample, envSample, now, ferrySnapshot?.bobY ?? 0, !!ambient?.reducedMotion));
+        if (auraLayout?.particles?.length) {
+          for (const p of auraLayout.particles) {
+            if (hudBounds.some(rect => p.x < rect.x + rect.w && p.x + p.w > rect.x && p.y < rect.y + rect.h && p.y + p.h > rect.y)) continue;
+            worldLayers.push(div().absolute().left(p.x).top(p.y).w(p.w).h(p.h).bg(p.color).opacity(p.opacity));
+          }
+        }
       }
     }
     // Layer 1.5: Smart per-actor visibility pass above foreground occluders ONLY for priority workers

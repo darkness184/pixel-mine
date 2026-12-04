@@ -219,6 +219,17 @@ def validate_one(repo_root: Path, char_id: str, roster_ids: list[str], allow_pen
         if inter_digest and inter_rel in digests_text and inter_digest not in digests_text:
             errors.append(f"world-asset-digests.js: digest mismatch for {inter_rel}")
 
+    # Optional dedicated working atlas (512x128 RGBA8, 4x1 128x128): validated strictly ONLY when present
+    work_path = repo_root / f"mods/pixel-mine/sprites/chibi/{char_id}/work.png"
+    if work_path.exists():
+        work_ok, work_errs, work_digest = inspect_png(work_path, (512, 128, 8, 6))
+        if not work_ok:
+            for e in work_errs:
+                errors.append(f"work.png: {e}")
+        work_rel = f"mods/pixel-mine/sprites/chibi/{char_id}/work.png"
+        if work_digest and work_rel in digests_text and work_digest not in digests_text:
+            errors.append(f"world-asset-digests.js: digest mismatch for {work_rel}")
+
     for rel in (
         f"mods/pixel-mine/sprites/chibi/{char_id}/atlas.png",
         walk_rel,

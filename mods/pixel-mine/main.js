@@ -47,6 +47,13 @@ import {
 } from './world-ui-layout.js';
 import { loadInstalledWalkAssets } from './world-walk.js';
 import { loadInstalledInteractAssets } from './world-interact-art.js';
+import {
+  DEFAULT_WORKING_AURA_INTENSITY,
+  WORKING_AURA_ENABLED_KEY,
+  WORKING_AURA_INTENSITY_KEY,
+  loadInstalledWorkAssets,
+  normalizeWorkingAuraIntensity,
+} from './world-work-art.js';
 import { CharacterClickPress, CharacterClickVFX } from './character-click-vfx.js';
 import { SKILL_VFX_KEY, SkillVFXController } from './skill-vfx.js';
 import { chibiSprite } from './chibi-sprites.js';
@@ -195,6 +202,7 @@ export default class Mine extends View {
       this._measuredStageBox = null;
       this.walkAssets = new Map();
       this.interactAssets = new Map();
+      this.workAssets = new Map();
       this.occlusionAssets = new Set();
       this.backgroundAssets = new Set();
       this.expandedWorldAssets = new Set();
@@ -219,6 +227,8 @@ export default class Mine extends View {
       const interactionEnabled = readEffectPreference(interactionPreferenceKey, true, { migrate: true });
       readEffectPreference(SKILL_VFX_KEY, true, { migrate: true });
       this.worldLabelMode = normalizeWorldLabelMode(shared(WORLD_LABEL_MODE_KEY), DEFAULT_WORLD_LABEL_MODE);
+      this.workingAuraEnabled = readEffectPreference(WORKING_AURA_ENABLED_KEY, true);
+      this.workingAuraIntensity = normalizeWorkingAuraIntensity(shared(WORKING_AURA_INTENSITY_KEY), DEFAULT_WORKING_AURA_INTENSITY);
       this.interactions = new InteractionController({
         enabled: interactionEnabled, reducedMotion, now: Date.now(),
         seed: (Date.now() & 0xffff) ^ 0x716,
@@ -251,8 +261,10 @@ export default class Mine extends View {
         onStateChange: () => {
           // Never invoke cx.notify() during GPUI's render() phase; animationTimer / event handlers schedule re-renders.
           if (this._cx && !this._inRender) {
-            this.scheduleAnimation(this._cx);
-            this._cx.notify();
+            try {
+              this.scheduleAnimation(this._cx);
+              this._cx.notify();
+            } catch {}
           }
         },
       });
@@ -263,8 +275,10 @@ export default class Mine extends View {
         reducedMotion,
         onStateChange: () => {
           if (this._cx && !this._inRender) {
-            this.scheduleAnimation(this._cx);
-            this._cx.notify();
+            try {
+              this.scheduleAnimation(this._cx);
+              this._cx.notify();
+            } catch {}
           }
         },
       });
@@ -303,6 +317,7 @@ export default class Mine extends View {
       if (this.viewMode === 'world') {
         this.prepareWalkAssets(cx);
         this.prepareInteractAssets(cx);
+        this.prepareWorkAssets(cx);
       }
       this.quotaCache = new QuotaCache({
         read: key => sessionStorage.getItem(key),
@@ -423,7 +438,29 @@ export default class Mine extends View {
       interactions: this.interactions ? !!this.interactions.enabled : readEffectPreference(interactionPreferenceKey, true),
       skillVfx: this.isSkillVfxEnabled(),
       labelMode: normalizeWorldLabelMode(this.worldLabelMode ?? shared(WORLD_LABEL_MODE_KEY), DEFAULT_WORLD_LABEL_MODE),
+      workingAura: this.workingAuraEnabled != null ? !!this.workingAuraEnabled : readEffectPreference(WORKING_AURA_ENABLED_KEY, true),
+      workingAuraIntensity: normalizeWorkingAuraIntensity(this.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), DEFAULT_WORKING_AURA_INTENSITY),
     };
+  }
+
+  setWorkingAuraEnabled(enabled, cx) {
+    if (this._closed) return false;
+    const next = !!enabled;
+    const prev = this.workingAuraEnabled != null ? !!this.workingAuraEnabled : readEffectPreference(WORKING_AURA_ENABLED_KEY, true);
+    this.workingAuraEnabled = next;
+    writeEffectPreference(WORKING_AURA_ENABLED_KEY, next);
+    if (prev !== next) (cx ?? this._cx)?.notify?.();
+    return true;
+  }
+
+  setWorkingAuraIntensity(intensity, cx) {
+    if (this._closed) return false;
+    const next = normalizeWorkingAuraIntensity(intensity, DEFAULT_WORKING_AURA_INTENSITY);
+    const prev = normalizeWorkingAuraIntensity(this.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), DEFAULT_WORKING_AURA_INTENSITY);
+    this.workingAuraIntensity = next;
+    try { setShared(WORKING_AURA_INTENSITY_KEY, next); } catch {}
+    if (prev !== next) (cx ?? this._cx)?.notify?.();
+    return true;
   }
 
   setWorldLabelMode(mode, cx) {
@@ -513,6 +550,7 @@ export default class Mine extends View {
     }
     this.walkAssets = null;
     this.interactAssets = null;
+    this.workAssets = null;
     this.occlusionAssets = null;
     this.backgroundAssets = null;
     this.expandedWorldAssets = null;
@@ -702,6 +740,23 @@ export default class Mine extends View {
     });
   }
 
+  prepareWorkAssets(cx) {
+    if (this.workAssetsRequested || checking()) return;
+    this.workAssetsRequested = true;
+    cx.spawn(async cx => {
+      const home = appHome();
+      const assets = await loadInstalledWorkAssets(
+        ROSTER,
+        path => readFile(home + '/' + path),
+        undefined,
+        () => this.readInstalledWorldDigests(),
+      );
+      if (!this.workAssets) return;
+      this.workAssets = assets;
+      if (this.viewMode === 'world') cx.notify();
+    });
+  }
+
   prepareOcclusionAssets(cx) {
     if (this.occlusionAssetsRequested || checking()) return;
     this.occlusionAssetsRequested = true;
@@ -827,6 +882,7 @@ export default class Mine extends View {
   }
 
   refreshCrew(cx) {
+    if (cx) this._cx = cx;
     const space = spaces().find(space => space.active);
     const activeSpaceId = space?.id;
     const agentList = agents();
@@ -1466,6 +1522,7 @@ export default class Mine extends View {
           if (mode === 'world') {
             this.prepareWalkAssets(cx);
             this.prepareInteractAssets(cx);
+            this.prepareWorkAssets(cx);
           }
           else {
             this.refreshSelectedModels(cx);
@@ -1513,7 +1570,7 @@ export default class Mine extends View {
         socialVisible && this.animation.isIdle(key));
       return [key, {
         ...worker, character, displayName: resolveCharacterName(worker, character, shared),
-        walk: this.walkAssets?.get(character.id), interact: this.interactAssets?.get(character.id), agentStatus: kind,
+        walk: this.walkAssets?.get(character.id), interact: this.interactAssets?.get(character.id), work: this.workAssets?.get(character.id), agentStatus: kind,
         visitStatus: agentAnimationStatus(worker.status, outcomes.get(worker.address)),
         status: cardStatus(kind, t), active: focusedPanes.has(worker.pane), hovered: this.hoveredWorldWorker === key,
         decoration: experimentalStage && rawDecoration?.kind !== 'celebration' ? null : rawDecoration,
@@ -1867,6 +1924,8 @@ export default class Mine extends View {
           },
           shelfControls,
           labelMode: normalizeWorldLabelMode(this.worldLabelMode ?? shared(WORLD_LABEL_MODE_KEY), DEFAULT_WORLD_LABEL_MODE),
+          workingAuraEnabled: this.workingAuraEnabled != null ? !!this.workingAuraEnabled : readEffectPreference(WORKING_AURA_ENABLED_KEY, true),
+          workingAuraIntensity: normalizeWorkingAuraIntensity(this.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), DEFAULT_WORKING_AURA_INTENSITY),
           menuOpen: this.cameraMenuOpen,
           setMenuOpen: open => { this.cameraMenuOpen = open; },
           camFocus: this.camFocus,

@@ -6,10 +6,17 @@ const AMBIENT_KEY = 'pixel-mine.ambient.enabled';
 const INTERACTION_KEY = 'pixel-mine.interactions.enabled';
 const SKILL_VFX_KEY = 'pixel-mine.skill-vfx.enabled';
 const WORLD_LABEL_MODE_KEY = 'pixel-mine.world-labels.mode';
+const WORKING_AURA_ENABLED_KEY = 'pixel-mine.working-aura.enabled';
+const WORKING_AURA_INTENSITY_KEY = 'pixel-mine.working-aura.intensity';
 const LABEL_MODES = [
   { id: 'minimal', label: 'Minimal' },
   { id: 'hidden', label: 'Hidden' },
   { id: 'full', label: 'Full' },
+];
+const AURA_INTENSITIES = [
+  { id: 'subtle', label: 'Subtle' },
+  { id: 'balanced', label: 'Balanced' },
+  { id: 'strong', label: 'Strong' },
 ];
 
 function parseBooleanPreference(value, fallback = true) {
@@ -23,6 +30,14 @@ function normalizeLabelMode(value, fallback = 'minimal') {
   if (typeof value === 'string') {
     const v = value.trim().toLowerCase();
     if (v === 'minimal' || v === 'hidden' || v === 'full') return v;
+  }
+  return fallback;
+}
+
+function normalizeAuraIntensity(value, fallback = 'balanced') {
+  if (typeof value === 'string') {
+    const v = value.trim().toLowerCase();
+    if (v === 'subtle' || v === 'balanced' || v === 'strong') return v;
   }
   return fallback;
 }
@@ -55,6 +70,8 @@ export default class EffectsPanel extends View {
               interactions: !!prefs.interactions,
               skillVfx: !!prefs.skillVfx,
               labelMode: normalizeLabelMode(prefs.labelMode, 'minimal'),
+              workingAura: prefs.workingAura !== undefined ? !!prefs.workingAura : parseBooleanPreference(shared(WORKING_AURA_ENABLED_KEY), true),
+              workingAuraIntensity: normalizeAuraIntensity(prefs.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), 'balanced'),
             };
           }
         }
@@ -65,6 +82,8 @@ export default class EffectsPanel extends View {
         interactions: !!host.interactions.enabled,
         skillVfx: parseBooleanPreference(shared(SKILL_VFX_KEY), true),
         labelMode: normalizeLabelMode(host.worldLabelMode ?? shared(WORLD_LABEL_MODE_KEY), 'minimal'),
+        workingAura: host.workingAuraEnabled != null ? !!host.workingAuraEnabled : parseBooleanPreference(shared(WORKING_AURA_ENABLED_KEY), true),
+        workingAuraIntensity: normalizeAuraIntensity(host.workingAuraIntensity ?? shared(WORKING_AURA_INTENSITY_KEY), 'balanced'),
       };
     }
     return {
@@ -73,6 +92,8 @@ export default class EffectsPanel extends View {
       interactions: parseBooleanPreference(shared(INTERACTION_KEY), true),
       skillVfx: parseBooleanPreference(shared(SKILL_VFX_KEY), true),
       labelMode: normalizeLabelMode(shared(WORLD_LABEL_MODE_KEY), 'minimal'),
+      workingAura: parseBooleanPreference(shared(WORKING_AURA_ENABLED_KEY), true),
+      workingAuraIntensity: normalizeAuraIntensity(shared(WORKING_AURA_INTENSITY_KEY), 'balanced'),
     };
   }
   applyHostToggle(method, next, cx) {
@@ -106,6 +127,25 @@ export default class EffectsPanel extends View {
     cx?.notify?.();
     return applied;
   }
+  toggleWorkingAura(next, cx) {
+    return this.applyHostToggle('setWorkingAuraEnabled', next, cx);
+  }
+  setWorkingAuraIntensity(intensity, cx) {
+    const next = normalizeAuraIntensity(intensity, 'balanced');
+    const host = liveHost();
+    if (!host || typeof host.setWorkingAuraIntensity !== 'function') {
+      cx?.notify?.();
+      return false;
+    }
+    let applied = false;
+    try {
+      applied = host.setWorkingAuraIntensity(next, host._cx ?? { notify() {} }) === true;
+    } catch {
+      applied = false;
+    }
+    cx?.notify?.();
+    return applied;
+  }
   toggleAmbient(next, cx) {
     return this.applyHostToggle('setAmbientEnabled', next, cx);
   }
@@ -117,8 +157,8 @@ export default class EffectsPanel extends View {
   }
   render() {
     const t = theme();
-    const { ambient, interactions: interact, skillVfx, labelMode } = this.currentPreferences();
-    const row = (title, sub, id, enabled, onToggle) => v_flex().gap(4).p(8).rounded(6).bg(t.surface).border_1().border_color(t.border)
+    const { ambient, interactions: interact, skillVfx, labelMode, workingAura, workingAuraIntensity } = this.currentPreferences();
+    const row = (title, sub, id, enabled, onToggle) => v_flex().gap(4).p(7).rounded(6).bg(t.surface).border_1().border_color(t.border)
       .child(h_flex().justify_between().items_center().gap(8)
         .child(v_flex().flex_1().min_w(0).gap(1)
           .child(div().text_size(12).font_semibold().text_color(t.foreground).child(title))
@@ -130,7 +170,7 @@ export default class EffectsPanel extends View {
           .on_click((_e, cx) => onToggle(!enabled, cx))
           .child(enabled ? 'Enabled' : 'Disabled')));
 
-    const labelRow = v_flex().gap(6).p(8).rounded(6).bg(t.surface).border_1().border_color(t.border)
+    const labelRow = v_flex().gap(5).p(7).rounded(6).bg(t.surface).border_1().border_color(t.border)
       .child(v_flex().gap(1)
         .child(div().text_size(12).font_semibold().text_color(t.foreground).child('World Character Labels'))
         .child(div().text_size(11).text_color(t.dim).child('Minimal shows provider icon + status dot; hover reveals details; alerts always show.')))
@@ -145,13 +185,37 @@ export default class EffectsPanel extends View {
           .child(opt.label);
       })));
 
-    return v_flex().size_full().gap(10).p(12).bg(t.popover ?? t.chrome).text_color(t.foreground)
+    const auraRow = v_flex().gap(5).p(7).rounded(6).bg(t.surface).border_1().border_color(t.border)
+      .child(h_flex().justify_between().items_center().gap(8)
+        .child(v_flex().flex_1().min_w(0).gap(1)
+          .child(div().text_size(12).font_semibold().text_color(t.foreground).child('Working Aura'))
+          .child(div().text_size(11).text_color(t.dim).child('Soft color halo, ground ring & particles for genuine Working agents')))
+        .child(div().id('popup-working-aura-toggle').px(10).py(4).rounded(5).border_1()
+          .bg(workingAura ? t.accent : t.raised).border_color(workingAura ? t.accent : t.border)
+          .text_color(workingAura ? '#ffffff' : t.foreground).text_size(12).font_semibold().cursor_pointer()
+          .hover(s => s.bg(workingAura ? t.accent : t.hover))
+          .on_click((_e, cx) => this.toggleWorkingAura(!workingAura, cx))
+          .child(workingAura ? 'Enabled' : 'Disabled')))
+      .child(h_flex().gap(6).children(AURA_INTENSITIES.map(opt => {
+        const active = workingAuraIntensity === opt.id;
+        return div().id('popup-aura-intensity-' + opt.id).flex_1().px(8).py(3).rounded(5).border_1()
+          .flex().items_center().justify_center()
+          .bg(active && workingAura ? t.accent : t.raised).border_color(active && workingAura ? t.accent : t.border)
+          .text_color(active && workingAura ? '#ffffff' : t.foreground).text_size(11).font_semibold().cursor_pointer()
+          .opacity(workingAura ? 1 : 0.55)
+          .hover(s => s.bg(active && workingAura ? t.accent : t.hover))
+          .on_click((_e, cx) => this.setWorkingAuraIntensity(opt.id, cx))
+          .child(opt.label);
+      })));
+
+    return v_flex().size_full().gap(7).p(10).bg(t.popover ?? t.chrome).text_color(t.foreground)
       .child(h_flex().justify_between().items_center()
         .child(div().text_size(15).font_semibold().text_color(t.foreground).child('Visual Effects'))
         .child(div().id('effects-close').px(8).py(4).rounded(5).bg(t.surface).border_1().border_color(t.border)
           .text_color(t.dim).text_size(12).cursor_pointer().hover(s => s.bg(t.hover))
           .on_click(() => closeOverlay()).child('Close')))
       .child(labelRow)
+      .child(auraRow)
       .child(row('Ambient Effects', 'Petals, sparkles, lantern', 'popup-ambient-toggle', ambient, (v, cx) => this.toggleAmbient(v, cx)))
       .child(row('Character Interactions', 'Proximity, pickup, swimming and ferry reactions', 'popup-interaction-toggle', interact, (v, cx) => this.toggleInteract(v, cx)))
       .child(row('World Skill Effects', 'Skill bursts and victory effects', 'popup-skill-vfx-toggle', skillVfx, (v, cx) => this.toggleSkillVfx(v, cx)))

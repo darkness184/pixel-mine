@@ -1,5 +1,46 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23J.3H.1–H.2 checkpoint - 2026-12-04
+
+- **Starting Checkpoint:** `6ff08b087f0bf9725781bdde5ba227a56504e8c6` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched at `3d82b11a74d5fd36dd8a784e096900e690217d69`).
+- **Approved Artwork Bundle Integrated Byte-for-Byte:**
+  - Source archive: `pixel-mine-23j3h1-artwork.zip` (`SHA-256: 68F51FA370BAEAC85BE00E78DAB886EFEE609B28166E1DE221047BC4B13FADC8`, all 29 bundle checksums verified in `scratch/phase23/artwork/23j3h1/`).
+  - All `103` prior runtime PNGs preserved byte-identical; `10` approved PNGs integrated -> **`113` total runtime PNGs**:
+    - `mods/pixel-mine/art/experimental/island-background/horizon-left.png` (`82ADA8AA5FDF5C8F7A716132713486111CF00E0635314AB798EEE2B83847F530`)
+    - `mods/pixel-mine/art/experimental/island-background/horizon-right.png` (`F508644E187D914E535B61DDF3797546C604EAAF06A1D53B6CA52EC84AE625AD`)
+    - `mods/pixel-mine/sprites/chibi/thunder/work.png` (`E3608716107DCDE6597BB36A1F7003A33BB56B04F458C2680B1BBF0A4A642B0B`)
+    - `mods/pixel-mine/sprites/chibi/golden/work.png` (`E2D8C8B985E54695C6E9F9EA7E0A5E18432350EC1335E2457A0C8A7C88B616D2`)
+    - `mods/pixel-mine/sprites/chibi/amber/work.png` (`7D84587B2241BE0E3033057AA1B5B9A690E5FB12BBF5663C2B029A8131ECBF06`)
+    - `mods/pixel-mine/sprites/chibi/lavender/work.png` (`A7120CA1BA24D7180495408D5055825E3D295E0ED5D4BB0C8583EA74E1398E6F`)
+    - `mods/pixel-mine/sprites/chibi/sakura/work.png` (`310663231D66F937E5D462CEBD4B08328EBD6CF110796A39B768B2D269B66424`)
+    - `mods/pixel-mine/sprites/chibi/nao-star/work.png` (`C479F5B84C72681533CA340AF92616538B4D46083E88F462A7011641F6BA877A`)
+    - `mods/pixel-mine/sprites/chibi/luna-moon/work.png` (`2E9C0C2C84E68680F1BA3364C34C8156BE60568F4CE7EB4D337A9ED076AD1C22`)
+    - `mods/pixel-mine/sprites/chibi/prism-hanfu/work.png` (`0F97E2E0CA73DF9C83CE2387980C8F82135E734224609C512D674E64400CC109`)
+- **Implemented Features & Targeted Root-Cause Fixes:**
+  1. **Continuous Edge-Matched Horizon (`world-background.js`):** Places `horizon-left.png` / `horizon-right.png` once immediately adjacent to `sakura-island-v3.png` with exact integer adjacency (`mapLeft - horW`, `mapRight`), falling back cleanly to `horizon.png` for outward tiles or when optional flanks are absent/corrupt.
+  2. **Optional Dedicated Working Atlases & Working Aura (`world-work-art.js`, `main.js`, `scene.js`, `mods/pixel-mine-effects/{main.js,mod.json}`):** Strict `512×128` RGBA8 PNG/CRC + shipped digest fallback (`loadInstalledWorkAssets`); `resolveWorkPoseForActor` routes settled genuine `Working` actors to `work.png` (`sheet: 'work.png', columns: 4, rows: 1`) with graceful fallback to `atlas.png`; procedural `computeWorkingAuraLayout` renders soft character-tinted 2-band halo + ground energy ring strictly behind the sprite + `<= 6` rising square pixel particles (default **Enabled / Balanced**, persistent **Visual Effects** toggle + `Subtle / Balanced / Strong` controls, static faint halo under `reducedMotion`, suppressed on Idle/Blocked/Error/held/swim/aboard/social, zero new timers).
+  3. **Two-Passenger Ferry Runtime Bug Fix (`main.js`, `world-ferry.js`):** Fixed root cause discovered in native multi-tab E2E: `Mine.refreshCrew(cx)` previously did not refresh `this._cx = cx`, causing `worldFerry`'s `onStateChange` callback (`scheduleAnimation` + `notify`) to throw on a stale GPUI context after queuing passenger #1 and abort `_considerAutoTravel` before passenger #2 could be queued. Updated `refreshCrew(cx)` to refresh `this._cx`, guarded `worldSwim`/`worldFerry` `onStateChange` calls, raised `FERRY_BOARDING_WAIT_SECOND_MS = 7500` when a 2nd waiter is queued at the dock, and redirected queued waiters who start wandering away from the dock.
+  4. **Provenance, Validator & Packaging:** Updated `ASSET_LICENSES.md` (`#104–#113`), `mods/pixel-mine/world-asset-digests.js`, `scripts/validate-character.py` (optional `work.png` validation), `scripts/package-release.py` (`196` packaged files), and tests (`tests/phase23j3h2-artwork-and-aura.test.mjs`, `tests/effects-preferences.test.mjs`, `tests/public-packaging.test.mjs`, `tests/world-background.test.mjs`).
+- **Verification Results (Strictly Separated):**
+  - **Automated Unit / Controller Tests (`node --test tests/*.test.mjs`):** **516 / 516 PASS** (`0` failed, `0` skipped).
+  - **Static & Native Checks:** `53 / 53` `node --check`, `8 / 8` `validate-character.py --all` (`0` errors, `0` warnings), `6 / 6` `herdr-app check` (3 source + 3 extracted official `196`-file public mods), `113` PNGs, `16` themes, `5` periodic timers, `PUBLIC_RELEASE_BUILD = true`.
+  - **Official Deterministic Public Package (`scratch/phase23/package-23j3h2/pixel-mine-v0.1.0-rc.5-public.zip`):** **196 files**, `13,173,774` bytes, SHA-256 `10BAEB3BC0FA8507874A52B1EFFB5C269185C772488C2BFB9AD16863E0BD1FDD`, `deterministicDoubleBuildMatch: true`, `extractedVerificationMatch: true`.
+  - **Isolated Win32 Native E2E (`scratch/phase23/qa-23j3h2/native-e2e-results.json`, extracted `196`-file public package):** **6 / 6 PASS** (`H2-HORIZON-50`, `H2-CLICK-FOCUS`, `H2-DRAG-AND-ESCAPE`, `H2-EFFECTS-AURA-UI`, `H2-AURA-AND-PROVIDERS` [harness-seeded status/provider], `H2-TWO-PASSENGER-FERRY` [harness-seeded eager personality + deterministic rng; `maxAboard: 2`, `sawTwoSailing: true`, `sawBothDisembarked: true`, `bothResumedWalking: true`, `errors: []`]).
+  - **Consolidated Owner-Review ZIP:** `scratch/phase23/qa-23j3h2/pixel-mine-23j3h2-owner-review.zip` (`13` files, `7,043,893` bytes, SHA-256 `C8AA72CB89BD388D02489AAB5A55010762DA54C85B2A3E534158830CB8A9E4A8`).
+- **Minimal Personal Installation Patch Plan (Awaiting Owner Authorization — NOT Applied):**
+  - Create incremental backup + rollback script preserving all prior backups, `provider-scope.js`, `settings.json`, `shared.json`, `layouts/`, `themes/`, and existing `103` PNGs.
+  - **Replace 12 modified runtime files** from verified extracted `196`-file public package:
+    - `mods/pixel-mine/`: `chibi-anim.js`, `crew.js`, `main.js`, `scene.js`, `world-asset-digests.js`, `world-background.js`, `world-ferry.js`, `world-pickup.js`, `world-ui-layout.js`, `world-workplaces.js`
+    - `mods/pixel-mine-effects/`: `main.js`, `mod.json`
+  - **Add 11 new runtime files** (rollback removes these 11 new files and restores the 12 replaced files):
+    - `mods/pixel-mine/world-work-art.js`
+    - `mods/pixel-mine/art/experimental/island-background/horizon-left.png`
+    - `mods/pixel-mine/art/experimental/island-background/horizon-right.png`
+    - `mods/pixel-mine/sprites/chibi/{amber,golden,lavender,luna-moon,nao-star,prism-hanfu,sakura,thunder}/work.png`
+- **Status:** **23J.3H.2 COMPLETE — ARTWORK, WORKING AURA AND TARGETED FIXES READY FOR OWNER REVIEW**
+
+---
+
 ## Task 23J.3H checkpoint - 2026-12-04
 
 - **Starting Checkpoint:** `ebf3cb9e08e46656dd675fa2e2d8c6bb308468ed` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched).
