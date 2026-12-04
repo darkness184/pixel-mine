@@ -96,31 +96,29 @@ export function surfaceBackground(baseColor, appearance, capability = null) {
 
 const isAlphaHexColor = value => typeof value === 'string' && /^#[0-9a-fA-F]{8}$/.test(value.trim());
 
-// Safely restore opaque appearance on a layout without overwriting unrelated user customizations
-// or custom solid #RRGGBB colors: only removes window_blur, restores terminal_opacity: 1 when 0,
-// and reverts 8-digit #RRGGBBAA alpha backgrounds back to their semantic theme tokens.
-export function restoreOpaqueLayout(currentLayout) {
-  if (!currentLayout || typeof currentLayout !== 'object') {
-    return { layout: null, changed: false };
-  }
+// Restore only appearance-managed fields. Theme-generated alpha colors return to
+// semantic tokens; custom colors retain their RGB. Explicitly opaque colors are no-ops.
+export function restoreOpaqueLayout(currentLayout, themeColors = {}) {
+  if (!currentLayout || typeof currentLayout !== 'object') return { layout: null, changed: false };
   const next = deepClone(currentLayout);
-  const sidebar = findNode(next, 'sidebar');
-  const tabs = findNode(next, 'tabs');
-  const status = findNode(next, 'status');
-  const main = findNode(next, 'main');
-
-  if (Object.hasOwn(next, 'window_blur')) delete next.window_blur;
-  if (isAlphaHexColor(next.background)) next.background = 'canvas';
-  if (next.terminal_opacity === 0) next.terminal_opacity = 1;
-  if (sidebar && isAlphaHexColor(sidebar.background)) sidebar.background = 'chrome';
-  if (tabs && isAlphaHexColor(tabs.background)) tabs.background = 'chrome';
-  if (status && isAlphaHexColor(status.background)) status.background = 'chrome';
-  if (main?.content?.pane && isAlphaHexColor(main.content.pane.background)) {
-    main.content.pane.background = 'background';
+  const opaque = (value, token, base) => {
+    if (!isAlphaHexColor(value) || value.trim().slice(-2).toLowerCase() === 'ff') return value;
+    const rgb = value.trim().slice(0, 7);
+    const themeRgb = typeof base === 'string' ? withHexAlpha(base, 100).slice(0, 7) : null;
+    return themeRgb && rgb.toLowerCase() === themeRgb.toLowerCase() ? token : rgb;
+  };
+  if (next.window_blur === true) delete next.window_blur;
+  if (Number.isFinite(next.terminal_opacity) && next.terminal_opacity < 1) next.terminal_opacity = 1;
+  next.background = opaque(next.background, 'canvas', themeColors.canvas ?? themeColors.background);
+  // Do not add absent background properties during an already-opaque inspection.
+  if (!Object.hasOwn(currentLayout, 'background')) delete next.background;
+  for (const id of ['sidebar', 'tabs', 'status']) {
+    const node = findNode(next, id);
+    if (node && Object.hasOwn(node, 'background')) node.background = opaque(node.background, 'chrome', themeColors.chrome ?? themeColors.surface);
   }
-
-  const changed = JSON.stringify(currentLayout) !== JSON.stringify(next);
-  return { layout: next, changed };
+  const pane = findNode(next, 'main')?.content?.pane;
+  if (pane && Object.hasOwn(pane, 'background')) pane.background = opaque(pane.background, 'background', themeColors.background);
+  return { layout: next, changed: JSON.stringify(currentLayout) !== JSON.stringify(next) };
 }
 
 function deepClone(obj) {
@@ -153,7 +151,13 @@ export function applyAppearanceToLayout(currentLayout, appearance, themeColors =
   }
   const app = normalizeAppearance(appearance);
   if (!app.enabled || app.opacity >= 100) {
-    return restoreOpaqueLayout(currentLayout);
+    const result = restoreOpaqueLayout(currentLayout, themeColors);
+    // Supported-host Reset retains its existing semantic default (no blur field).
+    if (result.layout && Object.hasOwn(result.layout, 'window_blur')) {
+      delete result.layout.window_blur;
+      result.changed = JSON.stringify(currentLayout) !== JSON.stringify(result.layout);
+    }
+    return result;
   }
   const next = deepClone(currentLayout);
 

@@ -1,5 +1,17 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23L.6 checkpoint - 2026-12-04
+
+- Started clean at `123ea7b95e1f452365afc5150c61fead65f870a2`; installed personal runtime remains approved `e1054c8`. Read-only personal inspection found legacy alpha layout/blur/zero terminal opacity and saved enabled 70% appearance. Personal files/processes were not modified/restarted.
+- Existing main-host restore did apply in an isolated native fixture; the confirmed expectation defect was stale popup presentation (saved disabled controls and Restore button remained after actual opacity). Also fixed no-host false success, repeated preference writes, partial opacity, custom RGBA color loss and stale host-context use.
+- Three runtime files change: desktop-controls.js, pixel-mine/main.js, pixel-mine-effects/main.js. Cleanup is palette-aware/idempotent; retains full saved future-host profile; shows only the upstream note and actual layout status, with Restore Opaque only when necessary. Supported transparency UI/implementation retained.
+- 536 Node tests (531 baseline plus five focused), four detector tests, 55 syntax checks, eight strict characters and six source/extracted native checks pass. 114 PNGs unchanged, sixteen themes, five timers. Official deterministic public package: 199 files; SHA-256 `EA2C28B9E7ED6D9A22638AD230A7F3B4BF3BEA898972546588E420A7E5298616`.
+- Isolated 150%-DPI native click cleaned a transparent fixture and changed popup to already opaque; custom RGB/theme/unrelated preferences preserved. Repeated harness restores made no layout write/mtime change. Persistence checked through disk/layout remount; valid native Dark/Light captures reviewed. No process restart or owner physical acceptance claimed.
+- Pending three-file patch/manifest and fixture-tested rollback prepared, not installed. Future installation must preserve personal provider-scope and must not auto-run appearance cleanup. Detailed diagnosis, evidence and rollback: [APPEARANCE-23L6.md](APPEARANCE-23L6.md); review bundle `scratch/phase23/qa-23l6/Task-23L6-owner-review.zip`.
+- **23L.6 COMPLETE - APPEARANCE CLEANUP READY FOR FINAL INSTALLATION**
+
+---
+
 ## Task 23L.5 checkpoint - 2026-12-04
 
 - Owner-authorized personal installation of runtime `e1054c895860d7fda7c3d8a3f8a1fd0c2013cf78`; branch `feat/interactive-character-environment`. Official package SHA-256 `11655A0387AC48ACB09FB4C586B181976EF8B9DBE1211596055B9A58562E8A7E` verified, along with approved review ZIP, payload and installed original hashes.
