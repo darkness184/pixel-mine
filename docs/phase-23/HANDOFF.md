@@ -1,5 +1,25 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+## Task 23L.2 checkpoint - 2026-12-04
+
+- **Starting Checkpoint:** `6f71b73ee36e45fac05bad0abfe23b91a73b94b3` (clean tree on `feat/interactive-character-environment`; personal Herdr runtime untouched at `2aee5a52d5d87c7123c55233515246e357bf0d9b`, host `herdr-app 0.1.19`).
+- **Owner Acceptance Status Entering 23L.2:**
+  - **PASS (5):** Empty header right-click, existing terminal context menus, `Ctrl + wheel` on header, `Ctrl + wheel` on Sidebar & World, native keyboard zoom shortcuts (`Ctrl + +/-/0`).
+  - **FAIL (2):** Actual desktop background transparency, background blur.
+- **Confirmed Root Cause (100% Upstream Herdr Desktop `0.1.19` Windows Platform Limitation):**
+  - Isolated 4-case matrix (`scratch/phase23/qa-23l2/root-cause-matrix.json` + `probe_23l2_v3.py` + `probe_23l2_cold_stock.py`) comparing stock Herdr layout (`stock-trans.json`, zero Pixel Mine mods) and Pixel Mine layout across live `layout.set` and cold start:
+    1. **Opaque Host Root Canvas Behind Layout Tree:** On a cold-started stock layout (`stock-trans`, `theme: "graphite"`, canvas `#181A1F` = `(24, 26, 31)`) with `"window_blur": true`, `"terminal_opacity": 0.0`, and `"background": "#FF00AA66"` (40% magenta), Herdr Desktop `0.1.19` rendered `corner(4,4) = (116, 15, 85, 255)` — matching exact alpha blending over the **opaque host canvas** (`0.40 * (255, 0, 170) + 0.60 * (24, 26, 31) = (116.4, 15.6, 86.6)`), NOT over the Windows desktop. With `#00000000` root background + `window_blur: true`, it revealed solid opaque theme canvas `(23, 19, 38, 255)` with `minAlpha = 255`.
+    2. **Windows DWM Blur Inactive:** Across all 4 cases (cold start & live `layout.set`, blur enabled & disabled), `DwmGetWindowAttribute(DWMWA_SYSTEMBACKDROP_TYPE = 38)` returned `0` and `GetWindowCompositionAttribute(WCA_ACCENT_POLICY = 19)` returned `ACCENT_DISABLED (0)`.
+    3. **Terminal vs Desktop Transparency Distinction:** `terminal_opacity` (`0..1`) only blends the terminal cell background against the **internal** layout/pane background behind it — it does not expose the Windows desktop through the opaque host window surface.
+- **Proposed Upstream Herdr Desktop Solution:**
+  1. On Windows, when root layout `"window_blur": true` or root `"background"` has alpha `< 1.0`, configure the GPUI window with `WindowBackgroundAppearance::Blurred` / `Transparent` (DirectComposition premultiplied-alpha swapchain + `SetWindowCompositionAttribute(WCA_ACCENT_POLICY)` / Win11 `DwmSetWindowAttribute(DWMWA_SYSTEMBACKDROP_TYPE)`).
+  2. Omit painting the opaque fallback `theme.canvas` fill behind the root layout node when transparency/blur is active.
+  3. Re-apply window background appearance dynamically on `layout.set` / `layout.switch` (or document restart requirement).
+- **Invariants Preserved:** Zero code/runtime/binary/registry/artwork changes; `523` tests, `114` PNGs, `16` themes, `5` periodic timers, and personal runtime untouched.
+- **Status:** **23L.2 BLOCKED — UPSTREAM PLATFORM LIMITATION CONFIRMED**
+
+---
+
 ## Task 23L.1 checkpoint - 2026-12-04
 
 - **Owner Authorization:** Explicitly authorized personal installation of the supported Task `23L` features (`2aee5a52d5d87c7123c55233515246e357bf0d9b`, official `199`-file public package SHA-256 `E02229AB5909D7CE91603083B6AD0D49F2491452D3B00AAE9A7BD579E3CC2BCE`) for physical-device acceptance.
