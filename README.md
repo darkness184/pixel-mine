@@ -8,9 +8,9 @@ Enjoy Pixel Mine? Give it a star on GitHub!
 
 Turn your coding agents into living RPG companions. Explore an interactive pixel-art world, create custom animated characters, and personalize your Herdr workspace with 16 theme variants.
 
-![Pixel Mine RC.5: Sakura Island companions beside eight elemental RPG Cards](docs/media/rc5/hero.webp)
+![Pixel Mine Sakura Neon poster: authentic RC.5 workspace, eight original RPG Cards and sixteen native theme appearances](docs/media/rc5-poster/gallery-preview-candidate.png)
 
-*Promotional composition of native RC.5 captures. Demo activity is synthetic; the UI and artwork are real.*
+*Promotional poster combining authentic RC.5 captures with Sakura Neon decoration. Demo activity is synthetic; this is a composition, not an unmodified application screenshot.*
 
 ## Quick Start
 
