@@ -1,0 +1,13 @@
+This view could not be re-rendered
+
+interrupted
+    at tryPlace (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=6:582:22)
+    at layoutStageLabels (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=6:643:31)
+    at apply (native)
+    at layoutStageLabels (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=6:703:197)
+    at layoutStageLabels (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=6:710:99)
+    at worldStageScene (\\?\<isolated-profile>\mods\pixel-mine\scene.js?v=6:1215:44)
+    at apply (native)
+    at worldStageScene (\\?\<isolated-profile>\mods\pixel-mine\scene.js?v=6:1563:277)
+    at mineWorld (\\?\<isolated-profile>\mods\pixel-mine\main.js?v=6:2088:45)
+    at apply (native)

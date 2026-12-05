@@ -1,0 +1,13 @@
+This view could not be re-rendered
+
+interrupted
+    at rectOverlapArea (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=5:311:85)
+    at <anonymous> (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=5:584:52)
+    at some (native)
+    at tryPlace (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=5:584:31)
+    at layoutStageLabels (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=5:643:31)
+    at apply (native)
+    at layoutStageLabels (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=5:703:197)
+    at layoutStageLabels (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=5:710:99)
+    at worldStageScene (\\?\<isolated-profile>\mods\pixel-mine\scene.js?v=5:1215:44)
+    at apply (native)

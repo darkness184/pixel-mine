@@ -74,3 +74,38 @@ geometry, trial order, warm-up and exclusions. CLI captures and harness setup ar
 not physical-device or presented-frame verification. All generated homes, raw
 logs and intermediate captures remain under disposable/scratch paths; only
 sanitized benchmark evidence is copied into documentation.
+
+## Task 24B.1 investigation
+
+Read [DENSE-WORLD-24B1.md](../../../docs/phase-24/DENSE-WORLD-24B1.md) for control
+cohorts, diagnostics, limitations and the proposed fix. Preserve all24A output.
+`dense_world.py` requires a **fresh parent output directory** and captures each trial.
+Both initialization/remount and Cards-to-World paths are supported:
+
+```powershell
+python tests/benchmarks/phase24/dense_world.py --output scratch/phase24b1/new-control --counts 16,20,24,28,32 --paths transition,initialization --trials 3
+python tests/benchmarks/phase24/dense_world.py --output scratch/phase24b1/new-trace --counts 32 --paths transition --variant trace
+python tests/benchmarks/phase24/dense_world.py --output scratch/phase24b1/new-cache-diagnostic --counts 32 --paths transition --variant cached-label-layout
+python tests/benchmarks/phase24/card_path_probe.py scratch/phase24b1/new-card-probe
+python tests/benchmarks/phase24/list_capability_probe.py scratch/phase24b1/new-list-probe
+python tests/benchmarks/phase24/validate_dense.py --output scratch/phase24b1/new-validation
+```
+
+Other one-function contrasts are `no-actor-visuals`, `no-label-visuals`, `no-aura`
+and `primed-label-layout`. They are **not production optimizations** and never
+establish a healthy control boundary. Cached-label diagnostics can be healthy at
+the final capture while retaining an initial-fallback exclusion. Do not erase that
+history. Threshold summaries separate observed, reproduced and all-trials failure.
+
+The auxiliary overlay is serialized because `mod.open` toggles it; a second command
+before native close can invalidate a harness attempt. Copy details uses targeted
+Win32 posted events and reads only a newly copied diagnostic with the expected
+heading. This intentionally changes the clipboard to the requested error diagnostic;
+it does not read/publish prior clipboard contents. No physical-device claim is made.
+
+`replay_labels.mjs RESULT_JSON FRESH_DIRECTORY` replays `.after.dense.labelInput`
+from a recorded trace. Its individually timed Node calls and counted clone are
+separate from native VM timings. `export_dense.py` assembles the recorded fixed
+24B.1 cohorts into a new evidence directory; it refuses existing output and is not
+needed to run new cases. Raw native console logs remain local because paths may
+need sanitizing; public evidence includes the verified, normalized diagnostic text.

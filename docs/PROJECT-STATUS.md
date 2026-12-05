@@ -4,7 +4,30 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
-## Phase 24A — Performance baseline, owner review pending (2026-12-05)
+## Phase 24B.1 — Dense World investigation, implementation review pending (2026-12-05)
+
+The owner approved 24A `99c4a0b`. On `feat/performance-baseline`, the unchanged RC.5
+control now identifies `layoutStageLabels → tryPlace` as the interrupted operation.
+Native Copy details and same-input Task replay support exhaustion of the host's
+50-ms Render deadline by congested label solving. Source/GPU/node capacity is not
+inferred from controller success. See [investigation](phase-24/DENSE-WORLD-24B1.md),
+[Card feasibility](phase-24/CARD-VIRTUALIZATION-24B1.md) and updated handoff.
+
+Fresh three-trial confirmation at 20/24 per path finds a workload-dependent boundary:
+transition 20 is repeatedly healthy; initialization 16 is repeatedly healthy;20 can
+interrupt on initialization and24 reproduces interruptions in both paths. 32 also
+interrupts. Native snapshots, captures, foreground state, partial harness attempts
+and diagnostic-only recovery are recorded separately. No production optimization.
+
+Cards builds 32 portraits/Card nodes per render even after native scrolling; World
+builds zero Cards. Native retained-row virtualization is feasible in a toy, with
+production focus/dropdown/keyboard/lifecycle work still pending. Recommend reviewing
+the narrow label fix first. All 536 Node/four detector/seven prior benchmark tests
+are preserved; seven investigation tests pass, along with 55 syntax/eight characters/
+six mod checks/114 PNGs/sixteen themes/five timer sites and deterministic packaging.
+Original 24A evidence, public marketing, RC.5 artifacts and personal Herdr are unchanged.
+
+## Phase 24A — Performance baseline, accepted qualified evidence (2026-12-05)
 
 Local branch `feat/performance-baseline` starts at approved public main
 `7491fe03a85f661696d1355b7e7429655bc9a4c5`. Phase 23 remains closed. The owner
