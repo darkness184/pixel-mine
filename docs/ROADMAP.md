@@ -39,7 +39,10 @@
 
 - Establish 1/8/16/32-agent Cards/World and expanded-tree benchmarks; measure snapshot joins, shared animation clock, panorama rendering, Working Aura/particles, memory, CPU and frame timing before optimization.
 - Carry forward the frozen RC.5 package/runtime baseline and native E2E/seam detector infrastructure; no unmeasured performance gains are claimed.
-- Planned roadmap item only; not yet implemented.
+- Task 24A establishes the measured RC.5 baseline and ranked investigation targets;
+  see [Phase 24 report](phase-24/BASELINE-24A.md). Native high-density render failure
+  and foreground/GPU measurement limits are recorded. No optimization is implemented
+  or authorized until the owner reviews these results.
 
 ## Longer-term considerations
 

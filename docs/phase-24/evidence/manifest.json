@@ -1,0 +1,52 @@
+{
+  "sourceMain": "7491fe03a85f661696d1355b7e7429655bc9a4c5",
+  "runtime": "da378aeceac07a8ff7537a89dfa9b532bfcdd19a",
+  "evidenceClass": "Native CLI captures / harness setup and diagnostic disposable instrumentation; no physical acceptance or presented FPS",
+  "files": [
+    {
+      "path": "evidence/config.json",
+      "bytes": 1694,
+      "sha256": "15C1C963E136FD72D5C84AAFDE1652BD5A4974E11C87E473928816CAF6590063"
+    },
+    {
+      "path": "evidence/native-contact-sheet.png",
+      "bytes": 306389,
+      "sha256": "29E23A438FCB928741A3A6031EE22F4B465447090EF897E8F4871448A400E7FE"
+    },
+    {
+      "path": "evidence/native-inclusive-timings.csv",
+      "bytes": 8957,
+      "sha256": "07F5FBD3543D4EFF829BB2B33742E2063FDDE456EB5C9B392291D77820B7F557"
+    },
+    {
+      "path": "evidence/native-trials.csv",
+      "bytes": 12504,
+      "sha256": "8E9817DFA244A2B25F05699FF94D2B7EA7A43E21D3A536F93C3A907A39AE2CC0"
+    },
+    {
+      "path": "evidence/raw-measurements.json.gz",
+      "bytes": 280934,
+      "sha256": "26834EBE9AEEE42EACD14D06524B6475C3C511AF49F0675F65AD5D6D8B481B4F"
+    },
+    {
+      "path": "evidence/tree-32.png",
+      "bytes": 518185,
+      "sha256": "87209563E7E5C17EA5740754987037D048BFEFBE629F100836B3099A3039A205"
+    },
+    {
+      "path": "evidence/world-1.png",
+      "bytes": 665558,
+      "sha256": "FFBE4859E76B135E2897A5C0BFD2C408E115074DBC2DE84CF8F37BA9C5A884F1"
+    },
+    {
+      "path": "evidence/world-16.png",
+      "bytes": 649910,
+      "sha256": "7E7327A3A4E2CDA155AF25D31D4043D4E91EC76A6A993DD6F44A13799A458E6A"
+    },
+    {
+      "path": "evidence/world-32-interrupted.png",
+      "bytes": 484098,
+      "sha256": "FFFFB1CA388B9285C7AA15E54F111F778DB1932CC360D0371A875E40FF43720A"
+    }
+  ]
+}

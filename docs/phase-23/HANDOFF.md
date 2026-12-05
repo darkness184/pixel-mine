@@ -1,5 +1,9 @@
 # Phase 23 — Handoff & Checkpoint Log
 
+Phase 23 is closed. Separately authorized performance discovery continues in the
+[Phase 24 handoff](../phase-24/HANDOFF.md); the published RC.5 runtime and all approved
+marketing assets are unchanged. No optimization is authorized before 24A owner review.
+
 ## Task 23M.5 — Final authentic poster published as README hero (2026-12-05)
 
 - Owner approved `787a5a53c42ea127a647b8c1ee273f0ffee51063` with no further visual changes. Verified clean baseline, all manifest inputs/outputs and exact approved 1600×1000 PNG SHA-256 **`A0E27D890E985FCF75DCA3BAD18985D71C974FEF1918ABB834184A2822F02869`**. No regeneration, re-encoding, cropping or redesign of the approved poster.

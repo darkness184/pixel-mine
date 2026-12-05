@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "sourceMain": "7491fe03a85f661696d1355b7e7429655bc9a4c5",
+  "runtime": "da378aeceac07a8ff7537a89dfa9b532bfcdd19a",
+  "host": {
+    "desktop": "0.1.20",
+    "coreCli": "0.1.23",
+    "os": "Windows 11 build 26300",
+    "cpu": "AMD Ryzen 7 5700X3D",
+    "logicalProcessors": 16,
+    "physicalRamGiB": 31.928016662597656,
+    "node": "24.18.0",
+    "python": "3.14.4",
+    "dpiScale": 1.5,
+    "physicalClient": [
+      1808,
+      1039
+    ],
+    "sidebarLogicalPx": 450,
+    "applicationZoom": 1,
+    "theme": "Sakura Dark / pixel-mine",
+    "powerAndOtherSystemLoad": "not controlled"
+  },
+  "protocol": {
+    "primaryCounts": [
+      1,
+      8,
+      16,
+      32
+    ],
+    "primaryWarmupSeconds": 6,
+    "primarySampleSeconds": 8,
+    "primaryRepeats": 3,
+    "order": "Fresh profile per count, Cards then World; multi-Space collapsed then expanded",
+    "nativeMotionRandomness": "unchanged, stochastic",
+    "nodeFixture": "deterministic index-based; constant motion rng 0.5",
+    "cpuScope": "desktop HWND owner only; core/GPU/fixture processes excluded",
+    "cpuUnits": "100% one logical core; machine percentage divides by 16",
+    "visibility": "OS-background; host-active endpoints and advancing animation clock; not presented FPS",
+    "profile": "Disposable modules only; inclusive overlapping samples bounded to 4096 per bucket",
+    "diagnostics": "Fixed-order contrasts; not causal A/B or full OS reduced-motion verification"
+  },
+  "evidence": {
+    "nativeTrialRows": 81,
+    "excludedRows": 15,
+    "statusBursts": "two separate 12-second profile windows, in compressed raw bundle",
+    "physicalInteractionAcceptance": false
+  }
+}

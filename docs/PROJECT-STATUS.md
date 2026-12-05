@@ -4,6 +4,34 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
+## Phase 24A — Performance baseline, owner review pending (2026-12-05)
+
+Local branch `feat/performance-baseline` starts at approved public main
+`7491fe03a85f661696d1355b7e7429655bc9a4c5`. Phase 23 remains closed. The owner
+confirmed the recorded repository performance plan. See the new
+[baseline report](phase-24/BASELINE-24A.md) and [handoff](phase-24/HANDOFF.md).
+
+Measured unchanged RC.5 in disposable native profiles: 1/8/16/32 Cards, healthy
+World through 16 current-Space agents, expanded/collapsed four-Space trees through
+32 global agents, native status bursts, diagnostic JS timings and bounded lifecycle.
+The **32-current-Space World render interrupts** despite empty host error arrays;
+its World timings are excluded. Repeated native view construction and offscreen
+Card construction are measured targets, not approved optimization implementations.
+
+Actual benchmark host is already-installed Desktop **0.1.20/core CLI 0.1.23**, at
+**150% DPI**. Host-active/background CPU and memory are measured; consistently
+foreground presented FPS, GPU/core CPU and long-duration leak behavior remain
+unmeasured. These are not new claims about final RC.5 compatibility on other hosts.
+
+Fresh **536 Node / four detector / seven benchmark helper tests**, **55 syntax**,
+**eight strict characters**, **six native mod checks**, **114 PNG byte/digest**,
+**sixteen themes / five periodic timer sites**, panorama and strict deterministic
+packaging gates pass. Production/runtime/layout/art/themes and all approved marketing
+assets remain unchanged. Current-main package differs from the immutable published
+RC.5 ZIP only in pre-existing marketing README/RECIPE text; no Phase 24 runtime delta.
+No personal runtime changes, host updates, remote publication or optimization.
+**Stop for owner review before optimization.** Older blocks below are historical.
+
 ## Final poster published — Task 23M.5 (2026-12-05)
 
 The owner-approved authentic Sakura Neon poster (`787a5a5`) is now the primary
