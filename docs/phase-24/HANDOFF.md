@@ -1,5 +1,55 @@
 # Phase 24 handoff
 
+## Task 24B.2 — Label optimization candidate; native acceptance incomplete (2026-12-06)
+
+- Owner authorized the first production optimization from `fdb7c02`, on the same
+  `feat/performance-baseline` branch. Only production delta is
+  `mods/pixel-mine/world-ui-layout.js`: pass-local padded geometry, exact row/interval
+  broad phase and removal of repeated HUD/candidate work. No cross-frame cache,
+  cap, missing labels, reduced effects, Card virtualization or behavior change.
+- [Full report](LABELS-24B2.md). Six captured failing fixtures have **81.3–85.6%**
+  native uninstrumented solver median reductions. Separate private `tryPlace`
+  attribution confirms the dominant search reduction. Original/optimized complete
+  ordered Maps match over **206 fixtures plus previous-label/hover updates**,
+  500 standalone HUD cases and native reference replay of a completed World frame.
+- **Do not mark dense World accepted.** Final extracted-package trials cover both
+  paths at 16/20/24/28/32; three fresh trials per path at 24/28/32, with 60-second
+  sampling at 32 after 12-second warm-up. Some startups still interrupt; a warm
+  diagnostic records 1143 Render entries / 1140 returns and 1143 label entries /
+  1141 returns. Returned-only Render P95 is 37.89 ms, a censored statistic, not FPS
+  or the cost of failed calls. Additional deep interrupted stacks include
+  `WorldMotion2D.sync → planWorkplaces` before label construction. No planning fix
+  or broader optimization was made; its exclusive contribution remains unproven.
+- Environment: Desktop 0.1.20/core 0.1.23, measured 150% DPI, Sakura Dark, app 100%,
+  sidebar 450 logical px, camera 50%, Minimal/default effects enabled. Most new
+  observations are OS-background/mixed; no new continuously foreground healthy
+  scaling boundary is claimed. A long sampling gap, two camera drifts and early
+  startup diagnostic-click interventions are supplementally excluded. Raw files
+  are preserved. Two older deep package metadata flags are corrected in analysis,
+  not rewritten. The final writer and benchmark validity gates are fixed.
+- Native workflow: all 32 canonical actors survive app/camera/mode changes; 32
+  actors are spread only through validated canonical motion APIs. Candidate exact
+  sprite-click pane focus and native Space switching pass (33 global /1 current,
+  then 32 current on return). Posted drag does not reach Held in either matched
+  8-agent control/candidate, nor in the dense probe. No new production regression
+  is established; physical drag is **unverified**, not a PASS.
+- Fresh validation: **540 Node / 4 detector / 20 benchmark tests**, 55 syntax checks,
+  eight strict characters, six source/extracted native mod checks, 114 PNGs,
+  sixteen themes, five timer sites, panorama and public/privacy packaging gates
+  pass. The 536/four/fourteen baselines remain intact. Prior 24A/24B.1 evidence,
+  marketing, public providers, RC.5 tag/archive and personal Herdr are untouched.
+- Official candidate: 203 files / 17,586,169 bytes, SHA-256
+  `C415612D6A33D4C101CB0EE902C2DE084653B71CC28950BBD778A95126427481`.
+  Package and all new evidence are under `scratch/phase24b2/`; public sanitized
+  [evidence manifest](evidence-24b2/manifest.json). Review ZIP:
+  `scratch/phase24b2/Task-24B2-owner-review.zip`. This is not an installation approval.
+- Find the local checkpoint using `git log -1 --format=%H -- docs/phase-24/LABELS-24B2.md`.
+  Review the equivalent solver change and remaining cumulative Render-budget
+  blocker before authorizing further workplace-planning/construction work.
+  No personal installation, host update, paid request, push or publication.
+
+**INCOMPLETE — LABEL SEARCH OPTIMIZED; DENSE WORLD RENDER INTERRUPTIONS REMAIN.**
+
 ## Task 24B.1 — Dense World failure characterized (2026-12-05)
 
 - Owner approved the qualified 24A baseline `99c4a0b`. Same branch

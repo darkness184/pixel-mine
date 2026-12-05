@@ -1,0 +1,66 @@
+{
+  "baseline": "fdb7c02bc382c1eb6000d1c3971074780846bb11",
+  "runtimeReference": "da378aeceac07a8ff7537a89dfa9b532bfcdd19a",
+  "entries": [
+    {
+      "path": "analysis.json",
+      "bytes": 72475,
+      "sha256": "A720F91A1DE4F230B05CAFD1EC41588F26FF6CE62D3E2A06BDDC75A565D00D88"
+    },
+    {
+      "path": "candidate-28.png",
+      "bytes": 645969,
+      "sha256": "61C1D5AC48110AB4EDF1AE85E3941CECD6EB650D387D4DE497412D9581363159"
+    },
+    {
+      "path": "candidate-32-full.png",
+      "bytes": 658844,
+      "sha256": "FB2D04608D5CA641833824254B8C6C6B9759D4923E298F4BE60F4CACE0500F10"
+    },
+    {
+      "path": "candidate-32-start.png",
+      "bytes": 604637,
+      "sha256": "3160AFFB09ED2AB58F88A52BDED07DAF0CCE7C360AA5D210AEAB86C58E6317A3"
+    },
+    {
+      "path": "candidate-32-steady.png",
+      "bytes": 639208,
+      "sha256": "68CA8A932F43920C94DE5DEA39A3AE11F9E4697E801307BD89B50CFC07D78837"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 746293,
+      "sha256": "0CA854A2D1F1A5407DC8F5195D678268706B0846B1E435A7BFF73A64AE53CA72"
+    },
+    {
+      "path": "control-32.png",
+      "bytes": 486587,
+      "sha256": "851C066A27CBE72BAD4644D7CDA7209C3A1E155F1A96C6B672D66ED3575685F5"
+    },
+    {
+      "path": "diagnostics/native-control-final-initialization-n32-t1.txt",
+      "bytes": 761,
+      "sha256": "700B046D03BCDE86259F36130E7CD633914648F7B4025AFE4BA30EF730EF672D"
+    },
+    {
+      "path": "diagnostics/native-control-final-transition-n32-t1.txt",
+      "bytes": 762,
+      "sha256": "87CE39F620684F841AA8194F98A793262E5838753935B12DB7B2DD8161D85FC8"
+    },
+    {
+      "path": "raw-results.json.gz",
+      "bytes": 1547774,
+      "sha256": "38B933B8CE19DEEB41BC909403D11C766B557F36C9A14AF61EF0B2A031090331"
+    },
+    {
+      "path": "trials.csv",
+      "bytes": 12491,
+      "sha256": "37256CCA9DCEBF4227CA141CBCB24141540FF850D6D6DE9AD3EE8716998FE98E"
+    },
+    {
+      "path": "workflow-drag.png",
+      "bytes": 641384,
+      "sha256": "EA734D34CF9C53D60EA8AC6096D2127E317259CFC2C654E56181D0B927E3C806"
+    }
+  ]
+}

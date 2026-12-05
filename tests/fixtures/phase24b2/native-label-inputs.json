@@ -1,0 +1,5852 @@
+{
+  "sourceCheckpoint": "fdb7c02",
+  "referenceSha256": "E88920BD8B5696DB1BCF5D2375C9CF659D891E36208B24706281DEBB731EF453",
+  "cases": [
+    {
+      "source": "diagnostic-cached-label-layout/cached-label-layout-transition-n32-t1/result.json",
+      "input": {
+        "projected": [
+          {
+            "key": "[\"p1fd084cd4a08efa6379c6d207561c0eb\",\"t1m\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p57700f7b7a58b6d81266902b71692a59\",\"t1c\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p78a3c91d7830f2107fd11950a9975e59\",\"t1f\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"paae5e79bd78132b50fe8addeab9d3072\",\"t3\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p657fb90569bc9e71af6c65dc48daf2cd\",\"t17\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc4d40acac268f61479688830ae7967ac\",\"t15\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pf29d4a5fca997edd006573eac1af7d71\",\"t2\"]",
+            "visible": true,
+            "screenX": 191,
+            "screenY": 81,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p3e58fa4d2b851f2bdbf1220a1852d413\",\"t1g\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p6678575c9ed9362868da52b052a4091a\",\"t1k\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p9da61ed60df57c9b045cda1a50d673bc\",\"t1p\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc4e0faee3bddacc896cd81f504ae4fc4\",\"t1r\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p443585a70eb340dc61084bc024f3c283\",\"t8\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p6b8e3d81e3c723e33739a7fca950e351\",\"t16\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pa42d8ed8a58c2a2effd146ff805bda6c\",\"t1\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pe82bd857fcd44010fe7cc734749200b7\",\"t1d\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p75bb860d9386abef99b8b215b166701f\",\"t18\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 95,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p00869ba58e310391e835a3a10df20b64\",\"t1h\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p493fc871edf6489301a611eccaee2712\",\"t13\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pa67d0d68275b24bc4ddab9270e23e47a\",\"t7\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"ped56627da500729c4184a4dfee11c367\",\"t9\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p5f9344d2292becb4cc8bc3fc1482e0db\",\"t14\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 114,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p281847e360ae3bc4d0a8b40b1da4e4c4\",\"t19\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p94aeb4112c3e4353b0f7da1aede61812\",\"t1q\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pbec5f027d62b0f172eeae3669d9c30f1\",\"t12\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pfd6446cb32da33a7ec66971746f1d34e\",\"t5\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p96ca96413a20b9fc0a1f8379bc4f4e99\",\"t6\"]",
+            "visible": true,
+            "screenX": 220,
+            "screenY": 137,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p2e684fedca2668494ef51f862b5da39b\",\"t1j\"]",
+            "visible": true,
+            "screenX": 204,
+            "screenY": 141,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p59f0ce06f155df6e70b1542a165462ee\",\"t10\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 147,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p2423fef32fb68d2e934fd037ceffaf3f\",\"t1n\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p838b4a0ad4a876a3a29ef80ab759dc8c\",\"t4\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pb884183dc5f68ef15ef6a8fc904d5ba1\",\"t11\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pf5a0bb7c7dca7f6d4e6816e3aa90a2d2\",\"t1b\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          }
+        ],
+        "workers": [
+          [
+            "[\"pa42d8ed8a58c2a2effd146ff805bda6c\",\"t1\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pf29d4a5fca997edd006573eac1af7d71\",\"t2\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"paae5e79bd78132b50fe8addeab9d3072\",\"t3\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p838b4a0ad4a876a3a29ef80ab759dc8c\",\"t4\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pfd6446cb32da33a7ec66971746f1d34e\",\"t5\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p96ca96413a20b9fc0a1f8379bc4f4e99\",\"t6\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pa67d0d68275b24bc4ddab9270e23e47a\",\"t7\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p443585a70eb340dc61084bc024f3c283\",\"t8\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"ped56627da500729c4184a4dfee11c367\",\"t9\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p59f0ce06f155df6e70b1542a165462ee\",\"t10\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pb884183dc5f68ef15ef6a8fc904d5ba1\",\"t11\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pbec5f027d62b0f172eeae3669d9c30f1\",\"t12\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p493fc871edf6489301a611eccaee2712\",\"t13\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p5f9344d2292becb4cc8bc3fc1482e0db\",\"t14\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc4d40acac268f61479688830ae7967ac\",\"t15\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p6b8e3d81e3c723e33739a7fca950e351\",\"t16\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p657fb90569bc9e71af6c65dc48daf2cd\",\"t17\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p75bb860d9386abef99b8b215b166701f\",\"t18\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p281847e360ae3bc4d0a8b40b1da4e4c4\",\"t19\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pf5a0bb7c7dca7f6d4e6816e3aa90a2d2\",\"t1b\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p57700f7b7a58b6d81266902b71692a59\",\"t1c\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pe82bd857fcd44010fe7cc734749200b7\",\"t1d\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p78a3c91d7830f2107fd11950a9975e59\",\"t1f\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p3e58fa4d2b851f2bdbf1220a1852d413\",\"t1g\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p00869ba58e310391e835a3a10df20b64\",\"t1h\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p2e684fedca2668494ef51f862b5da39b\",\"t1j\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p6678575c9ed9362868da52b052a4091a\",\"t1k\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p1fd084cd4a08efa6379c6d207561c0eb\",\"t1m\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p2423fef32fb68d2e934fd037ceffaf3f\",\"t1n\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p9da61ed60df57c9b045cda1a50d673bc\",\"t1p\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p94aeb4112c3e4353b0f7da1aede61812\",\"t1q\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc4e0faee3bddacc896cd81f504ae4fc4\",\"t1r\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": true,
+              "hovered": false
+            }
+          ]
+        ],
+        "options": {
+          "stageWidth": 437,
+          "stageHeight": 282,
+          "spriteSize": 31,
+          "tileW": 96,
+          "zoom": 0.5,
+          "occupiedRects": [],
+          "hudBounds": [
+            {
+              "x": 8,
+              "y": 8,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 341,
+              "y": 8,
+              "w": 88,
+              "h": 32
+            },
+            {
+              "x": 8,
+              "y": 242,
+              "w": 68,
+              "h": 32
+            },
+            {
+              "x": 397,
+              "y": 242,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "previousLabels": [
+            [
+              "[\"p1fd084cd4a08efa6379c6d207561c0eb\",\"t1m\"]",
+              {
+                "key": "[\"p1fd084cd4a08efa6379c6d207561c0eb\",\"t1m\"]",
+                "mode": "warning",
+                "left": 142,
+                "top": 58,
+                "width": 142,
+                "height": 20,
+                "shortText": "! Error \u00b7 Lavender #1",
+                "displayName": "Lavender Hacker #1",
+                "duplicateIndex": 1,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 12,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 213,
+                "anchorY": 56
+              }
+            ],
+            [
+              "[\"p281847e360ae3bc4d0a8b40b1da4e4c4\",\"t19\"]",
+              {
+                "key": "[\"p281847e360ae3bc4d0a8b40b1da4e4c4\",\"t19\"]",
+                "mode": "warning",
+                "left": 66,
+                "top": 121,
+                "width": 140,
+                "height": 20,
+                "shortText": "! Blocked \u00b7 Amber #1",
+                "displayName": "Amber Swordplay #1",
+                "duplicateIndex": 1,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 12,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 136,
+                "anchorY": 119
+              }
+            ],
+            [
+              "[\"p3e58fa4d2b851f2bdbf1220a1852d413\",\"t1g\"]",
+              {
+                "key": "[\"p3e58fa4d2b851f2bdbf1220a1852d413\",\"t1g\"]",
+                "mode": "warning",
+                "left": 169,
+                "top": 88,
+                "width": 128,
+                "height": 20,
+                "shortText": "! Error \u00b7 Prism #1",
+                "displayName": "Prism Hanfu #1",
+                "duplicateIndex": 1,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 12,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 233,
+                "anchorY": 86
+              }
+            ],
+            [
+              "[\"p443585a70eb340dc61084bc024f3c283\",\"t8\"]",
+              {
+                "key": "[\"p443585a70eb340dc61084bc024f3c283\",\"t8\"]",
+                "mode": "warning",
+                "left": 217,
+                "top": 114,
+                "width": 128,
+                "height": 20,
+                "shortText": "! Error \u00b7 Prism #2",
+                "displayName": "Prism Hanfu #2",
+                "duplicateIndex": 2,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 30,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 281,
+                "anchorY": 94
+              }
+            ],
+            [
+              "[\"p6678575c9ed9362868da52b052a4091a\",\"t1k\"]",
+              {
+                "key": "[\"p6678575c9ed9362868da52b052a4091a\",\"t1k\"]",
+                "mode": "warning",
+                "left": 163,
+                "top": 33,
+                "width": 140,
+                "height": 20,
+                "shortText": "! Blocked \u00b7 Amber #2",
+                "displayName": "Amber Swordplay #2",
+                "duplicateIndex": 2,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 43,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 233,
+                "anchorY": 86
+              }
+            ],
+            [
+              "[\"p6b8e3d81e3c723e33739a7fca950e351\",\"t16\"]",
+              {
+                "key": "[\"p6b8e3d81e3c723e33739a7fca950e351\",\"t16\"]",
+                "mode": "warning",
+                "left": 217,
+                "top": 144,
+                "width": 128,
+                "height": 20,
+                "shortText": "! Error \u00b7 Prism #3",
+                "displayName": "Prism Hanfu #3",
+                "duplicateIndex": 3,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 60,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 281,
+                "anchorY": 94
+              }
+            ],
+            [
+              "[\"p78a3c91d7830f2107fd11950a9975e59\",\"t1f\"]",
+              {
+                "key": "[\"p78a3c91d7830f2107fd11950a9975e59\",\"t1f\"]",
+                "mode": "warning",
+                "left": 146,
+                "top": 4,
+                "width": 134,
+                "height": 20,
+                "shortText": "! Blocked \u00b7 Luna #1",
+                "displayName": "Luna Moon #1",
+                "duplicateIndex": 1,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 42,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 213,
+                "anchorY": 56
+              }
+            ],
+            [
+              "[\"p838b4a0ad4a876a3a29ef80ab759dc8c\",\"t4\"]",
+              {
+                "key": "[\"p838b4a0ad4a876a3a29ef80ab759dc8c\",\"t4\"]",
+                "mode": "warning",
+                "left": 139,
+                "top": 170,
+                "width": 142,
+                "height": 20,
+                "shortText": "! Error \u00b7 Lavender #2",
+                "displayName": "Lavender Hacker #2",
+                "duplicateIndex": 2,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 30,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 210,
+                "anchorY": 150
+              }
+            ],
+            [
+              "[\"p94aeb4112c3e4353b0f7da1aede61812\",\"t1q\"]",
+              {
+                "key": "[\"p94aeb4112c3e4353b0f7da1aede61812\",\"t1q\"]",
+                "mode": "warning",
+                "left": 64,
+                "top": 145,
+                "width": 134,
+                "height": 20,
+                "shortText": "! Blocked \u00b7 Luna #2",
+                "displayName": "Luna Moon #2",
+                "duplicateIndex": 2,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 36.3,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 136,
+                "anchorY": 119
+              }
+            ],
+            [
+              "[\"pa67d0d68275b24bc4ddab9270e23e47a\",\"t7\"]",
+              {
+                "key": "[\"pa67d0d68275b24bc4ddab9270e23e47a\",\"t7\"]",
+                "mode": "warning-compact",
+                "left": 153,
+                "top": 105,
+                "width": 77,
+                "height": 19,
+                "shortText": "! Blocked",
+                "displayName": "Luna Moon #3",
+                "duplicateIndex": 3,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 24.4,
+                "overlapped": true,
+                "priority": 5,
+                "anchorX": 213,
+                "anchorY": 103
+              }
+            ],
+            [
+              "[\"paae5e79bd78132b50fe8addeab9d3072\",\"t3\"]",
+              {
+                "key": "[\"paae5e79bd78132b50fe8addeab9d3072\",\"t3\"]",
+                "mode": "warning-compact",
+                "left": 143,
+                "top": 72,
+                "width": 77,
+                "height": 19,
+                "shortText": "! Blocked",
+                "displayName": "Amber Swordplay #3",
+                "duplicateIndex": 3,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 40.5,
+                "overlapped": true,
+                "priority": 5,
+                "anchorX": 213,
+                "anchorY": 56
+              }
+            ],
+            [
+              "[\"pb884183dc5f68ef15ef6a8fc904d5ba1\",\"t11\"]",
+              {
+                "key": "[\"pb884183dc5f68ef15ef6a8fc904d5ba1\",\"t11\"]",
+                "mode": "warning",
+                "left": 140,
+                "top": 200,
+                "width": 140,
+                "height": 20,
+                "shortText": "! Blocked \u00b7 Amber #4",
+                "displayName": "Amber Swordplay #4",
+                "duplicateIndex": 4,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 60,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 210,
+                "anchorY": 150
+              }
+            ],
+            [
+              "[\"pbec5f027d62b0f172eeae3669d9c30f1\",\"t12\"]",
+              {
+                "key": "[\"pbec5f027d62b0f172eeae3669d9c30f1\",\"t12\"]",
+                "mode": "warning",
+                "left": 4,
+                "top": 97,
+                "width": 142,
+                "height": 20,
+                "shortText": "! Error \u00b7 Lavender #3",
+                "displayName": "Lavender Hacker #3",
+                "duplicateIndex": 3,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 62.2,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 136,
+                "anchorY": 119
+              }
+            ],
+            [
+              "[\"pc4d40acac268f61479688830ae7967ac\",\"t15\"]",
+              {
+                "key": "[\"pc4d40acac268f61479688830ae7967ac\",\"t15\"]",
+                "mode": "warning",
+                "left": 4,
+                "top": 64,
+                "width": 134,
+                "height": 20,
+                "shortText": "! Blocked \u00b7 Luna #4",
+                "displayName": "Luna Moon #4",
+                "duplicateIndex": 4,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 69.2,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 140,
+                "anchorY": 79
+              }
+            ],
+            [
+              "[\"pc4e0faee3bddacc896cd81f504ae4fc4\",\"t1r\"]",
+              {
+                "key": "[\"pc4e0faee3bddacc896cd81f504ae4fc4\",\"t1r\"]",
+                "mode": "warning-compact",
+                "left": 233,
+                "top": 102,
+                "width": 64,
+                "height": 19,
+                "shortText": "! Error",
+                "displayName": "Prism Hanfu #4",
+                "duplicateIndex": 4,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 40.9,
+                "overlapped": true,
+                "priority": 5,
+                "anchorX": 233,
+                "anchorY": 86
+              }
+            ],
+            [
+              "[\"pf5a0bb7c7dca7f6d4e6816e3aa90a2d2\",\"t1b\"]",
+              {
+                "key": "[\"pf5a0bb7c7dca7f6d4e6816e3aa90a2d2\",\"t1b\"]",
+                "mode": "warning-compact",
+                "left": 178,
+                "top": 182,
+                "width": 64,
+                "height": 19,
+                "shortText": "! Error",
+                "displayName": "Lavender Hacker #4",
+                "duplicateIndex": 4,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 41.5,
+                "overlapped": true,
+                "priority": 5,
+                "anchorX": 210,
+                "anchorY": 150
+              }
+            ],
+            [
+              "[\"p57700f7b7a58b6d81266902b71692a59\",\"t1c\"]",
+              {
+                "key": "[\"p57700f7b7a58b6d81266902b71692a59\",\"t1c\"]",
+                "mode": "indicator",
+                "left": 144,
+                "top": 40,
+                "width": 14,
+                "height": 14,
+                "shortText": "",
+                "displayName": "Sakura Mage #3",
+                "duplicateIndex": 3,
+                "statusKind": "working",
+                "crowded": true,
+                "anchorDistance": 62.6,
+                "overlapped": false,
+                "priority": 2,
+                "anchorX": 213,
+                "anchorY": 56
+              }
+            ],
+            [
+              "[\"p657fb90569bc9e71af6c65dc48daf2cd\",\"t17\"]",
+              {
+                "key": "[\"p657fb90569bc9e71af6c65dc48daf2cd\",\"t17\"]",
+                "mode": "minimal",
+                "left": 102,
+                "top": 40,
+                "width": 36,
+                "height": 18,
+                "shortText": "",
+                "displayName": "Thunder Kimono #2",
+                "duplicateIndex": 2,
+                "statusKind": "working",
+                "crowded": true,
+                "anchorDistance": 36.1,
+                "overlapped": false,
+                "priority": 2,
+                "anchorX": 140,
+                "anchorY": 79
+              }
+            ],
+            [
+              "[\"pa42d8ed8a58c2a2effd146ff805bda6c\",\"t1\"]",
+              {
+                "key": "[\"pa42d8ed8a58c2a2effd146ff805bda6c\",\"t1\"]",
+                "mode": "minimal",
+                "left": 291,
+                "top": 65,
+                "width": 36,
+                "height": 18,
+                "shortText": "",
+                "displayName": "Thunder Kimono #3",
+                "duplicateIndex": 3,
+                "statusKind": "working",
+                "crowded": true,
+                "anchorDistance": 34.4,
+                "overlapped": false,
+                "priority": 2,
+                "anchorX": 281,
+                "anchorY": 94
+              }
+            ],
+            [
+              "[\"pfd6446cb32da33a7ec66971746f1d34e\",\"t5\"]",
+              {
+                "key": "[\"pfd6446cb32da33a7ec66971746f1d34e\",\"t5\"]",
+                "mode": "minimal",
+                "left": 98,
+                "top": 174,
+                "width": 36,
+                "height": 18,
+                "shortText": "",
+                "displayName": "Sakura Mage #4",
+                "duplicateIndex": 4,
+                "statusKind": "working",
+                "crowded": true,
+                "anchorDistance": 67.1,
+                "overlapped": false,
+                "priority": 2,
+                "anchorX": 136,
+                "anchorY": 119
+              }
+            ],
+            [
+              "[\"p96ca96413a20b9fc0a1f8379bc4f4e99\",\"t6\"]",
+              {
+                "key": "[\"p96ca96413a20b9fc0a1f8379bc4f4e99\",\"t6\"]",
+                "mode": "indicator",
+                "left": 125,
+                "top": 21,
+                "width": 14,
+                "height": 14,
+                "shortText": "",
+                "displayName": "Nao Star #2",
+                "duplicateIndex": 2,
+                "statusKind": "idle",
+                "crowded": true,
+                "anchorDistance": 61.7,
+                "overlapped": false,
+                "priority": 1,
+                "anchorX": 158,
+                "anchorY": 84
+              }
+            ],
+            [
+              "[\"pe82bd857fcd44010fe7cc734749200b7\",\"t1d\"]",
+              {
+                "key": "[\"pe82bd857fcd44010fe7cc734749200b7\",\"t1d\"]",
+                "mode": "minimal",
+                "left": 303,
+                "top": 89,
+                "width": 36,
+                "height": 18,
+                "shortText": "",
+                "displayName": "Nao Star #4",
+                "duplicateIndex": 4,
+                "statusKind": "idle",
+                "crowded": true,
+                "anchorDistance": 40.2,
+                "overlapped": false,
+                "priority": 1,
+                "anchorX": 281,
+                "anchorY": 94
+              }
+            ]
+          ],
+          "labelMode": "minimal"
+        }
+      }
+    },
+    {
+      "source": "diagnostic-no-actor-visuals/no-actor-visuals-transition-n32-t1/result.json",
+      "input": {
+        "projected": [
+          {
+            "key": "[\"p4dec6910a78f84f71cfc6a1365e19dab\",\"t19\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p70207d80a001185f4d4bc4ae4e0c0209\",\"t16\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pbca0c96d1dc408cc6a66eab2ea2ff45f\",\"t15\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pe2232aae2772b598a0e09b905cb02574\",\"t3\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p2443c40d4506ce133144d48e791b1928\",\"t1c\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p5f13bea13c4ebc939b1fcc03f35229bb\",\"t1\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p993e8e37f069addee5ce10e3b6d26351\",\"t1b\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc6bcc6d56a37bb3b8eea0a7dc20f136a\",\"t1g\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p2cf179c2e8b0fb18cf3ba6e21dd51415\",\"t2\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p62a2648fb1d8d80ac4b4d208b9758cc7\",\"t8\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p9bc7a73df1e46f20c3d3dbb19740b1ef\",\"t11\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pd1297a13d614c6f65f2a651edd782014\",\"t13\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p13618a2d54c324a83159f9c2b5b6ffab\",\"t1j\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p314feebce3a7de43d3caa3cb3513212d\",\"t1k\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p63e6dbbd5e80f5343e5c99dc6a351971\",\"t1f\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pa4a426d8e7f7ca5e1b39ebda46ec5a5d\",\"t1m\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pd4fb362f547c32ff067233ea1b84db95\",\"t18\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p05212b259afa15c584b5d8ff482b5c09\",\"t7\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p40827baa80f0f76850b9064e85744f71\",\"t1p\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p6a24424358c6876f5e1a355903a9f803\",\"t4\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pda62dcf61c547aedd1f3471a7c134dad\",\"t1n\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p1e02b39c8b47848ca7c3ee88de963767\",\"t1q\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p4ff9b5f09059a4ed2cb27325b108a787\",\"t1d\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc600e94ef0f185b3a9d3ff773d924a51\",\"t9\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pf9b8d87704dd25547d2244b3a548cdad\",\"t17\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pb6be41c9bc3a6d5fede5f5138c5c1e2e\",\"t10\"]",
+            "visible": true,
+            "screenX": 220,
+            "screenY": 137,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p90d178fa961fdf3d09cc479f31c4735c\",\"t6\"]",
+            "visible": true,
+            "screenX": 204,
+            "screenY": 142,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p1478084d6703229b816ecccff0a268a8\",\"t5\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p4fec8fd474dc3cdffb13d5b2986e2670\",\"t12\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p8f84fe8e7b8dc3a6b687b49dc3ad85e5\",\"t1h\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pbd8248855cc3601a433c79f6bcbfe787\",\"t1r\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pf62b2edaa6707740db235adb40b8a7dd\",\"t14\"]",
+            "visible": true,
+            "screenX": 208,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          }
+        ],
+        "workers": [
+          [
+            "[\"p5f13bea13c4ebc939b1fcc03f35229bb\",\"t1\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p2cf179c2e8b0fb18cf3ba6e21dd51415\",\"t2\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pe2232aae2772b598a0e09b905cb02574\",\"t3\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p6a24424358c6876f5e1a355903a9f803\",\"t4\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p1478084d6703229b816ecccff0a268a8\",\"t5\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p90d178fa961fdf3d09cc479f31c4735c\",\"t6\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p05212b259afa15c584b5d8ff482b5c09\",\"t7\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p62a2648fb1d8d80ac4b4d208b9758cc7\",\"t8\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc600e94ef0f185b3a9d3ff773d924a51\",\"t9\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pb6be41c9bc3a6d5fede5f5138c5c1e2e\",\"t10\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p9bc7a73df1e46f20c3d3dbb19740b1ef\",\"t11\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p4fec8fd474dc3cdffb13d5b2986e2670\",\"t12\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pd1297a13d614c6f65f2a651edd782014\",\"t13\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pf62b2edaa6707740db235adb40b8a7dd\",\"t14\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pbca0c96d1dc408cc6a66eab2ea2ff45f\",\"t15\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p70207d80a001185f4d4bc4ae4e0c0209\",\"t16\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pf9b8d87704dd25547d2244b3a548cdad\",\"t17\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pd4fb362f547c32ff067233ea1b84db95\",\"t18\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p4dec6910a78f84f71cfc6a1365e19dab\",\"t19\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p993e8e37f069addee5ce10e3b6d26351\",\"t1b\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p2443c40d4506ce133144d48e791b1928\",\"t1c\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p4ff9b5f09059a4ed2cb27325b108a787\",\"t1d\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p63e6dbbd5e80f5343e5c99dc6a351971\",\"t1f\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc6bcc6d56a37bb3b8eea0a7dc20f136a\",\"t1g\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p8f84fe8e7b8dc3a6b687b49dc3ad85e5\",\"t1h\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p13618a2d54c324a83159f9c2b5b6ffab\",\"t1j\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p314feebce3a7de43d3caa3cb3513212d\",\"t1k\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pa4a426d8e7f7ca5e1b39ebda46ec5a5d\",\"t1m\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pda62dcf61c547aedd1f3471a7c134dad\",\"t1n\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p40827baa80f0f76850b9064e85744f71\",\"t1p\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p1e02b39c8b47848ca7c3ee88de963767\",\"t1q\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pbd8248855cc3601a433c79f6bcbfe787\",\"t1r\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": true,
+              "hovered": false
+            }
+          ]
+        ],
+        "options": {
+          "stageWidth": 437,
+          "stageHeight": 282,
+          "spriteSize": 31,
+          "tileW": 96,
+          "zoom": 0.5,
+          "occupiedRects": [],
+          "hudBounds": [
+            {
+              "x": 8,
+              "y": 8,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 341,
+              "y": 8,
+              "w": 88,
+              "h": 32
+            },
+            {
+              "x": 8,
+              "y": 242,
+              "w": 68,
+              "h": 32
+            },
+            {
+              "x": 397,
+              "y": 242,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "previousLabels": [],
+          "labelMode": "minimal"
+        }
+      }
+    },
+    {
+      "source": "diagnostic-no-aura/no-aura-transition-n32-t1/result.json",
+      "input": {
+        "projected": [
+          {
+            "key": "[\"p05f6dffa4f7f8ae3785001e1b7a5e91b\",\"t7\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p264204f96ba1587f7d82e055d600fef9\",\"t19\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p84463bdfde26655f657c04d79172bfb5\",\"t1c\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pee40ee02c38007cf90420be9862ed7eb\",\"t11\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p554f1bb655db344708780118348888ec\",\"t5\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pa809d0b3c6a0ad60758e41b0ddd4208c\",\"t16\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pe987953571529905008890322c78361c\",\"t12\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p0d2d5795ace4a8c0cc92879d0588a744\",\"t1m\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p63f1d7b71b974e51c566c157bdc791c6\",\"t3\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pea415a83455720dc20936d061ac98153\",\"t1b\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pd11bf31156062c6042b5493c851a6417\",\"t1p\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 90,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p6c602f6661ec13b050d8ab7cab654420\",\"t6\"]",
+            "visible": true,
+            "screenX": 250,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p114abbb5dfc4ea9fcbcd4bad03e8b0d6\",\"t1\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pb1887a08aeba1ebdff194f36131ce2c5\",\"t1r\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"peb3e970d4d7befc91d67c4330160cfd5\",\"t2\"]",
+            "visible": true,
+            "screenX": 230,
+            "screenY": 101,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p006fa91e06139a64fe06afca28e17368\",\"t1f\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p1e553a24bc0df94b1b2a9b7da203a6fe\",\"t14\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p6fa54afd3f430a977ae59204ea8b9499\",\"t15\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc4b818422f4c400b4a4218c49fd786c7\",\"t1g\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"paff70134397943f275d531e71bce160e\",\"t18\"]",
+            "visible": true,
+            "screenX": 222,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pee26b23db8ea0e6fcdb11c1d2224ebd9\",\"t10\"]",
+            "visible": true,
+            "screenX": 206,
+            "screenY": 110,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p091686cb244e27d16a8cdf05ba5508c3\",\"t9\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p528108cc6e5c3426a91cc6c5d95359ad\",\"t4\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pa68c69f28e9901920422e7d33515c227\",\"t1h\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pe68acfe2852ce5fcbfd4cced486cc16a\",\"t1q\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pf571cc2c4de3765922a8c9bab3c7e4ce\",\"t1n\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p09c1b0b9fb6df044fc03e73b91ea6ff6\",\"t1j\"]",
+            "visible": true,
+            "screenX": 220,
+            "screenY": 135,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p0712a0d0f75bb1f2aca0ee469a9dfb38\",\"t1k\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p519245c0bee818126e553bbe3b4b5018\",\"t13\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p84f953cf23dd6cf11beb87cad584d015\",\"t1d\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pe42f2f6268be0c02a9c405667ecd7d25\",\"t17\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pf17829cc9caa7f37cfc5be0eb83e67c5\",\"t8\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          }
+        ],
+        "workers": [
+          [
+            "[\"p114abbb5dfc4ea9fcbcd4bad03e8b0d6\",\"t1\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"peb3e970d4d7befc91d67c4330160cfd5\",\"t2\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p63f1d7b71b974e51c566c157bdc791c6\",\"t3\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p528108cc6e5c3426a91cc6c5d95359ad\",\"t4\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p554f1bb655db344708780118348888ec\",\"t5\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p6c602f6661ec13b050d8ab7cab654420\",\"t6\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p05f6dffa4f7f8ae3785001e1b7a5e91b\",\"t7\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pf17829cc9caa7f37cfc5be0eb83e67c5\",\"t8\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p091686cb244e27d16a8cdf05ba5508c3\",\"t9\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pee26b23db8ea0e6fcdb11c1d2224ebd9\",\"t10\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pee40ee02c38007cf90420be9862ed7eb\",\"t11\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pe987953571529905008890322c78361c\",\"t12\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p519245c0bee818126e553bbe3b4b5018\",\"t13\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p1e553a24bc0df94b1b2a9b7da203a6fe\",\"t14\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p6fa54afd3f430a977ae59204ea8b9499\",\"t15\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pa809d0b3c6a0ad60758e41b0ddd4208c\",\"t16\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pe42f2f6268be0c02a9c405667ecd7d25\",\"t17\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"paff70134397943f275d531e71bce160e\",\"t18\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p264204f96ba1587f7d82e055d600fef9\",\"t19\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pea415a83455720dc20936d061ac98153\",\"t1b\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p84463bdfde26655f657c04d79172bfb5\",\"t1c\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p84f953cf23dd6cf11beb87cad584d015\",\"t1d\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p006fa91e06139a64fe06afca28e17368\",\"t1f\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc4b818422f4c400b4a4218c49fd786c7\",\"t1g\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pa68c69f28e9901920422e7d33515c227\",\"t1h\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p09c1b0b9fb6df044fc03e73b91ea6ff6\",\"t1j\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p0712a0d0f75bb1f2aca0ee469a9dfb38\",\"t1k\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p0d2d5795ace4a8c0cc92879d0588a744\",\"t1m\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pf571cc2c4de3765922a8c9bab3c7e4ce\",\"t1n\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pd11bf31156062c6042b5493c851a6417\",\"t1p\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pe68acfe2852ce5fcbfd4cced486cc16a\",\"t1q\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pb1887a08aeba1ebdff194f36131ce2c5\",\"t1r\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": true,
+              "hovered": false
+            }
+          ]
+        ],
+        "options": {
+          "stageWidth": 437,
+          "stageHeight": 282,
+          "spriteSize": 31,
+          "tileW": 96,
+          "zoom": 0.5,
+          "occupiedRects": [],
+          "hudBounds": [
+            {
+              "x": 8,
+              "y": 8,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 341,
+              "y": 8,
+              "w": 88,
+              "h": 32
+            },
+            {
+              "x": 8,
+              "y": 242,
+              "w": 68,
+              "h": 32
+            },
+            {
+              "x": 397,
+              "y": 242,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "previousLabels": [],
+          "labelMode": "minimal"
+        }
+      }
+    },
+    {
+      "source": "diagnostic-no-label-visuals/no-label-visuals-transition-n32-t1/result.json",
+      "input": {
+        "projected": [
+          {
+            "key": "[\"p05118fe9568ed8fb372b6965d0733b61\",\"t1\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p32400733209c7723c8b85d9f056fe1b9\",\"t1b\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p6213f7eb34ca5dadfb10d932cd39d2e1\",\"t14\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"paf3806954b777b461545e3c027658326\",\"t17\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p13d66e9b3d0ddf2a923df3e4020f560a\",\"t16\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p44161ef7f059be9f557e5a10f6547ea3\",\"t1q\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pec73b8c44b568c4ba39214fc2c7a533c\",\"t2\"]",
+            "visible": true,
+            "screenX": 191,
+            "screenY": 81,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p20b8b8629ee1b46a8ced47f5e1b2dadb\",\"t11\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p48d9747f165eb4d7d17464fc40d5627e\",\"t19\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pd00182739d0ae2a03517a9ac744109cb\",\"t15\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p27bdaaa7630a1e60b71087e081ad76d9\",\"t1f\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p4af24862016e1f74654b64b84ae4e7ba\",\"t1r\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p9cb662290372beb7567564975b23616b\",\"t9\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pe04c561eeb366b6ebbc67aa489710429\",\"t7\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p0058a92338d48c7eab5441b5bdf6cf54\",\"t1n\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p2d1a1c4df2159e3ddc6e5212a22e01e3\",\"t12\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p524a45566b3baef65bb4ac8b2d80bce4\",\"t3\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pa3ea24a096841834ae895be0570ecfe1\",\"t1p\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pe72cb7ea9e3969cfea925b32eefa64d9\",\"t1g\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p918f29b83b4133b5a36e09e62833e392\",\"t1j\"]",
+            "visible": true,
+            "screenX": 222,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p433c28c24ab9a44041f7b97c8c1fe296\",\"t1h\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pca75d926ae8f572a745a2859850938aa\",\"t1c\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pf7b7c12f4ca442288ef8962facfc0455\",\"t1m\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pcad46a7efff29b0b8db78ce0da52c577\",\"t18\"]",
+            "visible": true,
+            "screenX": 190,
+            "screenY": 128,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p81f1c05856da4de1f113265d99b6890d\",\"t1d\"]",
+            "visible": true,
+            "screenX": 199,
+            "screenY": 136,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p068010a23f677a3cc5ef331923b823b4\",\"t10\"]",
+            "visible": true,
+            "screenX": 220,
+            "screenY": 137,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p71036c578fbb4d69d8238367691f8481\",\"t6\"]",
+            "visible": true,
+            "screenX": 205,
+            "screenY": 142,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p05941e2df03415e2e85f3f44dbdbd473\",\"t13\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p37cab5776ed607699489389420af0551\",\"t1k\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p67a799d9258dc7f6476af7db0e621d08\",\"t5\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc7a3b8826377dac4454bc3b59bd1444d\",\"t4\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"peff338f2449a14268273f4ad8efd4478\",\"t8\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          }
+        ],
+        "workers": [
+          [
+            "[\"p05118fe9568ed8fb372b6965d0733b61\",\"t1\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pec73b8c44b568c4ba39214fc2c7a533c\",\"t2\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p524a45566b3baef65bb4ac8b2d80bce4\",\"t3\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc7a3b8826377dac4454bc3b59bd1444d\",\"t4\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p67a799d9258dc7f6476af7db0e621d08\",\"t5\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p71036c578fbb4d69d8238367691f8481\",\"t6\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pe04c561eeb366b6ebbc67aa489710429\",\"t7\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"peff338f2449a14268273f4ad8efd4478\",\"t8\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p9cb662290372beb7567564975b23616b\",\"t9\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p068010a23f677a3cc5ef331923b823b4\",\"t10\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p20b8b8629ee1b46a8ced47f5e1b2dadb\",\"t11\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p2d1a1c4df2159e3ddc6e5212a22e01e3\",\"t12\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p05941e2df03415e2e85f3f44dbdbd473\",\"t13\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p6213f7eb34ca5dadfb10d932cd39d2e1\",\"t14\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pd00182739d0ae2a03517a9ac744109cb\",\"t15\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p13d66e9b3d0ddf2a923df3e4020f560a\",\"t16\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"paf3806954b777b461545e3c027658326\",\"t17\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pcad46a7efff29b0b8db78ce0da52c577\",\"t18\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p48d9747f165eb4d7d17464fc40d5627e\",\"t19\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p32400733209c7723c8b85d9f056fe1b9\",\"t1b\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pca75d926ae8f572a745a2859850938aa\",\"t1c\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p81f1c05856da4de1f113265d99b6890d\",\"t1d\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p27bdaaa7630a1e60b71087e081ad76d9\",\"t1f\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pe72cb7ea9e3969cfea925b32eefa64d9\",\"t1g\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p433c28c24ab9a44041f7b97c8c1fe296\",\"t1h\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p918f29b83b4133b5a36e09e62833e392\",\"t1j\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p37cab5776ed607699489389420af0551\",\"t1k\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pf7b7c12f4ca442288ef8962facfc0455\",\"t1m\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p0058a92338d48c7eab5441b5bdf6cf54\",\"t1n\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pa3ea24a096841834ae895be0570ecfe1\",\"t1p\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p44161ef7f059be9f557e5a10f6547ea3\",\"t1q\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p4af24862016e1f74654b64b84ae4e7ba\",\"t1r\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": true,
+              "hovered": false
+            }
+          ]
+        ],
+        "options": {
+          "stageWidth": 437,
+          "stageHeight": 282,
+          "spriteSize": 31,
+          "tileW": 96,
+          "zoom": 0.5,
+          "occupiedRects": [],
+          "hudBounds": [
+            {
+              "x": 8,
+              "y": 8,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 341,
+              "y": 8,
+              "w": 88,
+              "h": 32
+            },
+            {
+              "x": 8,
+              "y": 242,
+              "w": 68,
+              "h": 32
+            },
+            {
+              "x": 397,
+              "y": 242,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "previousLabels": [],
+          "labelMode": "minimal"
+        }
+      }
+    },
+    {
+      "source": "diagnostic-primed-label-layout/primed-label-layout-transition-n32-t1/result.json",
+      "input": {
+        "projected": [
+          {
+            "key": "[\"p5d944f2d5af99be58f5910f48a587a9d\",\"t1\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p8cbe9fdf7a089c622ebcff2344ac09bc\",\"t11\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pe636c9f93e75d03d09de3418858ed8c8\",\"t15\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p15b80f15911be99924dca23f261ffeca\",\"t16\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p76b3dbb30d87074f935d994ee51deb24\",\"t1p\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p9cc8dc9d48393d8457c69d481cba54cb\",\"t7\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pce644bf8ccd88da77512cddb13447a9e\",\"t10\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p790cace8b3a7f7c891ae0b19ba45e6d8\",\"t5\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p9fdf513b6ac5543a43fa3fe804be2b45\",\"t1q\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc10d8cf0fbfbdbcb271a197e43733eb4\",\"t1j\"]",
+            "visible": true,
+            "screenX": 196,
+            "screenY": 87,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p030c8ed23c579daefb51649a873b5e03\",\"t6\"]",
+            "visible": true,
+            "screenX": 207,
+            "screenY": 92,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p3a2b74b9ba52c56e04acd3948a542158\",\"t1b\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p7d2c0c35537cf979c4e34f0f1825d65e\",\"t1h\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pa2f88915a07b9b74bd94ce2cd7b36670\",\"t17\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pdd0b518b7bd7daf89d77c4cb4a2d6684\",\"t9\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pd017cc94eef041f7f36e84a62ba5faa1\",\"t1d\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 95,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p01e41b8afbaf6538f6396956aa562a79\",\"t19\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p5bb6223b975c5d65689187522372337f\",\"t1k\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p85c2ca8a561be54beed7fd3914626735\",\"t13\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pddfba022f33aa116194fc0e79b2c5562\",\"t1r\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p13a1379cc310d31ed7ea135009da8bea\",\"t1g\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p684d2752ec4e62780299c7cbb68f5aba\",\"t8\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p99627d565caf28b61fd001d44197ff8e\",\"t1c\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc6b5633b491c248832e3003c6bee4b6e\",\"t12\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pfc0c8ad4337200596854f9f20cd1e985\",\"t1n\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p1788b30f4b795b27ef4e3a90802ebe32\",\"t14\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 133,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"paed65f0407df547b4ef9684ee57cfcf1\",\"t2\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 142,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc48577d024b912bba279f91fde30eacb\",\"t18\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p066aefeeaf59ecd1d5fc010463bc042f\",\"t1f\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p65358619d7315b93601333fca37f545a\",\"t1m\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p8ffbb588f5c0da502d86b66bf2ff430b\",\"t3\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pf67805ce5610a5c1f4fd5229ef682e89\",\"t4\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          }
+        ],
+        "workers": [
+          [
+            "[\"p5d944f2d5af99be58f5910f48a587a9d\",\"t1\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"paed65f0407df547b4ef9684ee57cfcf1\",\"t2\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p8ffbb588f5c0da502d86b66bf2ff430b\",\"t3\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pf67805ce5610a5c1f4fd5229ef682e89\",\"t4\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p790cace8b3a7f7c891ae0b19ba45e6d8\",\"t5\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p030c8ed23c579daefb51649a873b5e03\",\"t6\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p9cc8dc9d48393d8457c69d481cba54cb\",\"t7\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p684d2752ec4e62780299c7cbb68f5aba\",\"t8\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pdd0b518b7bd7daf89d77c4cb4a2d6684\",\"t9\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pce644bf8ccd88da77512cddb13447a9e\",\"t10\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p8cbe9fdf7a089c622ebcff2344ac09bc\",\"t11\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc6b5633b491c248832e3003c6bee4b6e\",\"t12\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p85c2ca8a561be54beed7fd3914626735\",\"t13\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p1788b30f4b795b27ef4e3a90802ebe32\",\"t14\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pe636c9f93e75d03d09de3418858ed8c8\",\"t15\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p15b80f15911be99924dca23f261ffeca\",\"t16\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pa2f88915a07b9b74bd94ce2cd7b36670\",\"t17\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc48577d024b912bba279f91fde30eacb\",\"t18\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p01e41b8afbaf6538f6396956aa562a79\",\"t19\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p3a2b74b9ba52c56e04acd3948a542158\",\"t1b\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p99627d565caf28b61fd001d44197ff8e\",\"t1c\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pd017cc94eef041f7f36e84a62ba5faa1\",\"t1d\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p066aefeeaf59ecd1d5fc010463bc042f\",\"t1f\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p13a1379cc310d31ed7ea135009da8bea\",\"t1g\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p7d2c0c35537cf979c4e34f0f1825d65e\",\"t1h\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc10d8cf0fbfbdbcb271a197e43733eb4\",\"t1j\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p5bb6223b975c5d65689187522372337f\",\"t1k\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p65358619d7315b93601333fca37f545a\",\"t1m\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pfc0c8ad4337200596854f9f20cd1e985\",\"t1n\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p76b3dbb30d87074f935d994ee51deb24\",\"t1p\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p9fdf513b6ac5543a43fa3fe804be2b45\",\"t1q\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pddfba022f33aa116194fc0e79b2c5562\",\"t1r\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": true,
+              "hovered": false
+            }
+          ]
+        ],
+        "options": {
+          "stageWidth": 437,
+          "stageHeight": 282,
+          "spriteSize": 31,
+          "tileW": 96,
+          "zoom": 0.5,
+          "occupiedRects": [],
+          "hudBounds": [
+            {
+              "x": 8,
+              "y": 8,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 341,
+              "y": 8,
+              "w": 88,
+              "h": 32
+            },
+            {
+              "x": 8,
+              "y": 242,
+              "w": 68,
+              "h": 32
+            },
+            {
+              "x": 397,
+              "y": 242,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "previousLabels": [
+            [
+              "[\"p01e41b8afbaf6538f6396956aa562a79\",\"t19\"]",
+              {
+                "key": "[\"p01e41b8afbaf6538f6396956aa562a79\",\"t19\"]",
+                "mode": "warning",
+                "left": 143,
+                "top": 105,
+                "width": 140,
+                "height": 20,
+                "shortText": "! Blocked \u00b7 Amber #1",
+                "displayName": "Amber Swordplay #1",
+                "duplicateIndex": 1,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 12,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 213,
+                "anchorY": 103
+              }
+            ],
+            [
+              "[\"p066aefeeaf59ecd1d5fc010463bc042f\",\"t1f\"]",
+              {
+                "key": "[\"p066aefeeaf59ecd1d5fc010463bc042f\",\"t1f\"]",
+                "mode": "warning",
+                "left": 143,
+                "top": 152,
+                "width": 134,
+                "height": 20,
+                "shortText": "! Blocked \u00b7 Luna #1",
+                "displayName": "Luna Moon #1",
+                "duplicateIndex": 1,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 12,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 210,
+                "anchorY": 150
+              }
+            ],
+            [
+              "[\"p13a1379cc310d31ed7ea135009da8bea\",\"t1g\"]",
+              {
+                "key": "[\"p13a1379cc310d31ed7ea135009da8bea\",\"t1g\"]",
+                "mode": "warning",
+                "left": 72,
+                "top": 66,
+                "width": 128,
+                "height": 20,
+                "shortText": "! Error \u00b7 Prism #1",
+                "displayName": "Prism Hanfu #1",
+                "duplicateIndex": 1,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 43,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 136,
+                "anchorY": 119
+              }
+            ],
+            [
+              "[\"p15b80f15911be99924dca23f261ffeca\",\"t16\"]",
+              {
+                "key": "[\"p15b80f15911be99924dca23f261ffeca\",\"t16\"]",
+                "mode": "warning",
+                "left": 76,
+                "top": 26,
+                "width": 128,
+                "height": 20,
+                "shortText": "! Error \u00b7 Prism #2",
+                "displayName": "Prism Hanfu #2",
+                "duplicateIndex": 2,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 43,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 140,
+                "anchorY": 79
+              }
+            ],
+            [
+              "[\"p3a2b74b9ba52c56e04acd3948a542158\",\"t1b\"]",
+              {
+                "key": "[\"p3a2b74b9ba52c56e04acd3948a542158\",\"t1b\"]",
+                "mode": "warning",
+                "left": 210,
+                "top": 44,
+                "width": 142,
+                "height": 20,
+                "shortText": "! Error \u00b7 Lavender #1",
+                "displayName": "Lavender Hacker #1",
+                "duplicateIndex": 1,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 40,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 281,
+                "anchorY": 94
+              }
+            ],
+            [
+              "[\"p5bb6223b975c5d65689187522372337f\",\"t1k\"]",
+              {
+                "key": "[\"p5bb6223b975c5d65689187522372337f\",\"t1k\"]",
+                "mode": "warning-compact",
+                "left": 174,
+                "top": 129,
+                "width": 77,
+                "height": 19,
+                "shortText": "! Blocked",
+                "displayName": "Amber Swordplay #2",
+                "duplicateIndex": 2,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 35.5,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 213,
+                "anchorY": 103
+              }
+            ],
+            [
+              "[\"p65358619d7315b93601333fca37f545a\",\"t1m\"]",
+              {
+                "key": "[\"p65358619d7315b93601333fca37f545a\",\"t1m\"]",
+                "mode": "warning",
+                "left": 139,
+                "top": 182,
+                "width": 142,
+                "height": 20,
+                "shortText": "! Error \u00b7 Lavender #2",
+                "displayName": "Lavender Hacker #2",
+                "duplicateIndex": 2,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 42,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 210,
+                "anchorY": 150
+              }
+            ],
+            [
+              "[\"p684d2752ec4e62780299c7cbb68f5aba\",\"t8\"]",
+              {
+                "key": "[\"p684d2752ec4e62780299c7cbb68f5aba\",\"t8\"]",
+                "mode": "warning",
+                "left": 4,
+                "top": 109,
+                "width": 128,
+                "height": 20,
+                "shortText": "! Error \u00b7 Prism #3",
+                "displayName": "Prism Hanfu #3",
+                "duplicateIndex": 3,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 68,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 136,
+                "anchorY": 119
+              }
+            ],
+            [
+              "[\"p8cbe9fdf7a089c622ebcff2344ac09bc\",\"t11\"]",
+              {
+                "key": "[\"p8cbe9fdf7a089c622ebcff2344ac09bc\",\"t11\"]",
+                "mode": "warning-compact",
+                "left": 207,
+                "top": 72,
+                "width": 77,
+                "height": 19,
+                "shortText": "! Blocked",
+                "displayName": "Amber Swordplay #3",
+                "duplicateIndex": 3,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 41.3,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 213,
+                "anchorY": 56
+              }
+            ],
+            [
+              "[\"p8ffbb588f5c0da502d86b66bf2ff430b\",\"t3\"]",
+              {
+                "key": "[\"p8ffbb588f5c0da502d86b66bf2ff430b\",\"t3\"]",
+                "mode": "warning",
+                "left": 140,
+                "top": 212,
+                "width": 140,
+                "height": 20,
+                "shortText": "! Blocked \u00b7 Amber #4",
+                "displayName": "Amber Swordplay #4",
+                "duplicateIndex": 4,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 72,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 210,
+                "anchorY": 150
+              }
+            ],
+            [
+              "[\"p9cc8dc9d48393d8457c69d481cba54cb\",\"t7\"]",
+              {
+                "key": "[\"p9cc8dc9d48393d8457c69d481cba54cb\",\"t7\"]",
+                "mode": "warning-compact",
+                "left": 70,
+                "top": 95,
+                "width": 77,
+                "height": 19,
+                "shortText": "! Blocked",
+                "displayName": "Luna Moon #2",
+                "duplicateIndex": 2,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 40.5,
+                "overlapped": true,
+                "priority": 5,
+                "anchorX": 140,
+                "anchorY": 79
+              }
+            ],
+            [
+              "[\"p9fdf513b6ac5543a43fa3fe804be2b45\",\"t1q\"]",
+              {
+                "key": "[\"p9fdf513b6ac5543a43fa3fe804be2b45\",\"t1q\"]",
+                "mode": "warning-compact",
+                "left": 218,
+                "top": 16,
+                "width": 77,
+                "height": 19,
+                "shortText": "! Blocked",
+                "displayName": "Luna Moon #3",
+                "duplicateIndex": 3,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 64.9,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 233,
+                "anchorY": 86
+              }
+            ],
+            [
+              "[\"pc6b5633b491c248832e3003c6bee4b6e\",\"t12\"]",
+              {
+                "key": "[\"pc6b5633b491c248832e3003c6bee4b6e\",\"t12\"]",
+                "mode": "warning-compact",
+                "left": 72,
+                "top": 135,
+                "width": 64,
+                "height": 19,
+                "shortText": "! Error",
+                "displayName": "Lavender Hacker #3",
+                "duplicateIndex": 3,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 40.9,
+                "overlapped": false,
+                "priority": 5,
+                "anchorX": 136,
+                "anchorY": 119
+              }
+            ],
+            [
+              "[\"pddfba022f33aa116194fc0e79b2c5562\",\"t1r\"]",
+              {
+                "key": "[\"pddfba022f33aa116194fc0e79b2c5562\",\"t1r\"]",
+                "mode": "warning-compact",
+                "left": 155,
+                "top": 51,
+                "width": 64,
+                "height": 19,
+                "shortText": "! Error",
+                "displayName": "Prism Hanfu #4",
+                "duplicateIndex": 4,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 49.8,
+                "overlapped": true,
+                "priority": 5,
+                "anchorX": 213,
+                "anchorY": 103
+              }
+            ],
+            [
+              "[\"pe636c9f93e75d03d09de3418858ed8c8\",\"t15\"]",
+              {
+                "key": "[\"pe636c9f93e75d03d09de3418858ed8c8\",\"t15\"]",
+                "mode": "warning-compact",
+                "left": 149,
+                "top": 4,
+                "width": 77,
+                "height": 19,
+                "shortText": "! Blocked",
+                "displayName": "Luna Moon #4",
+                "duplicateIndex": 4,
+                "statusKind": "blocked",
+                "crowded": true,
+                "anchorDistance": 49.6,
+                "overlapped": true,
+                "priority": 5,
+                "anchorX": 213,
+                "anchorY": 56
+              }
+            ],
+            [
+              "[\"pf67805ce5610a5c1f4fd5229ef682e89\",\"t4\"]",
+              {
+                "key": "[\"pf67805ce5610a5c1f4fd5229ef682e89\",\"t4\"]",
+                "mode": "warning-compact",
+                "left": 178,
+                "top": 98,
+                "width": 64,
+                "height": 19,
+                "shortText": "! Error",
+                "displayName": "Lavender Hacker #4",
+                "duplicateIndex": 4,
+                "statusKind": "error",
+                "crowded": true,
+                "anchorDistance": 42.5,
+                "overlapped": true,
+                "priority": 5,
+                "anchorX": 210,
+                "anchorY": 150
+              }
+            ],
+            [
+              "[\"p790cace8b3a7f7c891ae0b19ba45e6d8\",\"t5\"]",
+              {
+                "key": "[\"p790cace8b3a7f7c891ae0b19ba45e6d8\",\"t5\"]",
+                "mode": "minimal",
+                "left": 255,
+                "top": 129,
+                "width": 36,
+                "height": 18,
+                "shortText": "",
+                "displayName": "Sakura Mage #1",
+                "duplicateIndex": 1,
+                "statusKind": "working",
+                "crowded": true,
+                "anchorDistance": 65.6,
+                "overlapped": false,
+                "priority": 2,
+                "anchorX": 233,
+                "anchorY": 86
+              }
+            ],
+            [
+              "[\"p7d2c0c35537cf979c4e34f0f1825d65e\",\"t1h\"]",
+              {
+                "key": "[\"p7d2c0c35537cf979c4e34f0f1825d65e\",\"t1h\"]",
+                "mode": "minimal",
+                "left": 289,
+                "top": 105,
+                "width": 36,
+                "height": 18,
+                "shortText": "",
+                "displayName": "Thunder Kimono #2",
+                "duplicateIndex": 2,
+                "statusKind": "working",
+                "crowded": true,
+                "anchorDistance": 32.8,
+                "overlapped": false,
+                "priority": 2,
+                "anchorX": 281,
+                "anchorY": 94
+              }
+            ],
+            [
+              "[\"p85c2ca8a561be54beed7fd3914626735\",\"t13\"]",
+              {
+                "key": "[\"p85c2ca8a561be54beed7fd3914626735\",\"t13\"]",
+                "mode": "indicator",
+                "left": 156,
+                "top": 130,
+                "width": 14,
+                "height": 14,
+                "shortText": "",
+                "displayName": "Sakura Mage #2",
+                "duplicateIndex": 2,
+                "statusKind": "working",
+                "crowded": true,
+                "anchorDistance": 60.5,
+                "overlapped": false,
+                "priority": 2,
+                "anchorX": 213,
+                "anchorY": 103
+              }
+            ],
+            [
+              "[\"p99627d565caf28b61fd001d44197ff8e\",\"t1c\"]",
+              {
+                "key": "[\"p99627d565caf28b61fd001d44197ff8e\",\"t1c\"]",
+                "mode": "minimal",
+                "left": 98,
+                "top": 162,
+                "width": 36,
+                "height": 18,
+                "shortText": "",
+                "displayName": "Sakura Mage #3",
+                "duplicateIndex": 3,
+                "statusKind": "working",
+                "crowded": true,
+                "anchorDistance": 55.7,
+                "overlapped": false,
+                "priority": 2,
+                "anchorX": 136,
+                "anchorY": 119
+              }
+            ],
+            [
+              "[\"pa2f88915a07b9b74bd94ce2cd7b36670\",\"t17\"]",
+              {
+                "key": "[\"pa2f88915a07b9b74bd94ce2cd7b36670\",\"t17\"]",
+                "mode": "minimal",
+                "left": 291,
+                "top": 83,
+                "width": 36,
+                "height": 18,
+                "shortText": "",
+                "displayName": "Thunder Kimono #3",
+                "duplicateIndex": 3,
+                "statusKind": "working",
+                "crowded": true,
+                "anchorDistance": 28.1,
+                "overlapped": false,
+                "priority": 2,
+                "anchorX": 281,
+                "anchorY": 94
+              }
+            ],
+            [
+              "[\"pdd0b518b7bd7daf89d77c4cb4a2d6684\",\"t9\"]",
+              {
+                "key": "[\"pdd0b518b7bd7daf89d77c4cb4a2d6684\",\"t9\"]",
+                "mode": "minimal",
+                "left": 297,
+                "top": 131,
+                "width": 36,
+                "height": 18,
+                "shortText": "",
+                "displayName": "Thunder Kimono #4",
+                "duplicateIndex": 4,
+                "statusKind": "working",
+                "crowded": true,
+                "anchorDistance": 57.2,
+                "overlapped": false,
+                "priority": 2,
+                "anchorX": 281,
+                "anchorY": 94
+              }
+            ],
+            [
+              "[\"pfc0c8ad4337200596854f9f20cd1e985\",\"t1n\"]",
+              {
+                "key": "[\"pfc0c8ad4337200596854f9f20cd1e985\",\"t1n\"]",
+                "mode": "indicator",
+                "left": 79,
+                "top": 158,
+                "width": 14,
+                "height": 14,
+                "shortText": "",
+                "displayName": "Sakura Mage #4",
+                "duplicateIndex": 4,
+                "statusKind": "working",
+                "crowded": true,
+                "anchorDistance": 67.9,
+                "overlapped": false,
+                "priority": 2,
+                "anchorX": 136,
+                "anchorY": 119
+              }
+            ],
+            [
+              "[\"p76b3dbb30d87074f935d994ee51deb24\",\"t1p\"]",
+              {
+                "key": "[\"p76b3dbb30d87074f935d994ee51deb24\",\"t1p\"]",
+                "mode": "minimal",
+                "left": 108,
+                "top": 4,
+                "width": 36,
+                "height": 18,
+                "shortText": "",
+                "displayName": "Nao Star #3",
+                "duplicateIndex": 3,
+                "statusKind": "idle",
+                "crowded": true,
+                "anchorDistance": 67.5,
+                "overlapped": false,
+                "priority": 1,
+                "anchorX": 140,
+                "anchorY": 79
+              }
+            ]
+          ],
+          "labelMode": "minimal"
+        }
+      }
+    },
+    {
+      "source": "diagnostic-trace/trace-transition-n32-t1/result.json",
+      "input": {
+        "projected": [
+          {
+            "key": "[\"p5703b7a70208512b69ba71f6a24f8824\",\"t2\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p79002f92a2177ea4d26e99f67d0fac66\",\"t1\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pd4fb041b98c2932ec7041d07a8c64dcf\",\"t13\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pf11cea2e9494e1e5c81c962df3a90a5b\",\"t1f\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 56,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p46b57911947a67f7d2db86e17fd3ac0a\",\"t1q\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p64e03094add07fa2dd15b47f185e1141\",\"t5\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pe229d94e457c1d522ec4e632fe53eec5\",\"t11\"]",
+            "visible": true,
+            "screenX": 140,
+            "screenY": 79,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p4e14504dd11c4fc4042e1353787f138f\",\"t17\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc777abcada4baa602ba269324b7a5950\",\"t3\"]",
+            "visible": true,
+            "screenX": 233,
+            "screenY": 86,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p78e133cba0104ef2ecadb40e0982356d\",\"t1p\"]",
+            "visible": true,
+            "screenX": 190,
+            "screenY": 89,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p738290d38f0bdab0b03894e5db1aaf5a\",\"t10\"]",
+            "visible": true,
+            "screenX": 237,
+            "screenY": 93,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p1d9c473a1b60d6614b45ebe1d3700b7d\",\"t6\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p50a5fd491e6cdab01d915d5474c4831b\",\"t1n\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p76b63b02d41ec3a1ce80b912e44a3444\",\"t1j\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc7eb4b260cb0bfc446d780b120eaab3c\",\"t8\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"peb8f0fa7fdfdbba691d20f9c3f985054\",\"t1k\"]",
+            "visible": true,
+            "screenX": 281,
+            "screenY": 94,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p190d3570b356cb537d4c4027bdf9de58\",\"t15\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p522ec3dc164190876431623a7dcd6d5d\",\"t1m\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pcb45fc2321a56f4f3eeeb06c94462427\",\"t18\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pec33adcc5a66f36a8ac2a2e0bd8b282f\",\"t16\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 103,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pc24955185c335f1a39e6195e1a1975ed\",\"t1d\"]",
+            "visible": true,
+            "screenX": 213,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p3b13f618c1ccfb1ea337f4eaea8be4b3\",\"t1h\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p6465042525f6655a6bceb0aa94d964d0\",\"t9\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pa036d1be0e3ac3b6831876c49b7aeb72\",\"t12\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pd88490b3b82af211d3049d7a0542c3e1\",\"t1g\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pfc468b90769b370007d1fb125908c01a\",\"t1r\"]",
+            "visible": true,
+            "screenX": 136,
+            "screenY": 119,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pea9ea46b4b2ed957b3c061503720a6dd\",\"t14\"]",
+            "visible": true,
+            "screenX": 220,
+            "screenY": 137,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p3243cc51cb2b18fa720ca608b876f6c3\",\"t1b\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p603ffc4f3ae92571e1a8e8dc0898eb7c\",\"t19\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"p8f68a0b6583b10cdafdd6655a67f9a23\",\"t4\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pd57002fc8da22968269cd10852cd83eb\",\"t1c\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          },
+          {
+            "key": "[\"pfbbda8962bdfbe1ae8107e15827ce185\",\"t7\"]",
+            "visible": true,
+            "screenX": 210,
+            "screenY": 150,
+            "aboard": false,
+            "swimming": false
+          }
+        ],
+        "workers": [
+          [
+            "[\"p79002f92a2177ea4d26e99f67d0fac66\",\"t1\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p5703b7a70208512b69ba71f6a24f8824\",\"t2\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc777abcada4baa602ba269324b7a5950\",\"t3\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p8f68a0b6583b10cdafdd6655a67f9a23\",\"t4\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p64e03094add07fa2dd15b47f185e1141\",\"t5\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p1d9c473a1b60d6614b45ebe1d3700b7d\",\"t6\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pfbbda8962bdfbe1ae8107e15827ce185\",\"t7\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc7eb4b260cb0bfc446d780b120eaab3c\",\"t8\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p6465042525f6655a6bceb0aa94d964d0\",\"t9\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p738290d38f0bdab0b03894e5db1aaf5a\",\"t10\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pe229d94e457c1d522ec4e632fe53eec5\",\"t11\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pa036d1be0e3ac3b6831876c49b7aeb72\",\"t12\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pd4fb041b98c2932ec7041d07a8c64dcf\",\"t13\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pea9ea46b4b2ed957b3c061503720a6dd\",\"t14\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p190d3570b356cb537d4c4027bdf9de58\",\"t15\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pec33adcc5a66f36a8ac2a2e0bd8b282f\",\"t16\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p4e14504dd11c4fc4042e1353787f138f\",\"t17\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pcb45fc2321a56f4f3eeeb06c94462427\",\"t18\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p603ffc4f3ae92571e1a8e8dc0898eb7c\",\"t19\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p3243cc51cb2b18fa720ca608b876f6c3\",\"t1b\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pd57002fc8da22968269cd10852cd83eb\",\"t1c\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pc24955185c335f1a39e6195e1a1975ed\",\"t1d\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pf11cea2e9494e1e5c81c962df3a90a5b\",\"t1f\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pd88490b3b82af211d3049d7a0542c3e1\",\"t1g\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p3b13f618c1ccfb1ea337f4eaea8be4b3\",\"t1h\"]",
+            {
+              "displayName": "Thunder Kimono",
+              "character": {
+                "id": "thunder",
+                "name": "Thunder Kimono"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p76b63b02d41ec3a1ce80b912e44a3444\",\"t1j\"]",
+            {
+              "displayName": "Solar Lantern",
+              "character": {
+                "id": "golden",
+                "name": "Solar Lantern"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"peb8f0fa7fdfdbba691d20f9c3f985054\",\"t1k\"]",
+            {
+              "displayName": "Amber Swordplay",
+              "character": {
+                "id": "amber",
+                "name": "Amber Swordplay"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p522ec3dc164190876431623a7dcd6d5d\",\"t1m\"]",
+            {
+              "displayName": "Lavender Hacker",
+              "character": {
+                "id": "lavender",
+                "name": "Lavender Hacker"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p50a5fd491e6cdab01d915d5474c4831b\",\"t1n\"]",
+            {
+              "displayName": "Sakura Mage",
+              "character": {
+                "id": "sakura",
+                "name": "Sakura Mage"
+              },
+              "status": {
+                "kind": "working",
+                "label": "Working"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p78e133cba0104ef2ecadb40e0982356d\",\"t1p\"]",
+            {
+              "displayName": "Nao Star",
+              "character": {
+                "id": "nao-star",
+                "name": "Nao Star"
+              },
+              "status": {
+                "kind": "idle",
+                "label": "Idle"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"p46b57911947a67f7d2db86e17fd3ac0a\",\"t1q\"]",
+            {
+              "displayName": "Luna Moon",
+              "character": {
+                "id": "luna-moon",
+                "name": "Luna Moon"
+              },
+              "status": {
+                "kind": "blocked",
+                "label": "Blocked"
+              },
+              "active": false,
+              "hovered": false
+            }
+          ],
+          [
+            "[\"pfc468b90769b370007d1fb125908c01a\",\"t1r\"]",
+            {
+              "displayName": "Prism Hanfu",
+              "character": {
+                "id": "prism-hanfu",
+                "name": "Prism Hanfu"
+              },
+              "status": {
+                "kind": "error",
+                "label": "Error"
+              },
+              "active": true,
+              "hovered": false
+            }
+          ]
+        ],
+        "options": {
+          "stageWidth": 437,
+          "stageHeight": 282,
+          "spriteSize": 31,
+          "tileW": 96,
+          "zoom": 0.5,
+          "occupiedRects": [],
+          "hudBounds": [
+            {
+              "x": 8,
+              "y": 8,
+              "w": 32,
+              "h": 32
+            },
+            {
+              "x": 341,
+              "y": 8,
+              "w": 88,
+              "h": 32
+            },
+            {
+              "x": 8,
+              "y": 242,
+              "w": 68,
+              "h": 32
+            },
+            {
+              "x": 397,
+              "y": 242,
+              "w": 32,
+              "h": 32
+            }
+          ],
+          "previousLabels": [],
+          "labelMode": "minimal"
+        }
+      }
+    }
+  ]
+}

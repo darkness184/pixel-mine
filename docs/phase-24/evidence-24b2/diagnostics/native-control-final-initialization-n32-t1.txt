@@ -1,0 +1,23 @@
+This view could not be re-rendered
+
+
+
+interrupted
+
+    at rectOverlapArea (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=5:310:1)
+
+    at <anonymous> (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=5:584:52)
+
+    at some (native)
+
+    at tryPlace (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=5:584:31)
+
+    at layoutStageLabels (\\?\<isolated-profile>\mods\pixel-mine\world-ui-layout.js?v=5:643:31)
+
+    at worldStageScene (\\?\<isolated-profile>\mods\pixel-mine\scene.js?v=5:1215:44)
+
+    at mineWorld (\\?\<isolated-profile>\mods\pixel-mine\main.js?v=5:2088:45)
+
+    at mineView (\\?\<isolated-profile>\mods\pixel-mine\main.js?v=5:2312:54)
+
+    at render (\\?\<isolated-profile>\mods\pixel-mine\main.js?v=5:2359:58)

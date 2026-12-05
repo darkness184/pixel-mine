@@ -4,6 +4,30 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
+## Phase 24B.2 — Equivalent label optimization, native integration blocked (2026-12-06)
+
+On `feat/performance-baseline` from approved `fdb7c02`, the label solver now reuses
+geometry and performs an exact row/interval broad phase. Only production file
+changed: `mods/pixel-mine/world-ui-layout.js`. Native failing-fixture medians improve
+**81.3–85.6%**; 206 differential fixtures, temporal updates and 500 HUD cases preserve
+the original outputs. No visual reduction, count cap, Card virtualization or new
+production timer/dependency/artwork.
+
+**Native acceptance is incomplete.** Dense Worlds recover and display all actors,
+but startup and some warm Render calls still interrupt. Additional diagnostic
+stacks reach workplace planning before labels. Most new samples are background/
+mixed visibility, with gap/drift/intervention exclusions; no new universal or
+foreground capacity boundary is claimed. Posted drag remains unverified after
+matched control/candidate misses. See [report](phase-24/LABELS-24B2.md) and
+[handoff](phase-24/HANDOFF.md) before further optimization or installation.
+
+Validation passes: 540 Node, four detector, 20 benchmark-tool tests, 55 syntax,
+eight characters, six native mod checks, 114 unchanged runtime PNGs, sixteen themes,
+five timer sites and deterministic public packaging. Candidate:203 files /
+17,586,169 bytes, SHA-256 `C415612D6A33D4C101CB0EE902C2DE084653B71CC28950BBD778A95126427481`.
+All earlier evidence, published RC.5 artifacts, marketing and personal runtime are
+preserved. Local review only; no push, publication or personal installation.
+
 ## Phase 24B.1 — Dense World investigation, implementation review pending (2026-12-05)
 
 The owner approved 24A `99c4a0b`. On `feat/performance-baseline`, the unchanged RC.5
