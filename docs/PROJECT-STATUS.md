@@ -4,6 +4,31 @@ This is the canonical engineering status document for **Pixel Mine for Herdr** (
 
 ---
 
+## Final poster published — Task 23M.5 (2026-12-05)
+
+The owner-approved authentic Sakura Neon poster (`787a5a5`) is now the primary
+[GitHub README hero](https://github.com/darkness184/pixel-mine) at marketing publication
+commit `9e293f0798f2708e508ced1c0ec4dc9086699fb9`. Exact approved PNG SHA-256:
+`A0E27D890E985FCF75DCA3BAD18985D71C974FEF1918ABB834184A2822F02869`.
+No design/pixel changes. [CI 47478250272](https://github.com/darkness184/pixel-mine/actions/runs/47478250272)
+passed; GitHub-rendered README, public poster bytes, all existing media/Star/install
+links and retained feature showcases verified. Full report: [MARKETING-23M5.md](phase-23/MARKETING-23M5.md).
+
+**Gallery policy unconfirmed, native preview retained deliberately.** Official guidance
+does not explicitly settle promotional compositions. Root PNG stays `136CBA9F...FEFB32`;
+the live index at `2026-12-05T04:00:15.513Z` confirms that native preview and approved
+description at `4262da8`. No poster Gallery upload/refresh was attempted. A concise
+[clarification draft](upstream/gallery-composition-policy-draft.md) awaits separate
+owner approval; it and the Star-button request are unsubmitted. No duplicate entry.
+
+Fresh 536 Node tests, four detector tests, 55 syntax checks, eight strict characters,
+three source native checks and deterministic packaging/privacy gates pass. Zero runtime
+changes; 114 PNG digests, sixteen themes, five timers and immutable published RC.5
+tag/assets preserved. Marketing images remain outside runtime archives. This closure
+is documentation-only, separate from the marketing content and RC.5 release commits.
+No personal Herdr changes or host updates. **Ready for separately authorized Phase 24;
+no performance implementation has begun.** Older blocks below are historical.
+
 ## Marketing published — Task 23M.3 (2026-12-04)
 
 Owner-approved marketing checkpoint `97b6158` and Candidate A are published at
