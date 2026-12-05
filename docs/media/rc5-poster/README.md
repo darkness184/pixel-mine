@@ -1,6 +1,6 @@
 # Authentic Premium Gallery Poster — Task 23M.4
 
-**Owner-review candidate only. Root `preview.png` is unchanged. Nothing pushed or published.**
+**Owner approved checkpoint `787a5a5` for the primary GitHub README hero (Task 23M.5). The poster remains a promotional composition. Gallery permission is unconfirmed, so root `preview.png` retains the existing native screenshot. See the current Phase 23 handoff for publication verification.**
 
 | File | Dimensions | Purpose |
 | --- | --- | --- |
