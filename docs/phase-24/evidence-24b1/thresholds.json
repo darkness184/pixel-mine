@@ -1,0 +1,1646 @@
+{
+  "definition": "Control-only, full snapshot rows. At least 3 trials, all eligible for healthy; lowestReproduced requires at least 2 fallbacks in at least 3 trials. Blocked attempts retained separately. These are bounded capture results, not a universal cap.",
+  "summary": {
+    "initialization": {
+      "highestRepeatablyHealthy": 16,
+      "lowestRepeatablyInterrupted": null,
+      "lowestReproducedInterruption": 24,
+      "lowestObservedInterruption": 20,
+      "mixedCounts": [
+        20,
+        24
+      ],
+      "counts": {
+        "16": {
+          "trials": 3,
+          "eligible": 3,
+          "fallback": 0
+        },
+        "20": {
+          "trials": 4,
+          "eligible": 3,
+          "fallback": 1
+        },
+        "24": {
+          "trials": 3,
+          "eligible": 1,
+          "fallback": 2
+        },
+        "28": {
+          "trials": 1,
+          "eligible": 0,
+          "fallback": 1
+        },
+        "32": {
+          "trials": 1,
+          "eligible": 0,
+          "fallback": 1
+        }
+      }
+    },
+    "transition": {
+      "highestRepeatablyHealthy": 20,
+      "lowestRepeatablyInterrupted": null,
+      "lowestReproducedInterruption": 24,
+      "lowestObservedInterruption": 24,
+      "mixedCounts": [
+        24
+      ],
+      "counts": {
+        "16": {
+          "trials": 2,
+          "eligible": 2,
+          "fallback": 0
+        },
+        "20": {
+          "trials": 5,
+          "eligible": 5,
+          "fallback": 0
+        },
+        "24": {
+          "trials": 4,
+          "eligible": 1,
+          "fallback": 3
+        },
+        "28": {
+          "trials": 2,
+          "eligible": 0,
+          "fallback": 2
+        },
+        "32": {
+          "trials": 1,
+          "eligible": 0,
+          "fallback": 1
+        }
+      }
+    }
+  },
+  "controlRows": [
+    {
+      "dataset": "control-scout-v3",
+      "case": "control-transition-n16-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 16,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 39.32095815526373,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 16,
+      "currentSpaceAgents": 16,
+      "actors": 16,
+      "visibleActors": 16,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-scout-v3",
+      "case": "control-transition-n20-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 60.674943530328854,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-scout-v3",
+      "case": "control-transition-n24-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 67.96499096964173,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-initialization-n16-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 16,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 47.003157037248236,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 16,
+      "currentSpaceAgents": 16,
+      "actors": 16,
+      "visibleActors": 16,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-initialization-n20-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 70.95959217403328,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-transition-n16-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 16,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 51.2991913414222,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 16,
+      "currentSpaceAgents": 16,
+      "actors": 16,
+      "visibleActors": 16,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-transition-n20-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 54.68608864322512,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-transition-n28-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 28,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 71.2202798058538,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 28,
+      "currentSpaceAgents": 28,
+      "actors": 28,
+      "visibleActors": 28,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n20-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 58.72204252670602,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n20-t2",
+      "variant": "control",
+      "path": "initialization",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 70.04926735279233,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n20-t3",
+      "variant": "control",
+      "path": "initialization",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 67.44437864697875,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n24-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 69.52986519684643,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n24-t2",
+      "variant": "control",
+      "path": "initialization",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 68.09528686244573,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n24-t3",
+      "variant": "control",
+      "path": "initialization",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 67.31572420239688,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n20-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 64.06031554326952,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n20-t2",
+      "variant": "control",
+      "path": "transition",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 61.19658309113915,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n20-t3",
+      "variant": "control",
+      "path": "transition",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 62.1068876191523,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n24-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 66.79404961169261,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n24-t2",
+      "variant": "control",
+      "path": "transition",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 66.40262497004873,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n24-t3",
+      "variant": "control",
+      "path": "transition",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 70.7015778138133,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-floor",
+      "case": "control-initialization-n16-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 16,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 48.53440942676048,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 16,
+      "currentSpaceAgents": 16,
+      "actors": 16,
+      "visibleActors": 16,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5312805193313035
+        },
+        "afterWarmup": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5280059746079163
+        },
+        "afterSample": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5281208709140001
+        }
+      }
+    },
+    {
+      "dataset": "control-floor",
+      "case": "control-initialization-n16-t2",
+      "variant": "control",
+      "path": "initialization",
+      "count": 16,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 58.29951687925035,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 16,
+      "currentSpaceAgents": 16,
+      "actors": 16,
+      "visibleActors": 16,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5201930257942207
+        },
+        "afterWarmup": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5191589590394668
+        },
+        "afterSample": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5197908887229276
+        }
+      }
+    },
+    {
+      "dataset": "control-top",
+      "case": "control-initialization-n28-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 28,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 71.35128883137125,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 28,
+      "currentSpaceAgents": 28,
+      "actors": 28,
+      "visibleActors": 28,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-top",
+      "case": "control-initialization-n32-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 32,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 72.13313786058745,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 32,
+      "currentSpaceAgents": 32,
+      "actors": 32,
+      "visibleActors": 32,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-top",
+      "case": "control-transition-n28-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 28,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 71.87234371795753,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 28,
+      "currentSpaceAgents": 28,
+      "actors": 28,
+      "visibleActors": 28,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-top",
+      "case": "control-transition-n32-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 32,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 74.475076123076,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 32,
+      "currentSpaceAgents": 32,
+      "actors": 32,
+      "visibleActors": 32,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    }
+  ],
+  "allRows": [
+    {
+      "dataset": "control-scout-v3",
+      "case": "control-transition-n16-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 16,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 39.32095815526373,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 16,
+      "currentSpaceAgents": 16,
+      "actors": 16,
+      "visibleActors": 16,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-scout-v3",
+      "case": "control-transition-n20-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 60.674943530328854,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-scout-v3",
+      "case": "control-transition-n24-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 67.96499096964173,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-initialization-n16-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 16,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 47.003157037248236,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 16,
+      "currentSpaceAgents": 16,
+      "actors": 16,
+      "visibleActors": 16,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-initialization-n20-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 70.95959217403328,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-initialization-n24-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": true,
+      "exclusions": [
+        "harness-transport-or-setup",
+        "native-fallback"
+      ],
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-initialization-n28-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 28,
+      "diagnostic": false,
+      "blocked": true,
+      "exclusions": [
+        "harness-transport-or-setup",
+        "native-fallback"
+      ],
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-initialization-n32-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 32,
+      "diagnostic": false,
+      "blocked": true,
+      "exclusions": [
+        "harness-transport-or-setup",
+        "native-fallback"
+      ],
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-transition-n16-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 16,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 51.2991913414222,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 16,
+      "currentSpaceAgents": 16,
+      "actors": 16,
+      "visibleActors": 16,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-transition-n20-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 54.68608864322512,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-transition-n24-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": true,
+      "exclusions": [
+        "harness-transport-or-setup"
+      ]
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-transition-n28-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 28,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 71.2202798058538,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 28,
+      "currentSpaceAgents": 28,
+      "actors": 28,
+      "visibleActors": 28,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-edge",
+      "case": "control-transition-n32-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 32,
+      "diagnostic": false,
+      "blocked": true,
+      "exclusions": [
+        "harness-transport-or-setup"
+      ]
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n20-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 58.72204252670602,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n20-t2",
+      "variant": "control",
+      "path": "initialization",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 70.04926735279233,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n20-t3",
+      "variant": "control",
+      "path": "initialization",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 67.44437864697875,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n24-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 69.52986519684643,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n24-t2",
+      "variant": "control",
+      "path": "initialization",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 68.09528686244573,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-initialization-n24-t3",
+      "variant": "control",
+      "path": "initialization",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 67.31572420239688,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n20-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 64.06031554326952,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n20-t2",
+      "variant": "control",
+      "path": "transition",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 61.19658309113915,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n20-t3",
+      "variant": "control",
+      "path": "transition",
+      "count": 20,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 62.1068876191523,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 20,
+      "currentSpaceAgents": 20,
+      "actors": 20,
+      "visibleActors": 20,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n24-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 66.79404961169261,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n24-t2",
+      "variant": "control",
+      "path": "transition",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 66.40262497004873,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": "endpoint only"
+    },
+    {
+      "dataset": "control-confirm",
+      "case": "control-transition-n24-t3",
+      "variant": "control",
+      "path": "transition",
+      "count": 24,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 70.7015778138133,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 24,
+      "currentSpaceAgents": 24,
+      "actors": 24,
+      "visibleActors": 24,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-floor",
+      "case": "control-initialization-n16-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 16,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 48.53440942676048,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 16,
+      "currentSpaceAgents": 16,
+      "actors": 16,
+      "visibleActors": 16,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5312805193313035
+        },
+        "afterWarmup": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5280059746079163
+        },
+        "afterSample": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5281208709140001
+        }
+      }
+    },
+    {
+      "dataset": "control-floor",
+      "case": "control-initialization-n16-t2",
+      "variant": "control",
+      "path": "initialization",
+      "count": 16,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [],
+      "cpuOneCorePercent": 58.29951687925035,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 16,
+      "currentSpaceAgents": 16,
+      "actors": 16,
+      "visibleActors": 16,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5201930257942207
+        },
+        "afterWarmup": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5191589590394668
+        },
+        "afterSample": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.5197908887229276
+        }
+      }
+    },
+    {
+      "dataset": "control-top",
+      "case": "control-initialization-n28-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 28,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 71.35128883137125,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 28,
+      "currentSpaceAgents": 28,
+      "actors": 28,
+      "visibleActors": 28,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-top",
+      "case": "control-initialization-n32-t1",
+      "variant": "control",
+      "path": "initialization",
+      "count": 32,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 72.13313786058745,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 32,
+      "currentSpaceAgents": 32,
+      "actors": 32,
+      "visibleActors": 32,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-top",
+      "case": "control-transition-n28-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 28,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 71.87234371795753,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 28,
+      "currentSpaceAgents": 28,
+      "actors": 28,
+      "visibleActors": 28,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "control-top",
+      "case": "control-transition-n32-t1",
+      "variant": "control",
+      "path": "transition",
+      "count": 32,
+      "diagnostic": false,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 74.475076123076,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 32,
+      "currentSpaceAgents": 32,
+      "actors": 32,
+      "visibleActors": 32,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "trace-first",
+      "case": "trace-transition-n32-t1",
+      "variant": "trace",
+      "path": "transition",
+      "count": 32,
+      "diagnostic": true,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 70.93462005443145,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 32,
+      "currentSpaceAgents": 32,
+      "actors": 32,
+      "visibleActors": 32,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": "endpoint only",
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "diagnostic-cached-label-layout",
+      "case": "cached-label-layout-transition-n32-t1",
+      "variant": "cached-label-layout",
+      "path": "transition",
+      "count": 32,
+      "diagnostic": true,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 49.060918275980484,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 32,
+      "currentSpaceAgents": 32,
+      "actors": 32,
+      "visibleActors": 32,
+      "renderedWorldAtEnd": true,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.46159590969150344
+        },
+        "afterSample": {
+          "verdict": "world-color-evidence; human-review-required",
+          "blueFraction": 0.46176825415062905
+        }
+      }
+    },
+    {
+      "dataset": "diagnostic-no-actor-visuals",
+      "case": "no-actor-visuals-transition-n32-t1",
+      "variant": "no-actor-visuals",
+      "path": "transition",
+      "count": 32,
+      "diagnostic": true,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 71.0904769943967,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 32,
+      "currentSpaceAgents": 32,
+      "actors": 32,
+      "visibleActors": 32,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "diagnostic-no-aura",
+      "case": "no-aura-transition-n32-t1",
+      "variant": "no-aura",
+      "path": "transition",
+      "count": 32,
+      "diagnostic": true,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 74.21461773010061,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 32,
+      "currentSpaceAgents": 32,
+      "actors": 32,
+      "visibleActors": 32,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "diagnostic-no-label-visuals",
+      "case": "no-label-visuals-transition-n32-t1",
+      "variant": "no-label-visuals",
+      "path": "transition",
+      "count": 32,
+      "diagnostic": true,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 71.87054833822447,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 32,
+      "currentSpaceAgents": 32,
+      "actors": 32,
+      "visibleActors": 32,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "diagnostic-primed-label-layout",
+      "case": "primed-label-layout-transition-n32-t1",
+      "variant": "primed-label-layout",
+      "path": "transition",
+      "count": 32,
+      "diagnostic": true,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 73.2793989624167,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 32,
+      "currentSpaceAgents": 32,
+      "actors": 32,
+      "visibleActors": 32,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    },
+    {
+      "dataset": "diagnostic-trace",
+      "case": "trace-transition-n32-t1",
+      "variant": "trace",
+      "path": "transition",
+      "count": 32,
+      "diagnostic": true,
+      "blocked": false,
+      "exclusions": [
+        "native-fallback"
+      ],
+      "cpuOneCorePercent": 70.30962152407186,
+      "osForegroundFraction": 1.0,
+      "hostActiveBefore": true,
+      "hostActiveAfter": true,
+      "globalAgents": 32,
+      "currentSpaceAgents": 32,
+      "actors": 32,
+      "visibleActors": 32,
+      "renderedWorldAtEnd": false,
+      "phaseCaptures": {
+        "start": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterWarmup": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        },
+        "afterSample": {
+          "verdict": "render-fallback",
+          "amberLineY": 375
+        }
+      },
+      "copyDetailsVerified": true
+    }
+  ]
+}

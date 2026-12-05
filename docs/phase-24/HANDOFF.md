@@ -1,5 +1,48 @@
 # Phase 24 handoff
 
+## Task 24B.1 — Dense World failure characterized (2026-12-05)
+
+- Owner approved the qualified 24A baseline `99c4a0b`. Same branch
+  `feat/performance-baseline`; no production implementation changes. Find this
+  local checkpoint via `git log -1 --format=%H -- docs/phase-24/DENSE-WORLD-24B1.md`.
+- [Investigation](DENSE-WORLD-24B1.md): native Copy details in unchanged RC.5 points
+  to `layoutStageLabels → tryPlace` radial rectangle checks. Release-source Render/
+  Layout deadline is 50 ms; same-input native Task replay takes 73–81 ms with an
+  empty previous-label Map, 51–60 ms with the returned Map. High-confidence cause:
+  label collision search exhausts the render deadline, not a verified GPU/node cap.
+- 26 full control rows, five partial control attempts and seven diagnostics retained
+  separately. All full control sample windows are OS-foreground fraction 1.0 with
+  active host endpoints, measured DPI 150%, Desktop 0.1.20/core CLI 0.1.23 and fixed
+  approved geometry/effects. At least three fresh confirmation trials per path at
+  20/24 agents. Highest no-observed-failure count with ≥3 trials: transition 20,
+  initialization 16. Lowest observed failure 20 initialization; failure reproduces
+  at 24 in ≥2/3 trials for both paths. This is not a universal capacity threshold.
+- Diagnostic cached label output lets all 32 actor sprites build successfully;
+  restoring live solving interrupts again. Static labels/removing visuals are not
+  production fixes or approved optimizations. Interrupted timings are excluded.
+- [Card feasibility](CARD-VIRTUALIZATION-24B1.md): World builds zero Cards; native
+  scrolling still builds 32 Cards/render. Scroll geometry and native lazy ranges
+  are verified. Inline handlers/state are refused, but pre-created retained child
+  rows work with separate controls and a tracked Enter target. Full Card keyboard
+  deduplication/dropdowns/lifecycle need a future prototype; no virtualization now.
+- Fresh **536 Node / four detector / seven preserved plus seven new benchmark tests**,
+  55 syntax, eight strict characters, six source/extracted native checks, 114 PNGs,
+  sixteen themes, five timer sites, panorama and deterministic packaging/privacy
+  gates pass. 24A evidence hashes are unchanged. Public package remains 203 files /
+  17,585,367 bytes / `7D9137C6...C703C2B6`; published RC.5 ZIP/tag remain untouched.
+- Evidence: [manifest](evidence-24b1/manifest.json), raw results, threshold JSON,
+  trial CSV, native passing/interrupted/diagnostic captures and Copy details.
+  Consolidated local review ZIP: `scratch/phase24b1/Task-24B1-owner-review.zip`.
+  It is review evidence, not a runtime installer. Earlier failed harness/probe
+  attempts remain local, excluded or explicitly labelled; no physical input/FPS
+  or zero-lifetime-host-errors claim is made.
+- Recommend owner-approved 24B.2 label-search optimization first, preserving exact
+  priorities, warnings, bounds, temporal stability and all actor behavior. Separate
+  Card retained-row proposal is ready for review. No personal runtime changes,
+  host updates, paid requests, agent caps, art changes, push or publication.
+
+**24B.1 COMPLETE — DENSE WORLD FAILURE CHARACTERIZED, OPTIMIZATION PLAN READY**
+
 ## Task 24A — Measurement checkpoint (2026-12-05)
 
 - Branch: `feat/performance-baseline`, based exactly on public main

@@ -1,0 +1,148 @@
+{
+  "baseline": "99c4a0b52c71a1d81f097929bf276702c11edd27",
+  "runtime": "da378aeceac07a8ff7537a89dfa9b532bfcdd19a",
+  "upstreamSourceTag": "v0.1.20",
+  "upstreamSourceCommit": "4db83ff8e282aa4fb2fbfb35b7b3b9b302dd525e",
+  "entries": [
+    {
+      "path": "cards-scrolled.png",
+      "bytes": 425785,
+      "sha256": "07C27ED97EF292F63B36AAFB808F93D2E3A4485EA3BB15E70861D30E855ADD51"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 368366,
+      "sha256": "013E878B2202E07F2705FAB22EFA47537A8A396F3C7AA52A365E89CB45C33C51"
+    },
+    {
+      "path": "control-16.png",
+      "bytes": 651106,
+      "sha256": "74FE60A4CF89A4F9DCDB611B911D5098996489CE84087C54A329E3D03C1FF82C"
+    },
+    {
+      "path": "control-32-interrupted.png",
+      "bytes": 487491,
+      "sha256": "162D72D298F687C7E6ADAF9E5FB735E60CDB62A25B07B6E0EB69ABC20EDBBBFC"
+    },
+    {
+      "path": "diagnostic-32-cached.png",
+      "bytes": 640964,
+      "sha256": "4EDB92D3B2526084C18969F446BAA4BC602BE3E24168D6A5B24F4829C2BBBBD6"
+    },
+    {
+      "path": "diagnostics/control-confirm-control-initialization-n20-t2.txt",
+      "bytes": 546,
+      "sha256": "41B8CA1BBDAE344F04BF810ECA3B2FE1FCC22945EE2D65B30E63F29F671F2FD3"
+    },
+    {
+      "path": "diagnostics/control-confirm-control-initialization-n24-t1.txt",
+      "bytes": 751,
+      "sha256": "71D3BF13939EB4245B3A7EA71E9602140004F8AF43A490BF77DA337071C22E98"
+    },
+    {
+      "path": "diagnostics/control-confirm-control-initialization-n24-t3.txt",
+      "bytes": 750,
+      "sha256": "4E22F02AC8D73B825386BEA2322485604DAD060122956A234ED11A21786216BA"
+    },
+    {
+      "path": "diagnostics/control-confirm-control-transition-n24-t1.txt",
+      "bytes": 751,
+      "sha256": "592F79656DBB6FEBF71CA90D38925881586A1311FF8EDD30841B156C783E2549"
+    },
+    {
+      "path": "diagnostics/control-confirm-control-transition-n24-t3.txt",
+      "bytes": 567,
+      "sha256": "4FEAA96B32804765139A998F003957941A5C6FC757B4D1E7DACBBC9D9D789AED"
+    },
+    {
+      "path": "diagnostics/control-edge-control-initialization-n24-t1.txt",
+      "bytes": 751,
+      "sha256": "92EEF480758B6385F9DCBCBEA45F51F4AB56EBAEB214184D7CBE589D04EDC21F"
+    },
+    {
+      "path": "diagnostics/control-edge-control-initialization-n28-t1.txt",
+      "bytes": 657,
+      "sha256": "571EF71DE3D5EBFE27317AF4BE4D659CBCCE7B3BF76C10FE9B02DB858ADA0193"
+    },
+    {
+      "path": "diagnostics/control-edge-control-initialization-n32-t1.txt",
+      "bytes": 567,
+      "sha256": "4FEAA96B32804765139A998F003957941A5C6FC757B4D1E7DACBBC9D9D789AED"
+    },
+    {
+      "path": "diagnostics/control-edge-control-transition-n28-t1.txt",
+      "bytes": 567,
+      "sha256": "E16CA34F2D656CC6084864860B11DC94B49FB89FCA50269C2E89FDA83DB97570"
+    },
+    {
+      "path": "diagnostics/control-top-control-initialization-n28-t1.txt",
+      "bytes": 657,
+      "sha256": "91BE8F11614CD28118D48AF933DBCF58A736EFF2D397C29C40E2BB8F307043D4"
+    },
+    {
+      "path": "diagnostics/control-top-control-initialization-n32-t1.txt",
+      "bytes": 751,
+      "sha256": "71D3BF13939EB4245B3A7EA71E9602140004F8AF43A490BF77DA337071C22E98"
+    },
+    {
+      "path": "diagnostics/control-top-control-transition-n28-t1.txt",
+      "bytes": 657,
+      "sha256": "5BEE4C65B7ADC3571A3D08ACC7F638F18D2099AA11413965364B2E8015B624A7"
+    },
+    {
+      "path": "diagnostics/control-top-control-transition-n32-t1.txt",
+      "bytes": 640,
+      "sha256": "C72D33A239D07D8CCB56BFC1C493CF33D27CF18AE00E344470BF4892FF855BB9"
+    },
+    {
+      "path": "diagnostics/diagnostic-no-actor-visuals-no-actor-visuals-transition-n32-t1.txt",
+      "bytes": 758,
+      "sha256": "350D24DEE44BA1D26EF73403CECBD1244C94E79C4B2B0643984C9F73FAFA4D34"
+    },
+    {
+      "path": "diagnostics/diagnostic-no-aura-no-aura-transition-n32-t1.txt",
+      "bytes": 758,
+      "sha256": "BDF3E7D3C0E7ED3C2158AD653F477B54889BCA7A0C0BE23910408D353AA7B18B"
+    },
+    {
+      "path": "diagnostics/diagnostic-no-label-visuals-no-label-visuals-transition-n32-t1.txt",
+      "bytes": 739,
+      "sha256": "FCADFAA5E4C9FDF98CF3912F0F875490AA01BE2B52F19C06185A34B737EEA21E"
+    },
+    {
+      "path": "diagnostics/diagnostic-primed-label-layout-primed-label-layout-transition-n32-t1.txt",
+      "bytes": 758,
+      "sha256": "EEAE262F4A4EF10C61A8EF46E0F24EB5DDF59DBC0E0CB2EC6699800125121B0E"
+    },
+    {
+      "path": "diagnostics/diagnostic-trace-trace-transition-n32-t1.txt",
+      "bytes": 758,
+      "sha256": "30E4494A794F96FFCFB16B44405AB68FD4C7D14108B9F242966AF0B728DA9D2B"
+    },
+    {
+      "path": "diagnostics/trace-first-trace-transition-n32-t1.txt",
+      "bytes": 724,
+      "sha256": "1F2FF8D269DB3C3EECBED851A5B4707820EF2C4490F0F3B0FDC155BAC1C666E5"
+    },
+    {
+      "path": "raw-results.json.gz",
+      "bytes": 1664774,
+      "sha256": "4AD228AC3E0D6E24BF40B3108DE5F544D5E554D6C25F4F3BB13E1C615B0D5536"
+    },
+    {
+      "path": "retained-rows.png",
+      "bytes": 548965,
+      "sha256": "43096372D426C077026BB02FC7DF4BDECF64E6544F732074F7EB271FC5CBF94A"
+    },
+    {
+      "path": "thresholds.json",
+      "bytes": 44889,
+      "sha256": "9F18E28DF445524A2132479968D3CA3E40DE02359DD146FC8D5E877127DCAAA7"
+    },
+    {
+      "path": "trials.csv",
+      "bytes": 5582,
+      "sha256": "5DB7C5412667E013EF45949FC969CCC7AF63F98672817CB14D269692F855AC36"
+    }
+  ]
+}
