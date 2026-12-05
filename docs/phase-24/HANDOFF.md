@@ -1,5 +1,19 @@
 # Phase 24 handoff
 
+## Task 24B.2.1 ? Planning candidate, native acceptance incomplete
+
+[Report](PLANNING-24B21.md). Workplace ranking and segment validation
+changed in world-motion-2d.js. Approved label solver stayed byte-identical.
+The deterministic planning replay improved modestly. All three candidate
+32-agent transitions still show startup fallback. The candidate trace
+recorded two incomplete stage renders and returned Render P95 of 26.30 ms.
+The corrected drag probe never reached Pressed. Physical drag and the
+rest of the acceptance matrix remain pending. Validation passed 542 Node,
+4 detector and 20 benchmark tests plus syntax, character, mod and public
+package checks. Candidate SHA-256 is
+`30FBCD6283196ED5932DA12A36EBB846269A6B66A30B86C6609D9F03DADDAB76`.
+The candidate, trial evidence and owner review are under scratch/phase24b21.
+
 ## Task 24B.2 — Label optimization candidate; native acceptance incomplete (2026-12-06)
 
 - Owner authorized the first production optimization from `fdb7c02`, on the same

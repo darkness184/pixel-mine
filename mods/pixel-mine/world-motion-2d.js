@@ -473,12 +473,22 @@ export class WorldMotion2D {
     for (const actor of this.actors.values()) {
       if (actor.workplace !== 'pending' || !actor.workplaceReady) continue;
       if (this.activeMoverCount() >= this.maxConcurrent) break;
-      const candidates = WORKPLACE_ANCHORS.filter(anchor => this.isDestinationFree(anchor, actor.key))
-        .sort((a, b) => Math.hypot(a.x - actor.x, a.y - actor.y) - Math.hypot(b.x - actor.x, b.y - actor.y));
+      const candidates = [];
+      for (const anchor of WORKPLACE_ANCHORS) {
+        if (this.isDestinationFree(anchor, actor.key)) {
+          candidates.push({ anchor, distance: Math.hypot(anchor.x - actor.x, anchor.y - actor.y) });
+        }
+      }
+      candidates.sort((a, b) => a.distance - b.distance);
       // Bound planning to the nearest available stations. Busy actors work in
       // place for the rest of the episode if every candidate is blocked.
-      const assigned = candidates.slice(0, 4).some(destination =>
-        this.planRouteTo(actor.key, destination, now, { purpose: 'workplace' }));
+      let assigned = false;
+      for (let i = 0; i < Math.min(4, candidates.length); i++) {
+        if (this.planRouteTo(actor.key, candidates[i].anchor, now, { purpose: 'workplace' })) {
+          assigned = true;
+          break;
+        }
+      }
       if (!assigned) {
         actor.workplace = 'fallback';
         this.stats.workplaceFallbacks++;
@@ -522,7 +532,10 @@ export class WorldMotion2D {
     for (let i = 1; i < result.points.length; i++) {
       const a = result.points[i - 1];
       const b = result.points[i];
-      if (!isExpandedSegmentWalkable(a.x, a.y, b.x, b.y, { step: workplace ? 2 : 4 })) {
+      // Main-island success proves the expanded check too. Keep expanded
+      // validation for failures, including routes on the hideout.
+      const mainIslandClear = workplace && isSegmentWalkable(a.x, a.y, b.x, b.y, { step: 2 });
+      if (!mainIslandClear && !isExpandedSegmentWalkable(a.x, a.y, b.x, b.y, { step: workplace ? 2 : 4 })) {
         this.stats.routeFailures++;
         actor.retries = Math.min(actor.retries + 1, 5);
         actor.nextOpportunityAt = now + this.randRange(RETRY_MIN_MS, RETRY_MAX_MS);
