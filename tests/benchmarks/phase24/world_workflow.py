@@ -1,4 +1,4 @@
-"""Disposable 24B.2 workflow observations, explicitly not performance cohorts.
+﻿"""Disposable 24B.2 workflow observations, explicitly not performance cohorts.
 
 Read-only render taps and OS-posted HWND messages are diagnostic instrumentation;
 native zoom/Space commands and canonical movement APIs set disposable fixtures.
@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 from optimized_world import OptimizedRun,verified_extract,R
 from metrics import reserve_output,classify_capture
-from win32_driver import post_move,post_click,post_click_drag_pickup,user32,WM_LBUTTONUP,pack_lparam,get_status,read_shared_safe
+from win32_driver import post_move,post_click,user32,WM_LBUTTONDOWN,WM_LBUTTONUP,WM_MOUSEMOVE,MK_LBUTTON,pack_lparam,get_status,read_shared_safe
 from test_23l4_zoom_layout import zoom as app_zoom
 
 def prepare_spread(home):
@@ -40,14 +40,22 @@ def main():
   data=read_shared_safe(n.s.home);obs=data.get('qa.e2e.obs',{});bounds=data.get('qa.e2e.bounds')
   actor=next((x for x in obs.get('actors',[]) if x.get('screenX',0)>30 and x.get('screenX',0)<400 and 60<x.get('screenY',0)<245 and not x.get('swimming') and not x.get('aboard')),None)
   if bounds and actor:
-   sx=round((bounds['x']+actor['screenX'])*n.s.dpi_scale);sy=round((bounds['y']+actor['screenY']-24)*n.s.dpi_scale)
+   # At 50% camera zoom the sprite is 31 logical pixels tall. Use its
+   # center rather than the 24px offset inherited from larger zoom tests.
+   sx=round((bounds['x']+actor['screenX'])*n.s.dpi_scale);sy=round((bounds['y']+actor['screenY']-15)*n.s.dpi_scale)
    post_click(n.s.hwnd,sx,sy);time.sleep(.4);status=get_status(n.s.env)
    records.append({'test':'sprite-terminal-focus','expectedPane':actor.get('pane'),'actualPane':status.get('focused_pane'),'pass':status.get('focused_pane')==actor.get('pane'),'mechanism':'Targeted HWND WM_MOUSE events, not physical device'})
    now=read_shared_safe(n.s.home).get('qa.e2e.obs',{});actor=next((x for x in now.get('actors',[]) if x['key']==actor['key']),actor)
-   sx=round((bounds['x']+actor['screenX'])*n.s.dpi_scale);sy=round((bounds['y']+actor['screenY']-24)*n.s.dpi_scale)
-   post_click_drag_pickup(n.s.hwnd,sx,sy,sx+30,sy+5,release=False);time.sleep(.3)
+   sx=round((bounds['x']+actor['screenX'])*n.s.dpi_scale);sy=round((bounds['y']+actor['screenY']-15)*n.s.dpi_scale)
+   post_move(n.s.hwnd,sx,sy);time.sleep(.05)
+   user32.PostMessageW(n.s.hwnd,WM_LBUTTONDOWN,MK_LBUTTON,pack_lparam(sx,sy));time.sleep(.2)
+   pressed=read_shared_safe(n.s.home).get('qa.e2e.obs',{})
+   for i in range(1,9):
+    user32.PostMessageW(n.s.hwnd,WM_MOUSEMOVE,MK_LBUTTON,pack_lparam(sx+round(30*i/8),sy+round(5*i/8)))
+    time.sleep(.045)
+   time.sleep(.3)
    held=read_shared_safe(n.s.home).get('qa.e2e.obs',{});n.cli('shot',n.out/'held.png')
-   records.append({'test':'click-drag-held','expectedKey':actor['key'],'heldKey':held.get('heldKey'),'phase':held.get('pickupPhase'),'pass':held.get('heldKey')==actor['key'],'mechanism':'OS-posted single press/drag, diagnostic read-only observer'})
+   records.append({'test':'click-drag-held','expectedKey':actor['key'],'heldKey':held.get('heldKey'),'phaseAfterPress':pressed.get('pickupPhase'),'phase':held.get('pickupPhase'),'pass':held.get('heldKey')==actor['key'],'mechanism':'OS-posted single press/drag, diagnostic read-only observer'})
    user32.PostMessageW(n.s.hwnd,WM_LBUTTONUP,0,pack_lparam(sx+30,sy+5));time.sleep(.5)
    released=read_shared_safe(n.s.home).get('qa.e2e.obs',{});n.cli('shot',n.out/'released.png')
    records.append({'test':'safe-release','phase':released.get('pickupPhase'),'pass':not released.get('heldKey'),'mechanism':'OS-posted release'})
