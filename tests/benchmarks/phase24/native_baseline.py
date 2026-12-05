@@ -73,10 +73,10 @@ export default class Bench extends View{
 """
 
 class NativeRun:
- def __init__(self,out,profile=False,topology='single',label='probe',status_events=False):
+ def __init__(self,out,profile=False,topology='single',label='probe',status_events=False,package=None):
   reserve_output(out)
   self.out=out;self.profile=profile;self.topology=topology;self.status_events=status_events
-  package=R/'scratch/phase24/rc5-extracted'
+  package=Path(package) if package is not None else R/'scratch/phase24/rc5-extracted'
   self.s=IsolatedHerdrSession('24a-'+topology+('-profile-' if profile else '-control-')+label,package,sidebar_px=450,install_readonly_observer=False,shared_seed={'pixel-mine.world-stage-zoom.v1':.5})
   self.s.prepare();validate_isolation(self.s.home,self.s.env['HC_SOCKET'])
   self.s.work=Path('C:/PixelMine-24A-'+str(os.getpid())+'-'+topology+('-profile-' if profile else '-control-')+label);self.s.work.mkdir(exist_ok=False)

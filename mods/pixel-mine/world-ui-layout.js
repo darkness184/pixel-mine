@@ -285,22 +285,33 @@ export function computeWorldHudBounds(width, height) {
 }
 
 // Screen-space UI can shift to the nearest clear position without moving its actor or map anchor.
-export function avoidWorldHud(rect, bounds, width, height) {
-  if (!bounds.some(bound => rectOverlapArea(rect, bound, 2))) return rect;
+export function avoidWorldHud(rect, bounds, width, height, geometry = null) {
+  const regions = geometry ?? bounds.flatMap(b => [[b.x - 2, b.x + b.w + 2, b.y - 2, b.y + b.h + 2]]);
+  const blocked = (x, y) => {
+    const left = x - 2, right = x + rect.w + 2, top = y - 2, bottom = y + rect.h + 2;
+    for (let i = 0; i < regions.length; i++) {
+      const b = regions[i];
+      const ix = Math.min(right, b[1]) - Math.max(left, b[0]);
+      if (ix <= 0) continue;
+      const iy = Math.min(bottom, b[3]) - Math.max(top, b[2]);
+      if (iy > 0 && ix * iy) return true;
+    }
+    return false;
+  };
+  if (!blocked(rect.x, rect.y)) return rect;
   const maxX = width - rect.w - 4;
   const maxY = height - rect.h - 4;
   if (maxX < 4 || maxY < 4) return null;
-  const xChoices = [rect.x, ...bounds.flatMap(b => [b.x - rect.w - 4, b.x + b.w + 4])];
-  const yChoices = [rect.y, ...bounds.flatMap(b => [b.y - rect.h - 4, b.y + b.h + 4])];
+  const xChoices = [rect.x, ...bounds.flatMap(b => [b.x - rect.w - 4, b.x + b.w + 4])].map(x => clamp(x, 4, maxX));
+  const yChoices = [rect.y, ...bounds.flatMap(b => [b.y - rect.h - 4, b.y + b.h + 4])].map(y => clamp(y, 4, maxY));
   let nearest = null;
   let distance = Infinity;
   for (const x of xChoices) {
     for (const y of yChoices) {
-      const candidate = { ...rect, x: clamp(x, 4, maxX), y: clamp(y, 4, maxY) };
-      if (bounds.some(bound => rectOverlapArea(candidate, bound, 2))) continue;
-      const shift = (candidate.x - rect.x) ** 2 + (candidate.y - rect.y) ** 2;
-      if (shift >= distance) continue;
-      nearest = candidate;
+      const shift = (x - rect.x) ** 2 + (y - rect.y) ** 2;
+      // A tie or farther candidate cannot replace the current nearest result.
+      if (shift >= distance || blocked(x, y)) continue;
+      nearest = { ...rect, x, y };
       distance = shift;
     }
   }
@@ -481,6 +492,13 @@ export function layoutStageLabels(projected, workers, {
     .filter(r => r && Number.isFinite(r.x) && Number.isFinite(r.y) && r.w > 0 && r.h > 0)
     .map(r => ({ x: r.x, y: r.y, w: r.w, h: r.h, prio: 6 }));
 
+  // Geometry belongs only to this placement pass; preserve arithmetic order.
+  const padded = r => [r.x - 2, r.x + r.w + 2, r.y - 2, r.y + r.h + 2];
+  const hudGeometry = hudBounds.filter(() => true).map(padded);
+  const placedGeometry = placedRects.map(padded);
+
+
+  const byLeft = (a, b) => a[0] - b[0];
   const results = new Map();
 
   const tryPlace = (item, mode, w, h, avoidRects) => {
@@ -543,7 +561,7 @@ export function layoutStageLabels(projected, workers, {
     let best = null;
     for (const c of candidates) {
       const clamped = { x: clamp(c.x, margin, maxX), y: clamp(c.y, margin, maxY), w, h };
-      const rect = avoidWorldHud(clamped, hudBounds, stageWidth, stageHeight);
+      const rect = avoidWorldHud(clamped, hudBounds, stageWidth, stageHeight, hudGeometry);
       if (!rect) continue;
       const dist = anchorDistanceOf(rect, pos);
       const limit = c.isPrevious ? maxDist + 8 : maxDist;
@@ -551,8 +569,14 @@ export function layoutStageLabels(projected, workers, {
 
       let overlap = 0;
       let hitsHighPrio = false;
-      for (const other of avoidRects) {
-        const area = rectOverlapArea(rect, other, 2);
+      const left = rect.x - 2, right = rect.x + rect.w + 2;
+      const top = rect.y - 2, bottom = rect.y + rect.h + 2;
+      for (let i = 0; i < avoidRects.length; i++) {
+        const other = avoidRects[i], b = placedGeometry[i];
+        const ix = Math.min(right, b[1]) - Math.max(left, b[0]);
+        if (ix <= 0) continue;
+        const iy = Math.min(bottom, b[3]) - Math.max(top, b[2]);
+        const area = iy <= 0 ? 0 : ix * iy;
         if (area > 0) {
           overlap += area * (other.prio >= 2 ? 4 : 1);
           if (other.prio >= 2) hitsHighPrio = true;
@@ -575,13 +599,32 @@ export function layoutStageLabels(projected, workers, {
       const minY = clamp(Math.floor(pos.screenY - maxDist - h / 2), margin, maxY);
       const endY = clamp(Math.ceil(pos.screenY + maxDist - h / 2), margin, maxY);
       let localFree = null;
+      // Exact row projection: include every padded rectangle intersecting this
+      // candidate row, then sweep its horizontal intervals in candidate order.
+      // No quantization, cross-frame state or change to weighted candidate scoring.
+      const geometry = hudGeometry.concat(placedGeometry).filter(b => b[1] > b[0] && b[3] > b[2]).sort(byLeft);
+      const row = [];
       for (let y = minY; y <= endY; y += stepY) {
+        const top = y - 2, bottom = y + h + 2;
+        row.length = 0;
+        for (let i = 0; i < geometry.length; i++) {
+          const bounds = geometry[i];
+          if (bounds[1] > bounds[0] && bounds[3] > bounds[2] &&
+              bottom > bounds[2] && bounds[3] > top) row.push(bounds);
+        }
+        let first = 0;
         for (let x = minX; x <= endX; x += stepX) {
-          const rect = { x, y, w, h };
-          const dist = anchorDistanceOf(rect, pos);
-          if (dist > maxDist) continue;
-          if (hudBounds.some(b => rectOverlapArea(rect, b, 2) > 0)) continue;
-          if (avoidRects.some(b => rectOverlapArea(rect, b, 2) > 0)) continue;
+          const left = x - 2, right = x + w + 2;
+          while (first < row.length && row[first][1] <= left) first++;
+          if (first < row.length && right > row[first][0]) {
+            // Every remaining lattice point before this interval's right edge
+            // is blocked by that same rectangle. Skip only proven collisions.
+            const skip = Math.floor((row[first][1] + 2 - x) / stepX);
+            if (skip > 1) x += (skip - 1) * stepX;
+            continue;
+          }
+          const dist = Math.hypot(x + w / 2 - pos.screenX, y + h / 2 - pos.screenY);
+          if (dist > maxDist || (localFree && dist >= localFree.dist)) continue;
           if (!localFree || dist < localFree.dist) {
             localFree = { x, y, w, h, overlap: 0, hitsHighPrio: false, dist, score: dist };
           }
@@ -667,6 +710,7 @@ export function layoutStageLabels(projected, workers, {
       previous.width === chosen.w && previous.height === chosen.h && previous.mode === chosenMode;
 
     placedRects.push({ x: chosen.x, y: chosen.y, w: chosen.w, h: chosen.h, prio });
+    placedGeometry.push(padded(placedRects[placedRects.length - 1]));
     results.set(pos.key, {
       key: pos.key,
       mode: chosenMode,

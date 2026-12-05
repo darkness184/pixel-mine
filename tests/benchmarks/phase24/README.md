@@ -109,3 +109,59 @@ separate from native VM timings. `export_dense.py` assembles the recorded fixed
 24B.1 cohorts into a new evidence directory; it refuses existing output and is not
 needed to run new cases. Raw native console logs remain local because paths may
 need sanitizing; public evidence includes the verified, normalized diagnostic text.
+
+## Task 24B.2 — exact label optimization
+
+Read `docs/phase-24/LABELS-24B2.md` for actual results and remaining acceptance
+limits. The frozen solver is **test-only**, pinned to approved `fdb7c02`; the
+production module contains one algorithm. Generate comparisons only into a new
+directory, never over 24A/24B.1 data:
+
+Historical frozen-source validators/replay tools describe their approved
+checkpoints. Use those checkpoints to reproduce them; do not weaken their
+unchanged-runtime guards to accept the optimization. The new validator permits
+exactly `world-ui-layout.js` as a production delta.
+
+```powershell
+python tests/benchmarks/phase24/label_candidates.py --output scratch/phase24b2/new-algorithms
+node tests/benchmarks/phase24/bench_labels.mjs scratch/phase24b2/new-algorithms
+node tests/benchmarks/phase24/bench_labels.mjs scratch/phase24b2/new-algorithms --production
+node tests/benchmarks/phase24/count_labels.mjs scratch/phase24b2/new-counts
+python tests/benchmarks/phase24/native_label_eval.py --output scratch/phase24b2/new-replay --variants scratch/phase24b2/new-algorithms --candidate D-hud
+python tests/benchmarks/phase24/validate_optimized.py --output scratch/phase24b2/new-validation
+```
+
+Native replay runs **Task-scope pure functions**, with no host deadline change:
+two calls per invocation, one discarded warm-up pair and ten retained timings per
+fixture/variant. It compares full JSON-encoded Maps. `variant-manifest.json` binds
+the `c` result key to the selected file and SHA-256. Node and native VM timings
+are separate from presented FPS. Counted clones report selected allocation sites,
+not heap bytes or GC events; their overhead is excluded from timing runs.
+
+Use an official ZIP built by `scripts/package-release.py --profile public` for
+native acceptance. `optimized_world.py --archive ZIP --output FRESH` extracts and
+verifies every entry, then runs both paths at16/20/24/28/32. Counts24/28/32 default
+to three fresh profiles per path. At32, sampling is four15-second segments after
+12-second warm-up, with captures at startup, warm-up, every segment and the end.
+`--counts`, `--paths`, `--trials` select bounded subsets. Initialization means
+**World layout remount with disposable sessions**, not a cold GPU/app restart.
+
+Optional `--profile` wraps only Mine.render/label search in disposable copies;
+`--deep-trace` adds the approved attribution wrappers and retains up to32 failed
+frame breadcrumbs. These are diagnostic cohorts, never unmodified acceptance.
+`--population idle|working`, `--mode full|minimal|hidden` and `--zoom` provide
+single-variable contrasts. Do not omit actors/effects or bake placement Maps.
+
+Startup fallbacks stay failures even when the World recovers. An empty error
+array is insufficient. Sampling gaps above two seconds and non-foreground
+observations qualify/exclude continuous foreground performance claims; old raw
+rows are supplemented in exported analysis rather than rewritten. The blue mask
+is fixed to Sakura Dark /450px sidebar /150% DPI; review images as well. Copy
+details uses the existing safe prefix-checked clipboard path; Windows access
+denials are evidence limitations, not proof of an empty diagnostic.
+
+`world_workflow.py --archive ZIP --output FRESH` exercises zoom/modes, canonical
+spread-fixture positions, Space switching and HWND-posted click/drag/release.
+It adds the existing read-only observer to a disposable copy: **harness/OS event
+evidence**, not physical-device acceptance or an uninstrumented performance run.
+It never constructs an independent position manager or makes provider requests.
