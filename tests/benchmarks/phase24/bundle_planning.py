@@ -8,6 +8,7 @@ import zipfile
 parser = argparse.ArgumentParser()
 parser.add_argument('evidence', type=Path)
 parser.add_argument('output', type=Path)
+parser.add_argument('--report', type=Path, default=Path('docs/phase-24/PLANNING-24B21.md'))
 args = parser.parse_args()
 files = {}
 for path in sorted(args.evidence.rglob('*')):
@@ -29,7 +30,7 @@ for path in sorted(args.evidence.rglob('*')):
         data = content.encode()
     files[relative.as_posix()] = data
 
-report = Path('docs/phase-24/PLANNING-24B21.md')
+report = args.report
 files[report.name] = report.read_bytes()
 manifest = {name: hashlib.sha256(data).hexdigest().upper() for name, data in files.items()}
 with zipfile.ZipFile(args.output, 'x', compression=zipfile.ZIP_DEFLATED) as archive:

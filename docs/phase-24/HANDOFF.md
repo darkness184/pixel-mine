@@ -1,5 +1,20 @@
 # Phase 24 handoff
 
+## Task 24B.2.2 ? Sprite construction candidate, startup gate failed
+
+[Report](STAGE-24B22.md). A plain World portrait uses one fewer GPUI node.
+The previous workplace optimization remains because its deterministic replay
+improvement reproduced and route/state equivalence passes. All three native
+transitions showed startup fallback. Three World layout remounts showed no
+fallback at the recorded captures. Returned Render P95 changed from 26.26
+to 25.39 ms. Both matched diagnostic runs recorded three planning-stage
+interruptions before stage construction. Endurance and regression gates
+remain incomplete. Physical drag verification remains pending.
+
+543 Node, four detector and 20 benchmark tests pass along with syntax,
+character, native mod and packaging checks. Candidate and review ZIP are
+under scratch/phase24b22. No personal installation or publication.
+
 ## Task 24B.2.1 ? Planning candidate, native acceptance incomplete
 
 [Report](PLANNING-24B21.md). Workplace ranking and segment validation

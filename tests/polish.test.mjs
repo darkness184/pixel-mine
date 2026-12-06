@@ -144,6 +144,19 @@ test('minerPortrait applies world inset to celebration aura only in World mode',
   assert.deepEqual(auraCard._calls.find(([k]) => k === 'w'), ['w', 62]);
 });
 
+test('plain World portraits use the same atlas clip without a redundant wrapper', () => {
+  const anim = { reducedMotion: false, stateFor: () => 'idle', frameFor: () => 2 };
+  const card = minerPortrait('amber', anim, 'actor', 31, null);
+  const world = minerPortrait('amber', anim, 'actor', 31, null, { world: true });
+  const tree = node => [node._calls, node._children.map(tree)];
+  assert.deepEqual(tree(world), tree(card._children[0]));
+  assert.equal(world._children.length, 1);
+
+  const greeting = minerPortrait('amber', anim, 'actor', 31, { kind: 'greeting' }, { world: true });
+  assert.equal(greeting._children.length, 2);
+  assert.deepEqual(tree(greeting._children[0]), tree(world));
+});
+
 test('worldScene elevates focused Idle nameplate contrast and attaches accessibility labels', () => {
   const t = {
     chrome: '#171326', surface: '#241C35', raised: '#322645', selected: '#49365F',
