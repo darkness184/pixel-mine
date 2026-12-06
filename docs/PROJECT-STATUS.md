@@ -2,12 +2,16 @@
 
 This is the canonical engineering status document for **Pixel Mine for Herdr** (`https://github.com/darkness184/pixel-mine`). Future agents and contributors should read this file alongside [AGENTS.md](../AGENTS.md) and [ASSET_LICENSES.md](../ASSET_LICENSES.md) before starting work.
 
-## Phase 24H.1 — RC.6 release prepared
+## Phase 24H.2 — RC.6 published, Phases 24 and 25 closed
 
-Production is frozen at `b2f3fbd`. The owner passed eight physical
-checks, waived sustained foreground endurance and reported zero
-failures. All release validation gates passed. RC.6 awaits publication
-approval. [Release preparation and evidence](phase-24/RELEASE-24H1.md).
+[RC.6](https://github.com/darkness184/pixel-mine/releases/tag/v0.1.0-rc.6)
+is a verified public prerelease at `9d4d6af77e62e8a92e1e228e91d791159e297fba`.
+The approved runtime remains byte-identical to `b2f3fbd`. The cleaned
+unpublished series passed the privacy gate and fast-forwarded public main.
+Existing public history, tags and releases were preserved. The owner passed
+eight physical checks, waived sustained foreground endurance and reported
+zero failures. See the [Phase 24 handoff](phase-24/HANDOFF.md) for published
+artifact details, CI and limitations.
 
 ---
 
