@@ -1,5 +1,21 @@
 # Phase 24 handoff
 
+## Task 24C ? Redundant render updates optimized
+
+[Report](UPDATES-24C.md). Only main.js changes in production. Pickup
+promotion now requests one redraw through the existing state-change
+callback after stage focus. Crew refresh and World skip unused model
+label collection, and disabled skill effects reconcile once per pass.
+The native comparison showed no interruption across twenty sampled
+1/8/16-agent Cards and World windows. CPU changes were mixed. The
+matched posted click/drag probes missed in both arms. Physical gestures,
+hidden and minimized behavior and live Pomodoro transitions were not
+qualified. 545 Node, four detector and 20 benchmark tests pass, along
+with syntax, character, native mod and packaging checks. Candidate SHA
+85DD04C45710FE139AF3B6BD16F3DC8E70DC73B55A6318479BB7228728769474.
+Official archive and verified owner bundle are under scratch/phase24c.
+Dense World and Card virtualization remain deferred.
+
 ## Task 24B.3 ? Card portrait deferral rejected
 
 [Report](CARDS-24B3.md). Disposable native trials at 150% DPI reduced

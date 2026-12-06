@@ -315,10 +315,7 @@ export default class Mine extends View {
         onSingleClickCommit: worker => this.commitWorkerFocus(worker, this._cx),
         onPickupStarted: () => {
           try { this.stageFocus?.focus?.(); } catch {}
-          if (this._cx && !this._inRender) {
-            this.scheduleAnimation(this._cx);
-            this._cx.notify();
-          }
+          // Promotion immediately calls onStateChange after focusing.
         },
         onStateChange: () => {
           if (this._cx && !this._inRender) {
@@ -895,12 +892,12 @@ export default class Mine extends View {
     });
   }
 
-  syncAnimations(agentList, crew) {
+  syncAnimations(agentList, crew, { includeModels = false } = {}) {
     // The terminal snapshot retains explicit outcomes even when the agent list folds them into UI status.
     const outcomes = new Map();
-    const reportedModels = new Map();
+    const reportedModels = includeModels ? new Map() : null;
     for (const terminal of terminals()) {
-      const labels = terminal.labels;
+      const labels = includeModels ? terminal.labels : null;
       if (labels) {
         const model = labels['codex.model'] || (ENABLE_ANTIGRAVITY_QUOTA ? labels['agy.model'] : null);
         if (typeof model === 'string' && /^[\w][\w .()+/-]{1,63}$/.test(model) &&
@@ -934,7 +931,9 @@ export default class Mine extends View {
     this.animation.retain(live);
     this.animation.setVisible(new Set(crew.map(animationKey)));
     if (this.animation.applyPomodoro(this.clock, Date.now())) changed = true;
-    this.skillVFX.sync(effectScope);
+    // The first sync clears disabled effects. Only enabled effects can have
+    // been created or invalidated by the animation changes above.
+    if (vfxEnabled) this.skillVFX.sync(effectScope);
     return { outcomes, changed, reportedModels };
   }
 
@@ -2288,7 +2287,9 @@ export default class Mine extends View {
     const paneList = panes();
     const crew = liveCrew(agentList, space, paneList);
     this.advanceAnimation();
-    const { outcomes, reportedModels } = this.syncAnimations(agentList, crew);
+    const { outcomes, reportedModels } = this.syncAnimations(agentList, crew, {
+      includeModels: this.viewMode !== 'world',
+    });
     this.syncEnvironment(space?.id, t);
     if (this.viewMode !== 'world') this.scheduleAnimation(cx);
     const name = space?.name || 'Pixel Mine';
