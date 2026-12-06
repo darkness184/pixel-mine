@@ -52,6 +52,7 @@ function makeHarness(workerSpecs, { width = 377, height = 520, zoom = 1.0 } = {}
 
   const scheduled = [];
   const focused = [];
+  const pickupEvents = [];
   let pickupStartedCount = 0;
   const pickup = new WorldPickupController({
     reactions,
@@ -63,10 +64,11 @@ function makeHarness(workerSpecs, { width = 377, height = 520, zoom = 1.0 } = {}
       return task;
     },
     onSingleClickCommit: w => focused.push(w.key),
-    onPickupStarted: () => { pickupStartedCount++; },
+    onPickupStarted: key => { pickupStartedCount++; pickupEvents.push(['focus-stage', key]); },
+    onStateChange: (state, key) => pickupEvents.push([state, key]),
   });
   pickup.sync({ spaceId: 's1', workers, motion, windowActive: true, now: 1000 });
-  return { motion, stage, workers, reactions, pickup, scheduled, focused, getPickupStartedCount: () => pickupStartedCount };
+  return { motion, stage, workers, reactions, pickup, scheduled, focused, pickupEvents, getPickupStartedCount: () => pickupStartedCount };
 }
 
 test('23D/3F: single click focuses exact terminal immediately; labels and Blocked/Error focus immediately', () => {
@@ -92,7 +94,7 @@ test('23D/3F: single click focuses exact terminal immediately; labels and Blocke
 });
 
 test('23D/3F: click-and-drag promotes cleanly past threshold, lifts with zero jump, drags across zooms, and drops safely', () => {
-  const { motion, stage, workers, pickup, focused, getPickupStartedCount } = makeHarness([
+  const { motion, stage, workers, pickup, focused, pickupEvents, getPickupStartedCount } = makeHarness([
     { key: '["p1","t1"]', charId: 'sakura', status: 'working', x: 736, y: 548 },
   ], { width: 420, height: 600, zoom: 1.2 });
   stage.panBy(40, -30);
@@ -124,6 +126,8 @@ test('23D/3F: click-and-drag promotes cleanly past threshold, lifts with zero ju
   });
   assert.equal(pickup.isHeld(w1.key), true);
   assert.equal(getPickupStartedCount(), 1);
+  assert.deepEqual(pickupEvents, [['focus-stage', w1.key], ['held', w1.key]],
+    'promotion synchronously delivers the redraw state change after stage focus');
   assert.equal(focused.length, 0);
   assert.equal(motion.position(w1.key).state, 'held');
 

@@ -51,7 +51,7 @@ const modules = {
     export const agents = () => [];
     export const spaces = () => [];
     export const panes = () => [];
-    export const terminals = () => [];
+    export const terminals = () => globalThis.__polishTerminals ?? [];
     export const machines = () => [];
     export const run = () => {};
     export const settings = () => ({ dark: true });
@@ -62,7 +62,7 @@ const modules = {
     export const layout = () => null;
     export const keys = () => ({});
     export const appHome = () => '';
-    export const checking = () => true;
+    export const checking = () => globalThis.__polishChecking ?? true;
     export const exec = async () => ({ code: 1, stdout: '' });
     export const writeTextFile = async () => null;
     export const readTextFile = async () => '';
@@ -88,9 +88,58 @@ registerHooks({
   },
 });
 
-const { statusColor } = await import('../mods/pixel-mine/main.js');
+const { default: Mine, statusColor } = await import('../mods/pixel-mine/main.js');
 const { celebrationAura } = await import('../mods/pixel-mine/chibi-vfx.js');
 const { minerPortrait, worldScene } = await import('../mods/pixel-mine/scene.js');
+
+test('non-Card reconciliation preserves terminal outcomes without reading model labels', () => {
+  let labelReads = 0;
+  let effectSyncs = 0;
+  globalThis.__polishTerminals = [{
+    address: 'terminal', status: 'error',
+    get labels() { labelReads++; return { 'codex.model': 'GPT-5.2' }; },
+  }];
+  const host = {
+    worldIsVisible: () => false,
+    animation: { retain() {}, setVisible() {}, applyPomodoro() {} },
+    skillVFX: { sync() { effectSyncs++; } },
+  };
+  try {
+    const outcomeOnly = Mine.prototype.syncAnimations.call(host, [], []);
+    assert.equal(outcomeOnly.outcomes.get('terminal'), 'error');
+    assert.equal(labelReads, 0);
+    assert.equal(effectSyncs, 1);
+    const cards = Mine.prototype.syncAnimations.call(host, [], [], { includeModels: true });
+    assert.equal(cards.reportedModels.get('terminal'), 'GPT-5.2');
+    assert.deepEqual(cards.outcomes, outcomeOnly.outcomes);
+    assert.equal(labelReads, 1);
+    assert.equal(effectSyncs, 2);
+  } finally {
+    delete globalThis.__polishTerminals;
+  }
+});
+
+test('enabled World effects still reconcile before and after animation transitions', () => {
+  const calls = [];
+  globalThis.__polishChecking = false;
+  const host = {
+    worldIsVisible: () => true,
+    isSkillVfxEnabled: () => true,
+    animation: {
+      retain() {}, setVisible() {},
+      applyPomodoro() { calls.push('pomodoro'); },
+    },
+    skillVFX: {
+      sync(scope) { calls.push(scope.enabled ? 'enabled-effects' : 'disabled-effects'); },
+    },
+  };
+  try {
+    Mine.prototype.syncAnimations.call(host, [], []);
+    assert.deepEqual(calls, ['enabled-effects', 'pomodoro', 'enabled-effects']);
+  } finally {
+    delete globalThis.__polishChecking;
+  }
+});
 
 function findById(node, id) {
   if (!node || typeof node !== 'object') return null;
