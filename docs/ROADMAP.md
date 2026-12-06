@@ -35,14 +35,14 @@
 - Task 23K.2 published the approved prerelease at `da378ae` with annotated tag `v0.1.0-rc.5`; release CI and downloaded artifact verification passed. Subsequent publication records are documentation-only. Phase 23 is closed; runtime/art remain frozen.
 - Official ZIP: 203 files, 17,584,243 bytes, SHA-256 `83897C06394E8F33BEC985825BA0C022EB29F3EFF80817EAE7D4A0F361C90871`. See the Phase 23 handoff for links, evidence and known limitations. Gallery catalog visibility remains unconfirmed; no duplicate submission.
 
-## Phase 24 — Performance & Scalability *(Targeting `v0.1.0-rc.6`)*
+## Phase 24 — Performance & Scalability *(`v0.1.0-rc.6` published — phase closed)*
 
-- Establish 1/8/16/32-agent Cards/World and expanded-tree benchmarks; measure snapshot joins, shared animation clock, panorama rendering, Working Aura/particles, memory, CPU and frame timing before optimization.
-- Carry forward the frozen RC.5 package/runtime baseline and native E2E/seam detector infrastructure; no unmeasured performance gains are claimed.
-- Task 24A establishes the measured RC.5 baseline and ranked investigation targets;
-  see [Phase 24 report](phase-24/BASELINE-24A.md). Native high-density render failure
-  and foreground/GPU measurement limits are recorded. No optimization is implemented
-  or authorized until the owner reviews these results.
+- Benchmarked RC.5 and reduced specific World label, workplace planning, sprite and update costs. Published RC.6 after isolated endurance and physical functional acceptance. The 32-agent World stress target remains unmet, with no production cap.
+- The [Phase 24 handoff](phase-24/HANDOFF.md) records release verification, the foreground endurance waiver and remaining measurement limitations.
+
+## Phase 25 — History and privacy cleanup *(Closed)*
+
+- Preserved published history and release tags. Reconstructed the local Phase 24 series, corrected unpublished privacy findings, and published the verified series by fast-forward. The [commit and evidence policy](../CONTRIBUTING.md#5-commit-and-evidence-policy) remains in effect.
 
 ## Longer-term considerations
 

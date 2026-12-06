@@ -1,5 +1,15 @@
 # Phase 24 handoff
 
+## Task 24H.2 — RC.6 published and Phases 24–25 closed
+
+- [Pixel Mine v0.1.0-rc.6 — Performance Refinement & Stability](https://github.com/darkness184/pixel-mine/releases/tag/v0.1.0-rc.6) was published as a prerelease on 2026-12-06 at 18:26 UTC.
+- Public main fast-forwarded from `7491fe0` to `9d4d6af77e62e8a92e1e228e91d791159e297fba`. The annotated tag `v0.1.0-rc.6` points to that commit and has object ID `e483581966d971d8f54eebae91ef4e660e44d761`. All 71 prior public commits and five prior release tags and targets were preserved.
+- The [official ZIP](https://github.com/darkness184/pixel-mine/releases/download/v0.1.0-rc.6/pixel-mine-v0.1.0-rc.6.zip) contains 204 entries and 17,588,487 bytes. SHA-256 `92290790081D18FEA85ED6964691D647F01F88628BF296DCF9273BE1C7F53A34`. Anonymous downloads matched the approved ZIP, manifest and checksum file byte for byte. The extracted entries matched the tagged source and manifest. GitHub release notes matched the approved body.
+- [Pixel Mine CI](https://github.com/darkness184/pixel-mine/actions/runs/47685150848) passed for the exact tagged commit. The Actions runtime deprecation annotation was nonblocking.
+- Phase 25 corrected the unpublished series before publication. Both benchmark export guards were portable from introduction onward. The corrected tip kept the previously approved final tree and passed the exact-range privacy gate. Published ancestry and local recovery records were preserved. See the [commit and evidence policy](../../CONTRIBUTING.md#5-commit-and-evidence-policy).
+- Phase 24 closes with the measured subsystem improvements, six isolated 30-minute runs, eight owner passes, one explicit foreground endurance waiver and zero failures. Measured desktop CPU was approximately unchanged. Dense-World scaling, virtualization, visibility callbacks and other caveats are recorded in the [release notes](../RELEASE-NOTES-v0.1.0-rc.6.md).
+- Gallery synchronization was outside this verification. This closure record is a separate local documentation checkpoint after the tag.
+
 ## Task 24H.1 — RC.6 release prepared
 
 [Release preparation and publication plan](RELEASE-24H1.md). Owner
