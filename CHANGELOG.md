@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.0-rc.6 ? Performance Refinement & Stability
+
+- Reduced measured World label collision time by 81.3?85.6% and workplace planning time by about 4% in deterministic replay.
+- Reduced plain World portraits from three native nodes to two. Removed a redundant pickup redraw and reduced unused World model-label and disabled-effect work.
+- Completed six isolated 30-minute endurance runs and passed eight physical owner checks. Foreground endurance was waived. Desktop CPU was approximately unchanged during endurance testing.
+
+See [complete RC.6 release notes](docs/RELEASE-NOTES-v0.1.0-rc.6.md) for evidence and limitations.
+
 ## v0.1.0-rc.5 — World Experience
 
 - Persistent character personalities, proximity and environmental reactions, single-click terminal focus, and single-press drag pickup with Escape cancellation.
