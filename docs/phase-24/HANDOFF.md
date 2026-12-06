@@ -1,5 +1,22 @@
 # Phase 24 handoff
 
+## Task 24D ? Visibility optimization blocked by the script API
+
+[Report](VISIBILITY-24D.md). No production change. Herdr 0.1.20 exposes
+focus and window controls but no documented visibility getter or
+restoration observer for scripts. Native OS probes covered 30 baseline
+windows at 1/8/16 agents. Minimized and hidden samples returned no
+renders while timers and redraw requests continued. Ten accelerated
+Pomodoro sessions completed once while minimized. A supplemental blocked
+status and single ore persisted across restoration and remount.
+Five hidden-window Render entries were unmatched within their sampling
+windows, with no verified deadline attribution. Physical gestures remain
+pending. All 545 Node, four detector and 20 benchmark tests, syntax,
+character, six mod and deterministic packaging checks passed. The
+approved 24C package is unchanged. Review evidence is under
+scratch/phase24d and the optional upstream request remains a draft.
+Continue toward final stability without speculative visibility gating.
+
 ## Task 24C ? Redundant render updates optimized
 
 [Report](UPDATES-24C.md). Only main.js changes in production. Pickup
