@@ -1,5 +1,37 @@
 # Phase 24 handoff
 
+## Task 24G — Personal installation complete, physical acceptance pending
+
+Installed frozen production `b2f3fbd` on Desktop 0.1.20 and core
+0.1.23 with four verified atomic replacements in manifest order. Used
+the native file-watcher path without a restart. All three installed mod
+checks passed and live status reported zero errors. Two Spaces, six
+live terminals, active focus and the Desktop/core/holder identities
+were preserved. Personal provider scope, settings, shared preferences,
+layouts and themes matched their pre-install hashes. Verified 114 PNG
+digests, sixteen theme definitions and five production timer sites.
+The live capture showed Cards. World evidence remains from the isolated
+candidate pending physical verification in the owner's runtime. The
+host status does not expose an in-memory module hash.
+
+The persistent incremental backup under
+`~/pixel-mine-backups/24g-20261206-212456/` contains the four originals,
+verified manifests, private state evidence and `Rollback.ps1`. The
+[physical checklist](PERFORMANCE-FINAL-24F.md) remains pending. No
+additional production changes or publication.
+
+## Task 24F — Final performance assessment and personal patch prepared
+
+[Assessment](PERFORMANCE-FINAL-24F.md). Production remains frozen at
+`b2f3fbd`. Fresh regression and packaging checks passed. The 203-file
+archive matches approved 24C byte for byte. Endurance CPU was
+approximately unchanged. Dense-World stress, sustained foreground
+endurance and physical drag remain outside verified acceptance.
+Read-only personal preflight matched all four replacement targets to
+published RC.5. The verified patch and tested rollback are under
+`scratch/phase24f/`. No installation occurred. Task 24G requires
+separate owner authorization.
+
 ## Task 24E — Long-running stability validated
 
 [Report](ENDURANCE-24E.md). Six isolated RC.5 and Phase 24 trials each
