@@ -23,7 +23,7 @@ through native file-watching hot reload. All other runtime files remain unchange
 
 ## Incremental backup and rollback
 
-Persistent backup: `C:/Users/youto/pixel-mine-backups/23l7-20261204-191648`.
+Persistent backup: `$HOME/pixel-mine-backups/23l7-20261204-191648`.
 All previous backups remain. The new backup has a verified **47-file checksum manifest**,
 three originals/candidates, current layout/settings/shared/provider snapshots, generated
 SDK originals and native identity/process snapshots. `Rollback.ps1` and its required
@@ -33,7 +33,7 @@ The executable rollback passed a disposable three-file restoration check before 
 Exact rollback command (no checkout dependency):
 
 ```powershell
-powershell -NoProfile -File "C:\Users\youto\pixel-mine-backups\23l7-20261204-191648\Rollback.ps1" -BackupRoot "C:\Users\youto\pixel-mine-backups\23l7-20261204-191648" -AppHome "C:\Users\youto\.config\herdr-app"
+powershell -NoProfile -File "$HOME/pixel-mine-backups/23l7-20261204-191648/Rollback.ps1" -BackupRoot "$HOME/pixel-mine-backups/23l7-20261204-191648" -AppHome "$HOME/.config/herdr-app"
 ```
 
 Rollback returns the three runtime files to approved e1054c8, validates hashes, refuses

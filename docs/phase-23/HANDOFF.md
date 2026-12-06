@@ -94,7 +94,7 @@ This final acceptance/freeze entry supersedes earlier pending-acceptance and ges
 
 - Owner-authorized installation of `bdcfabb0d8f6ddcfbd9af561d7ced675d0285769`; preflight verified all ten prior 23L.5 runtime hashes, official package `EA2C28B9E7ED6D9A22638AD230A7F3B4BF3BEA898972546588E420A7E5298616`, and exact three-file delta.
 - Installed desktop-controls.js, pixel-mine/main.js and pixel-mine-effects/main.js only: three atomic replacements, zero additions/deletions/PNG changes. Native hot reload, no Desktop/core/terminal restart or update.
-- Fresh incremental backup `C:/Users/youto/pixel-mine-backups/23l7-20261204-191648` has adjacent executable Rollback.ps1/manifest.json, originals, state/SDK snapshots and verified 47-file checksum manifest. Disposable three-file rollback test passed. All earlier backups retained; no installation rollback needed.
+- Fresh incremental backup `$HOME/pixel-mine-backups/23l7-20261204-191648` has adjacent executable Rollback.ps1/manifest.json, originals, state/SDK snapshots and verified 47-file checksum manifest. Disposable three-file rollback test passed. All earlier backups retained; no installation rollback needed.
 - Three installed hashes/mod checks, 55 syntax checks, 536 Node tests, four detector tests and eight strict characters pass. 114 PNGs, sixteen themes and five timers preserved; zero native host errors.
 - Three Spaces/six terminals, tab membership, installation-start focus, native process identities, personal provider scope=false and integrations preserved. Settings/shared/layout remain byte-identical; generated SDK declaration refresh was reverted to original bytes, leaving exactly three runtime differences.
 - Native personal popup visibly hides unsupported controls and shows Restore Opaque only because legacy settings remain. Saved opacity/blur/profile preserved. Restore was deliberately not invoked by installation, per approved plan. Already-opaque/no-op/persistence coverage is the verified 23L.6 isolated native evidence for the identical payloads plus fresh regressions, not a claimed personal cleanup action.
@@ -119,7 +119,7 @@ This final acceptance/freeze entry supersedes earlier pending-acceptance and ges
 ## Task 23L.5 checkpoint - 2026-12-04
 
 - Owner-authorized personal installation of runtime `e1054c895860d7fda7c3d8a3f8a1fd0c2013cf78`; branch `feat/interactive-character-environment`. Official package SHA-256 `11655A0387AC48ACB09FB4C586B181976EF8B9DBE1211596055B9A58562E8A7E` verified, along with approved review ZIP, payload and installed original hashes.
-- Installed exactly ten dependency-ordered atomic JS replacements, zero additions/deletions/PNG changes, through native hot reload. Persistent backup `C:/Users/youto/pixel-mine-backups/23l5-20261204-172321` contains adjacent executable Rollback.ps1/manifest.json, originals, state snapshots and verified checksum manifest. Previous backups retained.
+- Installed exactly ten dependency-ordered atomic JS replacements, zero additions/deletions/PNG changes, through native hot reload. Persistent backup `$HOME/pixel-mine-backups/23l5-20261204-172321` contains adjacent executable Rollback.ps1/manifest.json, originals, state snapshots and verified checksum manifest. Previous backups retained.
 - Two safety rollbacks caught host-generated SDK declaration refreshes during checking. Generated declarations were restored to their exact original bytes; final full inventory has only the ten approved JS differences. Persistent rollback includes declaration preservation and passes disposable ten-file verification.
 - Three installed mod checks, 55 syntax checks, 531 Node tests, four Python detector tests and eight strict characters pass. 114 PNGs verified, sixteen themes and five timers preserved; zero host errors.
 - Three Spaces/six terminals, tab membership, installation-start focus, native process identities, personal provider-scope=false and Antigravity/Codex integration preserved. Settings/shared preferences restored byte-for-byte to immediate-pre-install values after temporary native UI verification; no appearance migration. Restore Opaque available but not invoked.
@@ -210,8 +210,8 @@ This final acceptance/freeze entry supersedes earlier pending-acceptance and ges
 - **Owner Authorization:** Explicitly authorized personal installation of the supported Task `23L` features (`2aee5a52d5d87c7123c55233515246e357bf0d9b`, official `199`-file public package SHA-256 `E02229AB5909D7CE91603083B6AD0D49F2491452D3B00AAE9A7BD579E3CC2BCE`) for physical-device acceptance.
 - **Pre-Installation Layout Inspection:** Confirmed personal `$HOME/.config/herdr-app/layouts/pixel-mine.json` had zero unrelated user customizations; exact delta was line 19 `"content": { "mod": "tabs" }` → `"content": { "mod": "pixel-mine", "props": { "part": "tabs" } }`.
 - **Incremental Backup & Rollback:**
-  - Backup location: `C:\Users\youto\pixel-mine-backups\rc5-patch-23l1-20261204-143616` (`backup-manifest.json`, `files/`, `prefs-snapshot/{shared.json,settings.json}`, atomic `Rollback.ps1` with `0` PowerShell AST errors; all `14` prior backups preserved untouched).
-  - Exact rollback command: `powershell -ExecutionPolicy Bypass -File "C:\Users\youto\pixel-mine-backups\rc5-patch-23l1-20261204-143616\Rollback.ps1"` (restores the `5` replaced files atomically and removes the `2` newly added files).
+  - Backup location: `$HOME/pixel-mine-backups/rc5-patch-23l1-20261204-143616` (`backup-manifest.json`, `files/`, `prefs-snapshot/{shared.json,settings.json}`, atomic `Rollback.ps1` with `0` PowerShell AST errors; all `14` prior backups preserved untouched).
+  - Exact rollback command: `powershell -ExecutionPolicy Bypass -File "$HOME/pixel-mine-backups/rc5-patch-23l1-20261204-143616/Rollback.ps1"` (restores the `5` replaced files atomically and removes the `2` newly added files).
 - **Installed Files (Atomic Sibling-Temp Install, `7 / 7` SHA-256 Match):**
   - **2 Added** under `$HOME/.config/herdr-app/`:
     - `mods/pixel-mine/desktop-controls.js` (`96FC1BB41E2BA7D6D966352C851F53BA78DEFE043B85E8BE743DA2DC443D04D1`)
@@ -261,8 +261,8 @@ This final acceptance/freeze entry supersedes earlier pending-acceptance and ges
 
 - **Owner Authorization:** Explicitly authorized personal installation of the Task `23J.3J` candidate (`1c33cb47e27b97e681203d8b02383f42f92ba5a1`, official `197`-file public package SHA-256 `EC26A8BFEEC36E6B1BBE95E5EC6DA02F9CF96EA4564F660A6859A1EA99EF2571`) following visual review.
 - **Incremental Backup & Rollback:**
-  - Backup location: `C:\Users\youto\pixel-mine-backups\rc5-patch-23j3k-20261204-125721` (`backup-manifest.json` + atomic `Rollback.ps1`, PowerShell AST check `0` parse errors; all `13` prior backups preserved untouched).
-  - Exact rollback command: `powershell -ExecutionPolicy Bypass -File "C:\Users\youto\pixel-mine-backups\rc5-patch-23j3k-20261204-125721\Rollback.ps1"` (restores the `5` replaced files atomically and removes the `1` newly added panorama PNG).
+  - Backup location: `$HOME/pixel-mine-backups/rc5-patch-23j3k-20261204-125721` (`backup-manifest.json` + atomic `Rollback.ps1`, PowerShell AST check `0` parse errors; all `13` prior backups preserved untouched).
+  - Exact rollback command: `powershell -ExecutionPolicy Bypass -File "$HOME/pixel-mine-backups/rc5-patch-23j3k-20261204-125721/Rollback.ps1"` (restores the `5` replaced files atomically and removes the `1` newly added panorama PNG).
 - **Installed Files (Atomic Sibling-Temp Install, `6 / 6` SHA-256 Match):**
   - **5 Replaced** under `$HOME/.config/herdr-app/mods/pixel-mine/`:
     - `scene.js` (`85B9F8721F602DCA195C470EA6B31E61E9C5149676220BA8AF6A4029D6E78DB5`)
@@ -317,8 +317,8 @@ This final acceptance/freeze entry supersedes earlier pending-acceptance and ges
 
 - **Owner Authorization:** Explicitly authorized installation of the Task `23J.3H.2` candidate (`a3d9e5b95c1e7c962ed2971be909a019d3fa701e`, official `196`-file public package SHA-256 `10BAEB3BC0FA8507874A52B1EFFB5C269185C772488C2BFB9AD16863E0BD1FDD`).
 - **Incremental Backup & Rollback:**
-  - Backup location: `C:\Users\youto\pixel-mine-backups\rc5-patch-23j3i-20261204-105811` (`backup-manifest.json` + atomic `Rollback.ps1`, AST syntax check `0` parse errors; all `12` prior backups preserved untouched).
-  - Exact rollback command: `powershell -ExecutionPolicy Bypass -File "C:\Users\youto\pixel-mine-backups\rc5-patch-23j3i-20261204-105811\Rollback.ps1"` (restores all `12` replaced files atomically and removes all `11` newly added files).
+  - Backup location: `$HOME/pixel-mine-backups/rc5-patch-23j3i-20261204-105811` (`backup-manifest.json` + atomic `Rollback.ps1`, AST syntax check `0` parse errors; all `12` prior backups preserved untouched).
+  - Exact rollback command: `powershell -ExecutionPolicy Bypass -File "$HOME/pixel-mine-backups/rc5-patch-23j3i-20261204-105811/Rollback.ps1"` (restores all `12` replaced files atomically and removes all `11` newly added files).
 - **Installed Files (Atomic Sibling-Temp Install, `23 / 23` SHA-256 Match):**
   - **12 Replaced:**
     - `mods/pixel-mine/chibi-anim.js` (`4F6F9B067E8F91224FD02A3FC787ACB155143BDD72F709AB9E1E829CB5093F72`)
