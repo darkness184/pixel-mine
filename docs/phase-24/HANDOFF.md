@@ -1,5 +1,18 @@
 # Phase 24 handoff
 
+## Task 24B.2.3 ? Lifecycle probe blocked
+
+[Lifecycle audit and experiment](LIFECYCLE-24B23.md). Task-scope preflight
+completed initial canonical sync in 147?161 ms and all three sampled first
+captures showed World with 32 actors without a banner. The profiled run
+still records two incomplete stage renders. Native foreground was not
+matched across uninstrumented cohorts. The prototype does not safely
+commit canonical state or establish exact frame delivery, so production
+remains byte-identical to a94e6f1. Gate A failed and Gates B/C were held.
+Physical drag remains pending. Existing tests and package verification
+pass. Owner evidence is in scratch/phase24b23/Task-24B23-owner-review.zip.
+Dense-World work is deferred pending owner decision.
+
 ## Task 24B.2.2 ? Sprite construction candidate, startup gate failed
 
 [Report](STAGE-24B22.md). A plain World portrait uses one fewer GPUI node.
