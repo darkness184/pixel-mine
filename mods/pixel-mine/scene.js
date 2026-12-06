@@ -73,6 +73,11 @@ const experimentalIslandArt = art + 'experimental/sakura-island-v3.png';
 export function minerPortrait(id, animation, key, size, interactionDecoration, { world = false, groupAura = true } = {}) {
   const state = animation.stateFor(key);
   const deco = !animation.reducedMotion ? interactionDecoration : null;
+  // A plain atlas clip already has the same relative size and flex behavior
+  // as the portrait wrapper. Keep the outer node when decorations need it.
+  if (world && !deco && (state !== 'happy' || animation.reducedMotion)) {
+    return chibiSprite(id, state, animation.frameFor(key), size);
+  }
   const pers = personalityFor(id);
   const companionFrame = world && deco?.kind === 'celebration' ? deco.frame : null;
   const auraInset = world ? 4 : 0;
