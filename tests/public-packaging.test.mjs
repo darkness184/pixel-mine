@@ -45,8 +45,8 @@ test('strict --profile public packaging succeeds on cleared repository with publ
     const man = JSON.parse(fs.readFileSync(manPath, 'utf-8'));
     assert.equal(man.profile, 'public');
     assert.equal(man.publishablePublicRelease, true);
-    assert.equal(man.fileCount, 203);
-    for (const document of ['README.md', 'RECIPE.md', 'CHANGELOG.md', 'docs/RELEASE-NOTES-v0.1.0-rc.5.md']) {
+    assert.equal(man.fileCount, 204);
+    for (const document of ['README.md', 'RECIPE.md', 'CHANGELOG.md', 'docs/RELEASE-NOTES-v0.1.0-rc.5.md', 'docs/RELEASE-NOTES-v0.1.0-rc.6.md']) {
       assert.ok(man.entries.some(entry => entry.path === document), `bundle public release guidance: ${document}`);
     }
     for (const module of ['desktop-controls', 'tabs-bar', 'world-ferry', 'world-interact-art', 'world-personality', 'world-pickup', 'world-proximity', 'world-reactions', 'world-swim', 'world-terrain', 'world-work-art']) {

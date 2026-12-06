@@ -1,5 +1,16 @@
 # Phase 24 handoff
 
+## Task 24H.1 — RC.6 release prepared
+
+[Release preparation and publication plan](RELEASE-24H1.md). Owner
+acceptance recorded eight physical PASS, one foreground-endurance
+waiver and zero failures. No sustained foreground run was performed.
+Production remains frozen at `b2f3fbd`. Fresh validation passed.
+The official RC.6 archive contains 204 files and 17,588,487 bytes.
+SHA-256 `92290790081D18FEA85ED6964691D647F01F88628BF296DCF9273BE1C7F53A34`.
+Same-toolchain deterministic rebuilds matched. Publication is pending
+separate authorization. Personal Herdr was untouched.
+
 ## Task 24G — Personal installation complete, physical acceptance pending
 
 Installed frozen production `b2f3fbd` on Desktop 0.1.20 and core

@@ -26,7 +26,7 @@ For manual installation, rollback steps, and full setup details, see [RECIPE.md]
 
 ## RC.5 — World Experience
 
-See the [RC.5 release notes](docs/RELEASE-NOTES-v0.1.0-rc.5.md) and [changelog](CHANGELOG.md) for World interactions, desktop controls, compatibility and coverage. Use a published release archive for installation; a local candidate is not a published release.
+See the [RC.6 release notes](docs/RELEASE-NOTES-v0.1.0-rc.6.md) and [changelog](CHANGELOG.md) for performance refinements, compatibility and coverage. Use an official published prerelease archive for installation.
 
 ## Features
 
@@ -101,7 +101,7 @@ The built-in skill at [.agents/skills/pixel-mine-character-creator/SKILL.md](.ag
 
 ## Compatibility
 
-- Final RC.5 runtime validated on **Herdr Desktop 0.1.19** for Windows; 0.1.19 is this release's supported minimum. Earlier 0.1.18 evidence is historical; final 0.1.18 and 0.1.20/newer compatibility is unverified.
+- RC.6 was validated on Windows with **Herdr Desktop 0.1.20 and herdr-core 0.1.23**. The minimum compatible version is unestablished. Earlier host validation applies to the releases tested.
 - Windows desktop transparency/blur and Ctrl + wheel over native terminal panes are upstream limitations. Keyboard zoom remains available.
 - Owner zoom/gesture acceptance passed; the automated 150% Windows DPI zoom matrix remains outstanding. See release notes for swimmer-edge and legacy E2E limitations.
 - macOS and Linux are not yet verified.
