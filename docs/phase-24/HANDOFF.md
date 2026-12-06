@@ -1,5 +1,18 @@
 # Phase 24 handoff
 
+## Task 24B.3 ? Card portrait deferral rejected
+
+[Report](CARDS-24B3.md). Disposable native trials at 150% DPI reduced
+settled 32-agent portrait construction to 6?8 per render while retaining
+all 32 shells. Native wheel jumps reproduced missing visible portraits in
+two Idle trials because plain ScrollHandle reports last-layout geometry.
+The native lazy list can expose visible ranges but its row callback cannot
+register the existing independent Card handlers and focus handles. A
+retained-row design still requires dynamic geometry and keyboard/popup
+verification. No production change was adopted. The official a94e6f1
+archive rebuild and all 543 Node, four detector and 20 benchmark tests
+passed. Review ZIP is under scratch/phase24b3. Dense World remains deferred.
+
 ## Task 24B.2.3 ? Lifecycle probe blocked
 
 [Lifecycle audit and experiment](LIFECYCLE-24B23.md). Task-scope preflight
