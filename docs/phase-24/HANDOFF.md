@@ -1,5 +1,21 @@
 # Phase 24 handoff
 
+## Task 24E — Long-running stability validated
+
+[Report](ENDURANCE-24E.md). Six isolated RC.5 and Phase 24 trials each
+sampled 30 minutes at 150% DPI, covering Cards8, World8 and World16.
+The windows were predominantly OS-background and host-inactive at
+sample endpoints. All 180 intervals retained status and terminal
+identity, with no unpaired Render totals or sampled fallback. Memory
+trends show no evidence of unbounded growth in the measured interval.
+Separate native recovery runs on both archives verified view and Space
+lifecycle, independent zoom, and a single minimized Pomodoro reward
+persisting through remount. Full foreground endurance, continuous
+invisible World progression and physical drag remain unverified.
+Production and the approved 24C archive are unchanged. Review ZIP and
+raw evidence are under `scratch/phase24e/`. Use the physical checklist
+in the report for Task 24G.
+
 ## Task 24D ? Visibility optimization blocked by the script API
 
 [Report](VISIBILITY-24D.md). No production change. Herdr 0.1.20 exposes
