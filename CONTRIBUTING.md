@@ -51,3 +51,10 @@ Full guide: [docs/CHARACTER-CONTRIBUTION.md](docs/CHARACTER-CONTRIBUTION.md).
 - Never commit credentials, tokens, `shared.json`, live quota outputs, personal backups, or unredacted terminal logs.
 - For UI screenshots or GIFs, capture **synthetic sessions** with dummy workspace names, dummy terminals, and zero local filesystem paths or personal account identifiers.
 - Keep pull requests cleanly scoped and preserve deterministic packaging allowlists (`scripts/package-release.py`).
+
+## 5. Commit and evidence policy
+
+- Use Conventional Commits with a durable subsystem scope, such as `fix(world): preserve camera zoom`. Put task numbers and useful evidence in the body.
+- Keep changes atomic and include focused regression tests for the behavior they protect. Keep WIP checkpoints local, and prepare release metadata and packaging in a separate commit. Classify rejected experiments as tests or documentation and record their outcome and production status.
+- Track approved generated assets with provenance and reproducible inputs. Keep disposable captures, redundant raw measurements, temporary QA files and owner-review archives outside Git by default. Track only the sanitized evidence needed to reproduce or understand a result.
+- Before staging evidence, inspect filenames, text, metadata and screenshot pixels for personal paths, account details, credentials and private terminal contents. Use portable paths and synthetic fixtures.

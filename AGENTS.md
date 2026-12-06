@@ -20,6 +20,8 @@ Use `.agents/skills/pixel-mine-character-creator/SKILL.md` for creating new orig
 
 ## Governance & License Separation
 
+- **Commit and evidence policy:** Follow [CONTRIBUTING.md](CONTRIBUTING.md#5-commit-and-evidence-policy) for scoped commits, local checkpoints and sanitized evidence.
+
 - **Maintainer:** `@darkness184` (see [.github/OWNER.md](.github/OWNER.md) and [.github/CODEOWNERS](.github/CODEOWNERS)).
 - **Project Status & Handover:** Read [docs/PROJECT-STATUS.md](docs/PROJECT-STATUS.md) for current branch, completed tasks, accepted design decisions, test baselines, known limitations, and publication restrictions before starting work.
 - **Software Licenses:** Original Pixel Mine software uses `MIT` ([LICENSE](LICENSE)); `mods/pixel-mine-spaces/` preserves `Apache-2.0` ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).

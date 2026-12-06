@@ -17,7 +17,7 @@ Final runtime inventory: **10 replacements, 0 additions, 0 deletions, 0 artwork 
 Native file watching hot-reloaded the dependency-ordered atomic replacements.
 
 Fresh persistent incremental backup:
-`C:/Users/youto/pixel-mine-backups/23l5-20261204-172321`.
+`$HOME/pixel-mine-backups/23l5-20261204-172321`.
 All previous backups remain. The backup holds ten originals, approved candidate copies,
 initial and immediate-pre-install settings/shared/view/provider snapshots, native identity
 and process snapshots, private captures, and a verified **135-file checksum manifest**.
@@ -28,7 +28,7 @@ It has been executed successfully against a disposable ten-file fixture.
 Exact rollback command, independent of the checkout/current directory:
 
 ```powershell
-powershell -NoProfile -File "C:\Users\youto\pixel-mine-backups\23l5-20261204-172321\Rollback.ps1" -BackupRoot "C:\Users\youto\pixel-mine-backups\23l5-20261204-172321" -AppHome "C:\Users\youto\.config\herdr-app"
+powershell -NoProfile -File "$HOME/pixel-mine-backups/23l5-20261204-172321/Rollback.ps1" -BackupRoot "$HOME/pixel-mine-backups/23l5-20261204-172321" -AppHome "$HOME/.config/herdr-app"
 ```
 
 Rollback validates every original and current runtime hash, refuses later runtime/host
