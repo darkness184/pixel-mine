@@ -135,6 +135,7 @@ export default class Spaces extends View {
     this.rowIndexes = new Map();
     this.treeHandles = new Map();
     this.hierarchy = new Map();
+    this.hierarchyCounts = new Map();
     this.branchExpansion = new Map();
     this.newFocus = cx.focus_handle();
     this.compactFocus = cx.focus_handle();
@@ -976,6 +977,7 @@ export default class Spaces extends View {
     }
     if (!enabled.length) {
       if (this.hierarchy.size) { this.hierarchy = new Map(); cx.notify(); }
+      this.hierarchyCounts.clear();
       this.hierarchyInput = null;
       return;
     }
@@ -992,11 +994,15 @@ export default class Spaces extends View {
     if (signature === this.hierarchyInput) return;
     const forest = projectNativeAgentHierarchy(registry, snapshot);
     const results = new Map();
+    const counts = new Map();
     const records = new Map(snapshot.terminals.map(t => [t.address,t]));
     for (const [key, sort] of config) {
       const group = forest.get(key);
       if (!group) continue;
       const native = registry.get(key);
+      let paneLess = 0;
+      for (const node of group.nodes.values()) if (node.paneId === null) paneLess++;
+      counts.set(key, { total: group.nodes.size, paneLess });
       const expanded = this.branchExpansion.get(key) ?? new Map();
       this.branchExpansion.set(key, expanded);
       for (const [id, incarnation] of expanded) {
@@ -1026,6 +1032,7 @@ export default class Spaces extends View {
     }
     this.hierarchyInput = signature;
     this.hierarchy = results;
+    this.hierarchyCounts = counts;
     cx.notify();
   }
 
@@ -1113,13 +1120,12 @@ export default class Spaces extends View {
     const actionHint = branch && (group.machine !== null ? "Remote navigation unavailable"
       : !agent.incarnation ? "Terminal binding unavailable" : agent.paneId ? "Focus pane" : "Peek terminal");
     const label = [name, status, metadata, actionHint, branch?.hidesSelection && "Contains focused terminal", agent.terminalId].filter(Boolean).join(" \u00b7 ");
-    const row = h_flex().id("member-" + agent.agentKey).h(32).flex_none().pl(branch ? 9 + branch.depth * 8 : 25).pr(8).gap(branch ? 4 : 7).items_center()
+    const row = h_flex().id("member-" + agent.agentKey).h(32).flex_none().pl(branch ? 8 + branch.depth * 8 : 25).pr(8).gap(branch ? 4 : 7).items_center()
       .tooltip(label).accessibility_label(label)
       .when(Boolean(branch?.selected || branch?.hidesSelection), el => el.bg(t.selected))
-      .when(Boolean(branch?.deep), el => el.child(div().flex_none().text_size(10).tooltip("Continued nesting").child("\u2026")))
-      .child(branch?.childCount ? this.hierarchyDisclosure(agent, t)
-        : h_flex().w(branch ? 28 : 2).flex_none().justify_center()
-          .child(div().w(2).h(23).flex_none().bg(t.border)))
+      .when(Boolean(branch), el => el.child(this.hierarchyConnector(branch, t)))
+      .child(branch ? (branch.childCount ? this.hierarchyDisclosure(agent, t) : div().w(27).flex_none())
+        : div().w(2).h(23).flex_none().bg(t.border))
       .child(avatar)
       .child(v_flex().min_w(0).flex_1()
         .child(h_flex().items_center().gap(6)
@@ -1151,9 +1157,20 @@ export default class Spaces extends View {
       });
   }
 
+  hierarchyConnector(branch, t) {
+    const connector = div().w(9).h(32).flex_none().relative();
+    if (!branch.depth) return connector;
+    return connector.tooltip(branch.deep ? "Continued launch hierarchy" : "Native launch child")
+      .child(div().absolute().top(0).left(1).w(1).h(16).bg(t.muted))
+      .child(div().absolute().top(15).left(1).w(7).h(1).bg(t.muted))
+      .when(branch.deep, el => el.child(div().absolute().top(17).left(2).text_size(8)
+        .text_color(t.muted).child("\u2026")));
+  }
+
   hierarchyDisclosure(agent, t) {
     const branch = agent.branch;
-    const label = (branch.open ? "Collapse " : "Expand ") + branch.childCount + " direct workers";
+    const label = (branch.open ? "Collapse " : "Expand ") + branch.childCount
+      + (branch.childCount === 1 ? " direct launch child" : " direct launch children");
     const id = "branch-" + agent.agentKey;
     const handle = this.treeHandle(id);
     const stop = (_e, cx) => cx.stop_propagation();
@@ -1165,18 +1182,20 @@ export default class Spaces extends View {
       else expanded.set(agent.agentKey, agent.incarnation);
       this.refreshHierarchy(spaces(), panes(), cx);
     };
-    return h_flex().id(id).w(28).h(22).flex_none().items_center().justify_center()
+    return h_flex().id(id).w(27).h(22).flex_none().items_center().justify_center()
       .when(Boolean(handle), el => el.track_focus(handle).tab_stop(true))
       .role("button").cursor_pointer().tooltip(label).accessibility_label(label)
-      .text_size(10).text_color(t.accent).focus(s => s.bg(t.hover)).hover(s => s.bg(t.hover))
+      .rounded(4).bg(t.surface).text_size(10).text_color(t.accent).focus(s => s.bg(t.hover)).hover(s => s.bg(t.hover))
       .on_mouse_down("left", stop).on_mouse_up("left", stop).on_mouse_down("right", stop)
       .on_click(toggle).on_key_down((e, cx) => {
         if (e.keystroke === "enter" || e.keystroke === "space") toggle(e, cx);
-      }).child((branch.open ? "\u25be" : "\u25b8") + branch.childCount);
+      }).child(svg("mods/workspace-chrome/chevron-" + (branch.open ? "down" : "right") + ".svg").size(9))
+      .child(String(branch.childCount));
   }
 
   hierarchyMode(group, pref, t) {
-    const label = pref.hierarchy ? "Switch to Classic agents" : "Switch to Hierarchy (native launch parents)";
+    const label = pref.hierarchy ? "Disable Hierarchy and return to Classic"
+      : "Enable Hierarchy for this Space (native launch parents)";
     const id = "hierarchy-mode-" + group.spaceKey;
     const handle = this.treeHandle(id);
     const stop = (_e, cx) => cx.stop_propagation();
@@ -1184,15 +1203,23 @@ export default class Spaces extends View {
     return h_flex().id(id).size(20).flex_none().items_center().justify_center()
       .when(Boolean(handle), el => el.track_focus(handle).tab_stop(true))
       .role("button").cursor_pointer().tooltip(label).accessibility_label(label)
-      .text_size(11).text_color(pref.hierarchy ? t.accent : t.muted).focus(s => s.bg(t.hover)).hover(s => s.bg(t.hover))
+      .rounded(4).border_1().border_color(pref.hierarchy ? t.accent : t.border)
+      .bg(pref.hierarchy ? t.selected : t.surface)
+      .text_color(pref.hierarchy ? t.accent : t.foreground).focus(s => s.bg(t.hover)).hover(s => s.bg(t.hover))
       .on_mouse_down("left", stop).on_mouse_up("left", stop).on_mouse_down("right", stop)
       .on_click(toggle).on_key_down((e, cx) => {
         if (e.keystroke === "enter" || e.keystroke === "space") toggle(e, cx);
-      }).child("\u251c");
+      }).child(div().w(12).h(12).relative()
+      .child(div().absolute().left(2).top(2).w(1).h(9).bg(pref.hierarchy ? t.accent : t.muted))
+      .child(div().absolute().left(2).top(4).w(6).h(1).bg(pref.hierarchy ? t.accent : t.muted))
+      .child(div().absolute().left(2).top(9).w(6).h(1).bg(pref.hierarchy ? t.accent : t.muted))
+      .child(div().absolute().left(8).top(3).size(3).bg(pref.hierarchy ? t.accent : t.muted))
+      .child(div().absolute().left(8).top(8).size(3).bg(pref.hierarchy ? t.accent : t.muted)));
   }
 
   row({ w, i, g, tree }, t, entry, group, fromIndex, pref) {
     const on = w.active;
+    const count = pref.hierarchy && this.hierarchyCounts?.get(group?.spaceKey);
     const tooltip = this.spaceTooltip(w, entry);
     const colors = shared("space.colors") ?? {};
     const color = colors[w.id] ?? "ansi6";
@@ -1256,7 +1283,13 @@ export default class Spaces extends View {
             .text_size(10).text_color(t.dim).child(entry.suffix)))
           .child(this.gitTail(g, tree, w, entry.label, t))
           .when(Boolean(group && pref.expanded), el => el.child(this.sortControl(group, pref, t)).child(this.hierarchyMode(group, pref, t)))
-          .children(["working", "idle", "blocked", "error"].filter(status => group?.counts[status] > 0).map(status => {
+          .when(Boolean(count), el => {
+            const title = count.total + " agents in hierarchy: " + (count.total - count.paneLess)
+              + " pane-bound, " + count.paneLess + " pane-less. Includes collapsed branches.";
+            return el.child(div().flex_none().px(4).rounded(4).bg(t.surface).text_size(10).text_color(t.foreground)
+              .tooltip(title).accessibility_label(title).child(count.total + " agents"));
+          })
+          .children(["working", "idle", "blocked", "error"].filter(status => !pref.hierarchy && group?.counts[status] > 0).map(status => {
             const count = group.counts[status];
             const label = count + " " + status;
             return div().id(group.spaceKey + status).flex_none().text_size(10).font_semibold()
