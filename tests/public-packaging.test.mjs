@@ -45,7 +45,7 @@ test('strict --profile public packaging succeeds on cleared repository with publ
     const man = JSON.parse(fs.readFileSync(manPath, 'utf-8'));
     assert.equal(man.profile, 'public');
     assert.equal(man.publishablePublicRelease, true);
-    assert.equal(man.fileCount, 204);
+    assert.equal(man.fileCount, 205);
     for (const document of ['README.md', 'RECIPE.md', 'CHANGELOG.md', 'docs/RELEASE-NOTES-v0.1.0-rc.5.md', 'docs/RELEASE-NOTES-v0.1.0-rc.6.md']) {
       assert.ok(man.entries.some(entry => entry.path === document), `bundle public release guidance: ${document}`);
     }
@@ -55,7 +55,7 @@ test('strict --profile public packaging succeeds on cleared repository with publ
     for (const artFile of ['ferry-boat.png', 'main-dock-water-patch.png', 'quiet-hideout-island.png', 'sakura-island-v3-panorama.png']) {
       assert.ok(man.entries.some(entry => entry.path === 'mods/pixel-mine/art/experimental/' + artFile));
     }
-    for (const module of ['agent-registry', 'character-lookup']) {
+    for (const module of ['agent-registry', 'character-lookup', 'native-agent-hierarchy']) {
       assert.ok(man.entries.some(entry => entry.path === 'mods/pixel-mine-spaces/' + module + '.js'));
     }
     assert.ok(man.entries.some(entry => entry.path === 'docs/artwork-recovery.json'), 'bundle the original-artwork provenance manifest with public notices');

@@ -133,7 +133,7 @@ test('preferences are independent for local and remote Spaces and survive replac
   const {v}=rig();
   const local=JSON.stringify([null,'same']), remote=JSON.stringify(['box','same']);
   const cx={notify(){}};
-  assert.deepEqual(treePreference(null),{expanded:false,sort:'native'});
+  assert.deepEqual(treePreference(null),{expanded:false,sort:'native',hierarchy:false});
   v.changePreference(local,{expanded:false},cx);
   assert.equal(writes,0);
   store.set('pixel-mine.space-materials','unchanged');
@@ -142,13 +142,13 @@ test('preferences are independent for local and remote Spaces and survive replac
   const next=rig(false);
   next.v.changePreference(local,{expanded:true},cx);
   assert.equal(writes,2);
-  assert.deepEqual(store.get(treePreferenceKey(local)),{version:1,expanded:true,sort:'native'});
-  assert.deepEqual(store.get(treePreferenceKey(remote)),{version:1,expanded:false,sort:'attention'});
+  assert.deepEqual(store.get(treePreferenceKey(local)),{version:1,expanded:true,sort:'native',hierarchy:false});
+  assert.deepEqual(store.get(treePreferenceKey(remote)),{version:1,expanded:false,sort:'attention',hierarchy:false});
   next.render();
   assert.equal(writes,2);
   assert.equal(store.get('pixel-mine.space-materials'),'unchanged');
   for(const raw of ['bad',[],{version:1,expanded:'yes',sort:'speed'},{version:2,expanded:true}])
-    assert.deepEqual(treePreference(raw),{expanded:false,sort:'native'});
+    assert.deepEqual(treePreference(raw),{expanded:false,sort:'native',hierarchy:false});
   store.set(treePreferenceKey(local),{version:4,future:1});
   next.v.changePreference(local,{expanded:true},cx);
   assert.deepEqual(store.get(treePreferenceKey(local)),{version:4,future:1});
@@ -208,10 +208,32 @@ test('sort click and keyboard update only one expanded Space without activating 
   assert.equal(b.attrs.tooltip,'Sort: Native Order');
   for(const event of ['on_mouse_down:left','on_mouse_up:left','on_mouse_down:right','on_click'])b.attrs[event]({},cx);
   assert.equal(stops,4);
-  assert.deepEqual(store.get(treePreferenceKey(first)),{version:1,expanded:true,sort:'attention'});
-  assert.deepEqual(store.get(treePreferenceKey(second)),{version:1,expanded:true,sort:'native'});
+  assert.deepEqual(store.get(treePreferenceKey(first)),{version:1,expanded:true,sort:'attention',hierarchy:false});
+  assert.deepEqual(store.get(treePreferenceKey(second)),{version:1,expanded:true,sort:'native',hierarchy:false});
   b=button();assert.equal(b.attrs.tooltip,'Sort: Attention First');
   b.attrs.on_key_down({keystroke:'space'},cx);
   assert.equal(store.get(treePreferenceKey(first)).sort,'native');
   assert.equal(v.pressed,null);
+});
+test('Hierarchy opt-in is per Space, survives remount and renders only cached visible rows', () => {
+  const { v, render } = rig();
+  const key = '[null,"a"]';
+  const other = '[null,"b"]';
+  const cx = { stop_propagation() {}, notify() {} };
+  v.refreshHierarchy = () => {};
+  v.hierarchy = new Map();
+  globalThis.nativeTree.panes = () => [];
+  v.changePreference(key, { expanded: true }, cx);
+  v.changePreference(other, { expanded: true }, cx);
+  const toggle = nodes(render()[0]).find(el => el?.attrs?.id === 'hierarchy-mode-' + key);
+  toggle.attrs.on_click({}, cx);
+  assert.equal(treePreference(store.get(treePreferenceKey(key))).hierarchy, true);
+  assert.equal(treePreference(store.get(treePreferenceKey(other))).hierarchy, false);
+  const next = rig(false);
+  next.v.hierarchy = new Map([[key, [{ agentKey: 'root', terminalId: 't1', status: 'idle',
+    branch: { depth: 0, childCount: 2, open: false, hidesSelection: true } }]]]);
+  assert.deepEqual(next.render().map(el => el.attrs.id), ['space-a', 'member-root', 'space-b', 'member-b']);
+  const root = next.render()[1];
+  assert.match(root.attrs.tooltip, /Contains focused terminal/);
+  assert.equal(root.attrs.on_click, undefined);
 });

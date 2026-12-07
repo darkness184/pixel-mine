@@ -1,7 +1,7 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 import { projectAgentRegistry } from '../mods/pixel-mine-spaces/agent-registry.js';
-import { projectNativeAgentHierarchy } from '../mods/pixel-mine-spaces/native-agent-hierarchy.js';
+import { hierarchyAction, hierarchyRows, projectNativeAgentHierarchy, terminalIncarnation } from '../mods/pixel-mine-spaces/native-agent-hierarchy.js';
 
 function fixture() {
   const spaces = [
@@ -112,4 +112,56 @@ test('deep reversed snapshots are handled iteratively without limiting native po
   assert.equal(g.nodes.size, depth + 1);
   assert.deepEqual(roots(g), ['root']);
   assert.equal(entry(g, 't12000').parentKey, entry(g, 't11999').key);
+});
+test('cached visible rows hide descendants, preserve ordering and mark a focused descendant', () => {
+  const f = fixture();
+  f.pane('root', 'build');
+  f.pane('independent', 'build');
+  f.terminal('child', 'root');
+  f.terminal('leaf', 'child');
+  const g = group(f.project());
+  const parent = entry(g, 'root').key, child = entry(g, 'child').key, leaf = entry(g, 'leaf').key;
+  const collapsed = hierarchyRows(g, new Set(), leaf);
+  assert.deepEqual(collapsed.map(row => row.node.terminalId), ['root', 'independent']);
+  assert.equal(collapsed[0].hidesSelection, true);
+  const opened = hierarchyRows(g, new Set([parent, child]), leaf);
+  assert.deepEqual(opened.map(row => row.node.terminalId), ['root', 'child', 'leaf', 'independent']);
+  assert.equal(opened[2].selected, true);
+  assert.equal(hierarchyRows(g, new Set([parent]), leaf)[1].hidesSelection, true);
+  assert.equal(hierarchyRows(g, new Set(), leaf)[0].open, false);
+});
+
+test('deep visible rows retain navigation with bounded indentation', () => {
+  const f = fixture();
+  f.pane('root', 'build');
+  for (let i = 1; i <= 9; i++) f.terminal('t' + i, i === 1 ? 'root' : 't' + (i - 1));
+  const g = group(f.project());
+  const visible = hierarchyRows(g, new Set(g.nodes.keys()));
+  assert.equal(visible.length, 10);
+  assert.equal(visible.at(-1).depth, 4);
+  assert.equal(visible.at(-1).deep, true);
+});
+
+test('hierarchy actions require the exact fresh local terminal incarnation and pane', () => {
+  const f = fixture();
+  Object.assign(f.pane('root', 'build'), { created_ms: 10, pid: 123 });
+  const child = Object.assign(f.terminal('child', 'root'), { created_ms: 11, pid: 124 });
+  const g = group(f.project()), spaceKey = JSON.stringify([null, 'build']);
+  const target = (address, tabId) => {
+    const node = entry(g, address);
+    return { agentKey: node.key, terminalId: address, spaceKey, paneId: node.paneId, tabId,
+      incarnation: terminalIncarnation(f.terminals.find(t => t.address === address)) };
+  };
+  const root = target('root', 'build-tab'), peek = target('child');
+  assert.deepEqual(hierarchyAction(root, g, f), ['pane.focus', { pane: 'pane-root' }]);
+  assert.deepEqual(hierarchyAction(peek, g, f), ['terminal.peek', { terminal: 'child' }]);
+  assert.equal(hierarchyAction({ ...peek, spaceKey: '["lab","build"]' }, g, f), null);
+  assert.equal(hierarchyAction({ ...root, tabId: 'other' }, g, f), null);
+  f.panes.push({ terminal: 'child', pane: 'new', tab: 'build-tab' });
+  assert.equal(hierarchyAction(peek, g, f), null);
+  f.panes.pop();
+  child.pid++;
+  assert.equal(hierarchyAction(peek, g, f), null);
+  child.state = 'finished';
+  assert.equal(hierarchyAction(peek, g, f), null);
 });
