@@ -50,6 +50,7 @@ export const treePreferenceKey = spaceKey => 'pixel-mine.space-tree-preferences.
 export function treePreference(raw) {
   return {
     expanded: raw?.version === 1 && raw.expanded === true,
+    hierarchy: raw?.version === 1 && raw.hierarchy === true,
     sort: raw?.version === 1 && raw.sort === 'attention' ? 'attention' : 'native',
   };
 }

@@ -103,3 +103,44 @@ function makeNode(address, nativeSpaceKey, paneId, status) {
     parent: null,
   };
 }
+export function hierarchyRows(group, expanded, selected) {
+  if (!group) return [];
+  const ancestors = new Set();
+  let parent = group.nodes.get(selected)?.parentKey;
+  while (parent && !ancestors.has(parent)) {
+    ancestors.add(parent);
+    parent = group.nodes.get(parent)?.parentKey;
+  }
+  const visible = [];
+  const pending = [...group.roots].reverse().map(key => [key, 0]);
+  while (pending.length) {
+    const [key, depth] = pending.pop();
+    const node = group.nodes.get(key);
+    const open = expanded.has(key);
+    visible.push({ node, depth: Math.min(depth, 4), deep: depth > 4, open,
+      selected: key === selected, hidesSelection: !open && ancestors.has(key) });
+    if (open) {
+      for (let i = node.children.length - 1; i >= 0; i--) pending.push([node.children[i], depth + 1]);
+    }
+  }
+  return visible;
+}
+
+export function terminalIncarnation(record) {
+  return record?.state === 'live' && !record.reason && Number.isSafeInteger(record.created_ms) &&
+    Number.isSafeInteger(record.pid) && record.pid > 0 ? JSON.stringify([record.created_ms, record.pid]) : null;
+}
+
+export function hierarchyAction(target, group, snapshot) {
+  if (!group || JSON.parse(target.spaceKey)[0] !== null || !target.incarnation) return null;
+  const node = group.nodes.get(target.agentKey);
+  const records = snapshot.terminals.filter(record => record.address === target.terminalId);
+  if (!node || node.terminalId !== target.terminalId || node.paneId !== target.paneId ||
+      records.length !== 1 || terminalIncarnation(records[0]) !== target.incarnation) return null;
+  const panes = snapshot.panes.filter(pane => pane.terminal === node.terminalId ||
+    (node.paneId !== null && pane.pane === node.paneId));
+  if (node.paneId === null) return panes.length ? null : ['terminal.peek', { terminal: node.terminalId }];
+  if (panes.length !== 1 || panes[0].terminal !== node.terminalId ||
+      panes[0].pane !== node.paneId || panes[0].tab !== target.tabId) return null;
+  return ['pane.focus', { pane: node.paneId }];
+}

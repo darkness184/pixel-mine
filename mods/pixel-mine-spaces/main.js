@@ -8,6 +8,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { focused, notify, agents, terminals, spaces, machines, panes, run, openOverlay, closeOverlay, props, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, nextCommand } from "herdr";
+import { hierarchyAction, hierarchyRows, projectNativeAgentHierarchy, terminalIncarnation } from "./native-agent-hierarchy.js";
 import { projectAgentRegistry } from "./agent-registry.js";
 import { monitorCharacter, ROSTER } from "./character-lookup.js";
 import { describeSpaces, navigationTarget, sortedAgentRows, treePreferenceKey, treePreference, spacesPanelHeight } from "./presentation.js";
@@ -133,6 +134,8 @@ export default class Spaces extends View {
     this.rowFocus = new Map();
     this.rowIndexes = new Map();
     this.treeHandles = new Map();
+    this.hierarchy = new Map();
+    this.branchExpansion = new Map();
     this.newFocus = cx.focus_handle();
     this.compactFocus = cx.focus_handle();
     this.syncRowFocus(spaces(), cx);
@@ -234,7 +237,9 @@ export default class Spaces extends View {
     const sp = spaces();
     const assignedMaterials = this.ensureMaterialsForSpaces(sp);
     for (const s of sp) if (!this.shown.has(s.id)) this.born[s.id] ??= now;
-    const due = this.due(now, sp, panes());
+    const ps = panes();
+    this.refreshHierarchy(sp, ps, cx);
+    const due = this.due(now, sp, ps);
     if (due.size) this.refreshGit(due, cx);
     if (assignedMaterials || this.syncRowFocus(sp, cx) || sp.some((s) => !this.shown.has(s.id)) || this.orderingDue(now)) cx.notify();
   }
@@ -496,6 +501,7 @@ export default class Spaces extends View {
       const pref = treePreference(group && shared(treePreferenceKey(group.spaceKey)));
       const parent = this.row(r, t, entry, group, dragIndex, pref);
       if (!group || !pref.expanded) return [parent];
+      if (pref.hierarchy) return [parent, ...this.agentRows(this.hierarchy.get(group.spaceKey) ?? [], t, group)];
       return [parent, ...this.agentRows(sortedAgentRows(group.rows, pref.sort), t, group)];
     };
     // Where the active space's row lands among the children this returns: the list scrolls by its direct
@@ -921,8 +927,9 @@ export default class Spaces extends View {
     }
     const current = treePreference(raw);
     const next = { ...current, ...patch };
-    if (current.expanded === next.expanded && current.sort === next.sort) return;
+    if (current.expanded === next.expanded && current.sort === next.sort && current.hierarchy === next.hierarchy) return;
     setShared(key, { version: 1, ...next });
+    if (current.hierarchy !== next.hierarchy || next.hierarchy) this.refreshHierarchy(spaces(), panes(), cx);
     cx.notify();
   }
 
@@ -951,7 +958,99 @@ export default class Spaces extends View {
       }).child(attention ? "!" : "\u21c5");
   }
 
+  readHierarchySnapshot(sp, ps) {
+    return { spaces: sp, panes: ps, agents: agents(), terminals: terminals(), machines: machines() };
+  }
+
+  hierarchyRegistry(snapshot) {
+    return projectAgentRegistry(snapshot.spaces, snapshot.agents, snapshot.panes,
+      snapshot.terminals, snapshot.machines, monitorCharacter);
+  }
+
+  refreshHierarchy(sp, ps, cx) {
+    const enabled = sp.map(s => JSON.stringify([s.machine ?? null, s.id]))
+      .filter(key => treePreference(shared(treePreferenceKey(key))).hierarchy);
+    const enabledSet = new Set(enabled);
+    for (const key of this.branchExpansion.keys()) {
+      if (!enabledSet.has(key)) this.branchExpansion.delete(key);
+    }
+    if (!enabled.length) {
+      if (this.hierarchy.size) { this.hierarchy = new Map(); cx.notify(); }
+      this.hierarchyInput = null;
+      return;
+    }
+    const snapshot = this.readHierarchySnapshot(sp, ps);
+    const registry = this.hierarchyRegistry(snapshot);
+    // Fingerprint only projection inputs. Terminal output and geometry are irrelevant.
+    const config = enabled.map(key => [key, treePreference(shared(treePreferenceKey(key))).sort]);
+    const actual = focused();
+    const selected = actual?.terminal;
+    const signature = JSON.stringify([config, [...registry].map(([key, group]) => [key, group.availability, group.rows]),
+      snapshot.terminals.map(t => [t.address, t.parent, t.state, t.status, t.reported, t.reason, t.pid, t.created_ms, t.name, t.report?.app]),
+      snapshot.panes.map(p => [p.pane,p.tab,p.terminal]), snapshot.agents.map(a => a.address),
+      actual?.space, selected, [...this.branchExpansion].map(([key, entries]) => [key, [...entries]])]);
+    if (signature === this.hierarchyInput) return;
+    const forest = projectNativeAgentHierarchy(registry, snapshot);
+    const results = new Map();
+    const records = new Map(snapshot.terminals.map(t => [t.address,t]));
+    for (const [key, sort] of config) {
+      const group = forest.get(key);
+      if (!group) continue;
+      const native = registry.get(key);
+      const expanded = this.branchExpansion.get(key) ?? new Map();
+      this.branchExpansion.set(key, expanded);
+      for (const [id, incarnation] of expanded) {
+        const node = group.nodes.get(id);
+        if (!node?.children.length || terminalIncarnation(records.get(node.terminalId)) !== incarnation) expanded.delete(id);
+      }
+      const rows = new Map(sortedAgentRows(native.rows, sort).map((row, rank) => [row.agentKey, {row, rank}]));
+      if (sort === "attention") {
+        const order = (a,b) => (rows.get(a)?.rank ?? Infinity) - (rows.get(b)?.rank ?? Infinity) || 0;
+        group.roots.sort(order);
+        for (const node of group.nodes.values()) node.children.sort(order);
+      }
+      const selectedKey = actual?.space === native.spaceId && native.machine === null
+        ? JSON.stringify([null, selected]) : null;
+      results.set(key, hierarchyRows(group, expanded, selectedKey).map(item => {
+        const { node } = item;
+        const terminal = records.get(node.terminalId);
+        const nativeRow = rows.get(node.key)?.row;
+        const display = terminal?.name || node.terminalId;
+        return { ...nativeRow, agentKey: node.key, terminalId: node.terminalId, paneId: node.paneId,
+          spaceKey: key, status: nativeRow?.status ?? node.reportedStatus,
+          characterName: nativeRow?.characterName ?? display,
+          provider: nativeRow?.provider ?? terminal?.report?.app,
+          branch: { ...item, childCount: node.children.length },
+          incarnation: terminalIncarnation(terminal) };
+      }));
+    }
+    this.hierarchyInput = signature;
+    this.hierarchy = results;
+    cx.notify();
+  }
+
+  navigateHierarchy(target) {
+    this.pendingNavigation = null;
+    const snapshot = this.readHierarchySnapshot(spaces(), panes());
+    const registry = this.hierarchyRegistry(snapshot);
+    const group = projectNativeAgentHierarchy(registry, snapshot).get(target.spaceKey);
+    const row = registry.get(target.spaceKey)?.rows.find(item => item.agentKey === target.agentKey);
+    const action = treePreference(shared(treePreferenceKey(target.spaceKey))).hierarchy &&
+      (!target.paneId || row?.tabId === target.tabId) && hierarchyAction(target, group, snapshot);
+    if (!action) {
+      notify({ title: "Agent binding unavailable", level: "warning" });
+      return;
+    }
+    try {
+      run(...action);
+      if (action[0] === "pane.focus") this.pendingNavigation = { ...target, spaceId: registry.get(target.spaceKey).spaceId };
+    } catch {
+      notify({ title: "Could not open agent terminal", level: "warning" });
+    }
+  }
+
   navigateAgent(target) {
+    if (target.branch) return this.navigateHierarchy(target);
     this.pendingNavigation = null;
     const ps = panes();
     const live = projectAgentRegistry(spaces(), agents(), ps, terminals(), machines(), () => ({}));
@@ -1010,17 +1109,26 @@ export default class Spaces extends View {
         .text_size(10).text_color(t.muted).child(Array.from(base)[0]);
     const status = agent.status[0].toUpperCase() + agent.status.slice(1);
     const metadata = [agent.provider, agent.model, agent.effort].filter(Boolean).join(" \u00b7 ");
-    const label = [name, status, metadata, agent.terminalId].filter(Boolean).join(" \u00b7 ");
-    const row = h_flex().id("member-" + agent.agentKey).h(32).flex_none().pl(25).pr(8).gap(7).items_center()
+    const branch = agent.branch;
+    const actionHint = branch && (group.machine !== null ? "Remote navigation unavailable"
+      : !agent.incarnation ? "Terminal binding unavailable" : agent.paneId ? "Focus pane" : "Peek terminal");
+    const label = [name, status, metadata, actionHint, branch?.hidesSelection && "Contains focused terminal", agent.terminalId].filter(Boolean).join(" \u00b7 ");
+    const row = h_flex().id("member-" + agent.agentKey).h(32).flex_none().pl(branch ? 9 + branch.depth * 8 : 25).pr(8).gap(branch ? 4 : 7).items_center()
       .tooltip(label).accessibility_label(label)
-      .child(div().w(2).h(23).flex_none().bg(t.border))
+      .when(Boolean(branch?.selected || branch?.hidesSelection), el => el.bg(t.selected))
+      .when(Boolean(branch?.deep), el => el.child(div().flex_none().text_size(10).tooltip("Continued nesting").child("\u2026")))
+      .child(branch?.childCount ? this.hierarchyDisclosure(agent, t)
+        : h_flex().w(branch ? 28 : 2).flex_none().justify_center()
+          .child(div().w(2).h(23).flex_none().bg(t.border)))
       .child(avatar)
       .child(v_flex().min_w(0).flex_1()
         .child(h_flex().items_center().gap(6)
           .child(div().min_w(0).flex_1().truncate().text_size(12).text_color(t.foreground).child(name))
+          .when(Boolean(branch && !agent.paneId), el => el.child(div().flex_none().text_size(10)
+            .text_color(t.accent).child(group.machine === null && agent.incarnation ? "Peek" : "\u2014")))
           .child(div().flex_none().text_size(10).text_color(treeColor(t, agent.status)).child(status)))
         .child(div().h(13).min_w(0).truncate().text_size(10).text_color(t.muted).child(metadata)));
-    if (group?.machine !== null || group.availability !== "ready") return row;
+    if (group?.machine !== null || group.availability !== "ready" || (branch && !agent.incarnation)) return row;
     const id = "member-" + agent.agentKey;
     const handle = this.treeHandle(id);
     return row.when(Boolean(handle), el => el.track_focus(handle).tab_stop(true)).role("button").cursor_pointer()
@@ -1032,7 +1140,8 @@ export default class Spaces extends View {
       .on_click((_event, context) => {
         context.stop_propagation();
         const down = this.pressedAgent;
-        const same = down?.agentKey === agent.agentKey && down.paneId === agent.paneId && down.spaceKey === agent.spaceKey;
+        const same = down?.agentKey === agent.agentKey && down.paneId === agent.paneId && down.spaceKey === agent.spaceKey
+          && down.incarnation === agent.incarnation;
         this.pressedAgent = null;
         if (same) this.navigateAgent(agent);
       }).on_key_down((event, context) => {
@@ -1040,6 +1149,46 @@ export default class Spaces extends View {
         context.stop_propagation();
         this.navigateAgent(agent);
       });
+  }
+
+  hierarchyDisclosure(agent, t) {
+    const branch = agent.branch;
+    const label = (branch.open ? "Collapse " : "Expand ") + branch.childCount + " direct workers";
+    const id = "branch-" + agent.agentKey;
+    const handle = this.treeHandle(id);
+    const stop = (_e, cx) => cx.stop_propagation();
+    const toggle = (e, cx) => {
+      stop(e, cx);
+      const expanded = this.branchExpansion.get(agent.spaceKey);
+      if (!expanded) return;
+      if (expanded.has(agent.agentKey)) expanded.delete(agent.agentKey);
+      else expanded.set(agent.agentKey, agent.incarnation);
+      this.refreshHierarchy(spaces(), panes(), cx);
+    };
+    return h_flex().id(id).w(28).h(22).flex_none().items_center().justify_center()
+      .when(Boolean(handle), el => el.track_focus(handle).tab_stop(true))
+      .role("button").cursor_pointer().tooltip(label).accessibility_label(label)
+      .text_size(10).text_color(t.accent).focus(s => s.bg(t.hover)).hover(s => s.bg(t.hover))
+      .on_mouse_down("left", stop).on_mouse_up("left", stop).on_mouse_down("right", stop)
+      .on_click(toggle).on_key_down((e, cx) => {
+        if (e.keystroke === "enter" || e.keystroke === "space") toggle(e, cx);
+      }).child((branch.open ? "\u25be" : "\u25b8") + branch.childCount);
+  }
+
+  hierarchyMode(group, pref, t) {
+    const label = pref.hierarchy ? "Switch to Classic agents" : "Switch to Hierarchy (native launch parents)";
+    const id = "hierarchy-mode-" + group.spaceKey;
+    const handle = this.treeHandle(id);
+    const stop = (_e, cx) => cx.stop_propagation();
+    const toggle = (e, cx) => { stop(e, cx); this.changePreference(group.spaceKey, { hierarchy: !pref.hierarchy }, cx); };
+    return h_flex().id(id).size(20).flex_none().items_center().justify_center()
+      .when(Boolean(handle), el => el.track_focus(handle).tab_stop(true))
+      .role("button").cursor_pointer().tooltip(label).accessibility_label(label)
+      .text_size(11).text_color(pref.hierarchy ? t.accent : t.muted).focus(s => s.bg(t.hover)).hover(s => s.bg(t.hover))
+      .on_mouse_down("left", stop).on_mouse_up("left", stop).on_mouse_down("right", stop)
+      .on_click(toggle).on_key_down((e, cx) => {
+        if (e.keystroke === "enter" || e.keystroke === "space") toggle(e, cx);
+      }).child("\u251c");
   }
 
   row({ w, i, g, tree }, t, entry, group, fromIndex, pref) {
@@ -1106,7 +1255,7 @@ export default class Spaces extends View {
           .when(Boolean(entry.suffix), el => el.child(div().max_w(64).flex_none().truncate()
             .text_size(10).text_color(t.dim).child(entry.suffix)))
           .child(this.gitTail(g, tree, w, entry.label, t))
-          .when(Boolean(group && pref.expanded), el => el.child(this.sortControl(group, pref, t)))
+          .when(Boolean(group && pref.expanded), el => el.child(this.sortControl(group, pref, t)).child(this.hierarchyMode(group, pref, t)))
           .children(["working", "idle", "blocked", "error"].filter(status => group?.counts[status] > 0).map(status => {
             const count = group.counts[status];
             const label = count + " " + status;
