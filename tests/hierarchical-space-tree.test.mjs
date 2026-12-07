@@ -237,3 +237,21 @@ test('Hierarchy opt-in is per Space, survives remount and renders only cached vi
   assert.match(root.attrs.tooltip, /Contains focused terminal/);
   assert.equal(root.attrs.on_click, undefined);
 });
+test('Hierarchy header counts include collapsed agents and replaces only the Classic Space badges', () => {
+  const { v, render } = rig();
+  const key = '[null,"a"]';
+  store.set(treePreferenceKey(key), { version: 1, expanded: true, hierarchy: true });
+  v.hierarchy = new Map([[key, []]]);
+  v.hierarchyCounts = new Map([[key, { total: 5, paneLess: 3 }]]);
+  const header = nodes(render()[0]);
+  const count = header.find(el => el?.attrs?.tooltip?.startsWith('5 agents in hierarchy'));
+  assert.equal(count.attrs.tooltip, '5 agents in hierarchy: 2 pane-bound, 3 pane-less. Includes collapsed branches.');
+  assert.equal(header.some(el => el?.attrs?.id === key + 'blocked'), false);
+  const enabled = header.find(el => el?.attrs?.id === 'hierarchy-mode-' + key);
+  assert.equal(enabled.attrs.tooltip, 'Disable Hierarchy and return to Classic');
+  store.set(treePreferenceKey(key), { version: 1, expanded: true, hierarchy: false });
+  const classic = nodes(render()[0]);
+  assert.equal(classic.some(el => el?.attrs?.id === key + 'blocked'), true);
+  const disabled = classic.find(el => el?.attrs?.id === 'hierarchy-mode-' + key);
+  assert.match(disabled.attrs.tooltip, /^Enable Hierarchy/);
+});
