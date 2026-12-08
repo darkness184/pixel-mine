@@ -5,11 +5,17 @@ import * as camera from '../mods/pixel-mine/world-camera.js';
 import * as world from '../mods/pixel-mine/world.js';
 import { isExperimentalStageEnabled, WorldStageController } from '../mods/pixel-mine/world-stage.js';
 import { computeStageDimensions, layoutStageLabels } from '../mods/pixel-mine/world-ui-layout.js';
-import { spacesPanelHeight } from '../mods/pixel-mine-spaces/presentation.js';
+import { spacesPanelHeight, spacesExpandedSize } from '../mods/pixel-mine-spaces/presentation.js';
 
 test('Spaces uses content height with bounded scrolling and preserves explicit expansion', () => {
-  assert.equal(spacesPanelHeight(1),84);assert.equal(spacesPanelHeight(3),129);
-  assert.equal(spacesPanelHeight(20),184);assert.equal(spacesPanelHeight(1,true,240),240);
+  assert.equal(spacesPanelHeight(1),84);assert.equal(spacesPanelHeight(3),133);
+  assert.equal(spacesPanelHeight(20),156);
+  assert.deepEqual(spacesExpandedSize('240'), { px: 240 });
+  assert.deepEqual(spacesExpandedSize('184'), { px: 184 });
+  assert.deepEqual(spacesExpandedSize('weight:1.5'), { weight: 1.5 });
+  assert.deepEqual(spacesExpandedSize(null), { weight: 100 });
+  assert.deepEqual(spacesExpandedSize('999'), { weight: 100 });
+  assert.deepEqual(spacesExpandedSize('weight:0'), { weight: 100 });
 });
 
 test('short World viewports use their measured height without clipping bottom controls', () => {

@@ -1326,7 +1326,7 @@ export default class Mine extends View {
       .on_scroll_wheel((e, cx) => { if (this.globalZoomWheel?.(e)) cx.stop_propagation(); })
       .child(div().font_bold().text_color(t.foreground).child('PIXEL MINE'))
       .child(div().min_w(0).truncate().text_color(t.dim).child(cur?.name ?? ''))
-      .child(div().text_color(t.dim).tooltip('All workers across all Spaces; World shows the current Space and camera viewport only')
+      .child(div().text_color(t.dim).tooltip("Pane-bound agents across all Spaces and in the active Space. Hierarchy can also show pane-less workers. World shows the current camera viewport.")
         .child(`${list.length} total · ${list.filter(worker => worker.space === cur?.id).length} in Space`))
       .when(working > 0, el => el.child(pill(t.working, `${working} mining`)))
       .when(blocked > 0, el => el.child(pill(t.blocked, `${blocked} needs you`)))

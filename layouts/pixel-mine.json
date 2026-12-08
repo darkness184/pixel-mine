@@ -9,7 +9,7 @@
       "divider": { "width": 1, "color": "border" },
       "children": [
         { "id": "brand", "type": "block", "size": { "px": 56 }, "window_drag": true, "content": { "mod": "pixel-mine", "props": { "part": "brand" } } },
-        { "id": "spaces", "type": "block", "size": { "px": 184 }, "min": 84, "max": 360, "content": { "mod": "pixel-mine-spaces" } },
+        { "id": "spaces", "type": "block", "size": { "weight": 100 }, "min": 84, "max": 360, "content": { "mod": "pixel-mine-spaces" } },
         { "id": "mine", "type": "block", "size": { "weight": 1 }, "min": 229, "content": { "mod": "pixel-mine", "props": { "part": "mine", "showFocusBar": true } } }
       ]
     },

@@ -11,7 +11,7 @@ import { focused, notify, agents, terminals, spaces, machines, panes, run, openO
 import { hierarchyAction, hierarchyRows, projectNativeAgentHierarchy, terminalIncarnation } from "./native-agent-hierarchy.js";
 import { projectAgentRegistry } from "./agent-registry.js";
 import { monitorCharacter, ROSTER } from "./character-lookup.js";
-import { describeSpaces, navigationTarget, sortedAgentRows, treePreferenceKey, treePreference, spacesPanelHeight } from "./presentation.js";
+import { describeSpaces, navigationTarget, sortedAgentRows, treePreferenceKey, treePreference, spacesPanelHeight, spacesExpandedSize } from "./presentation.js";
 import {
   assignRandomSpaceMaterial,
   ensureSpaceMaterials,
@@ -1025,6 +1025,7 @@ export default class Spaces extends View {
         return { ...nativeRow, agentKey: node.key, terminalId: node.terminalId, paneId: node.paneId,
           spaceKey: key, status: nativeRow?.status ?? node.reportedStatus,
           characterName: nativeRow?.characterName ?? display,
+          nativeIdentity: terminal?.name || node.terminalId.split("/").at(-1),
           provider: nativeRow?.provider ?? terminal?.report?.app,
           branch: { ...item, childCount: node.children.length },
           incarnation: terminalIncarnation(terminal) };
@@ -1115,14 +1116,15 @@ export default class Spaces extends View {
       : h_flex().size(size).flex_none().rounded(4).items_center().justify_center().bg(t.surface)
         .text_size(10).text_color(t.muted).child(Array.from(base)[0]);
     const status = agent.status[0].toUpperCase() + agent.status.slice(1);
-    const metadata = [agent.provider, agent.model, agent.effort].filter(Boolean).join(" \u00b7 ");
+    const metadata = [agent.nativeIdentity !== base && agent.nativeIdentity, agent.provider, agent.model, agent.effort]
+      .filter(Boolean).join(" \u00b7 ");
     const branch = agent.branch;
     const actionHint = branch && (group.machine !== null ? "Remote navigation unavailable"
       : !agent.incarnation ? "Terminal binding unavailable" : agent.paneId ? "Focus pane" : "Peek terminal");
     const label = [name, status, metadata, actionHint, branch?.hidesSelection && "Contains focused terminal", agent.terminalId].filter(Boolean).join(" \u00b7 ");
-    const row = h_flex().id("member-" + agent.agentKey).h(32).flex_none().pl(branch ? 8 + branch.depth * 8 : 25).pr(8).gap(branch ? 4 : 7).items_center()
+    const row = h_flex().id("member-" + agent.agentKey).h(32).flex_none().pl(branch ? 8 + branch.depth * 12 : 25).pr(8).gap(branch ? 4 : 7).items_center()
       .tooltip(label).accessibility_label(label)
-      .when(Boolean(branch?.selected || branch?.hidesSelection), el => el.bg(t.selected))
+      .when(Boolean(branch?.selected), el => el.bg(t.selected))
       .when(Boolean(branch), el => el.child(this.hierarchyConnector(branch, t)))
       .child(branch ? (branch.childCount ? this.hierarchyDisclosure(agent, t) : div().w(27).flex_none())
         : div().w(2).h(23).flex_none().bg(t.border))
@@ -1170,7 +1172,8 @@ export default class Spaces extends View {
   hierarchyDisclosure(agent, t) {
     const branch = agent.branch;
     const label = (branch.open ? "Collapse " : "Expand ") + branch.childCount
-      + (branch.childCount === 1 ? " direct launch child" : " direct launch children");
+      + (branch.childCount === 1 ? " direct launch child" : " direct launch children")
+      + (branch.hidesSelection ? " (contains focused terminal)" : "");
     const id = "branch-" + agent.agentKey;
     const handle = this.treeHandle(id);
     const stop = (_e, cx) => cx.stop_propagation();
@@ -1190,7 +1193,9 @@ export default class Spaces extends View {
       .on_click(toggle).on_key_down((e, cx) => {
         if (e.keystroke === "enter" || e.keystroke === "space") toggle(e, cx);
       }).child(svg("mods/workspace-chrome/chevron-" + (branch.open ? "down" : "right") + ".svg").size(9))
-      .child(String(branch.childCount));
+      .child(String(branch.childCount))
+      .when(branch.hidesSelection, el => el.relative().child(div().absolute().right(1).top(1)
+        .size(4).rounded(2).bg(t.accent)));
   }
 
   hierarchyMode(group, pref, t) {
@@ -1328,21 +1333,19 @@ export default class Spaces extends View {
   }
 
   toggleCompact(rowCount) {
-    const curPx = find(layout(), "spaces")?.size?.px ?? 184;
-    const compactPx = Math.max(84, Math.min(156, 31 + Math.max(1, rowCount) * 30 + 12));
-    const expanded = localStorage.getItem("pixel-mine.spaces-expanded.v1") === 'true';
+    const size = find(layout(), "spaces")?.size;
+    const compactPx = spacesPanelHeight(rowCount);
+    const savedMode = localStorage.getItem("pixel-mine.spaces-expanded.v1");
+    const expanded = savedMode !== "false";
     if (expanded) {
-      try { localStorage.setItem("pixel-mine.spaces-expanded-height.v1", String(Math.round(curPx))); } catch {}
+      const saved = Number.isFinite(size?.px) ? String(Math.round(size.px))
+        : Number.isFinite(size?.weight) && size.weight > 0 ? "weight:" + size.weight : null;
+      if (saved !== null) localStorage.setItem("pixel-mine.spaces-expanded-height.v1", saved);
       run("layout.resize", { id: "spaces", px: compactPx });
     } else {
-      let restorePx = 184;
-      try {
-        const saved = Number(localStorage.getItem("pixel-mine.spaces-expanded-height.v1"));
-        if (Number.isFinite(saved) && saved > compactPx + 8 && saved <= 360) restorePx = Math.round(saved);
-      } catch {}
-      run("layout.resize", { id: "spaces", px: restorePx });
+      run("layout.resize", { id: "spaces", ...spacesExpandedSize(localStorage.getItem("pixel-mine.spaces-expanded-height.v1")) });
     }
-    try { localStorage.setItem("pixel-mine.spaces-expanded.v1", String(!expanded)); } catch {}
+    localStorage.setItem("pixel-mine.spaces-expanded.v1", String(!expanded));
   }
 
   render() {
@@ -1365,22 +1368,13 @@ export default class Spaces extends View {
     this.agentRegistry = projectAgentRegistry(sp, agents(), ps, terminals(), machines(), monitorCharacter);
     this.visibleTreeHandles = new Set();
     const list = this.grouped(t, collapsed, sp, ps);
-    const expanded = localStorage.getItem("pixel-mine.spaces-expanded.v1") === 'true';
-    const desiredHeight = spacesPanelHeight(list.length, expanded,
-      Number(localStorage.getItem("pixel-mine.spaces-expanded-height.v1")) || 184);
-    if (!checking() && this.requestedHeight !== desiredHeight) {
-      this.requestedHeight = desiredHeight;
-      run("layout.resize", { id: "spaces", px: desiredHeight });
-    }
     // Bring the active space into view when it, or its place in the list, changes; a row already in view stays put.
     const active = sp.find(p => p.active)?.id;
     if (active !== this.revealed) {
       this.revealed = active;
       if (this.activeAt >= 0) this.scroll.scroll_to_item(this.activeAt);
     }
-    const spacesPx = find(layout(), "spaces")?.size?.px ?? 184;
-    const compactTargetPx = Math.max(84, Math.min(156, 31 + Math.max(1, sp.length) * 30 + 12));
-    const spacesIsCompact = !expanded;
+    const spacesIsCompact = localStorage.getItem("pixel-mine.spaces-expanded.v1") === "false";
     const appearance = shared("pixel-mine.appearance.v1");
     const hostWin = typeof window === "function" ? window() : null;
     const transparencySupported = hostWin?.platform !== "windows" || hostWin?.capabilities?.desktopTransparency === true;
