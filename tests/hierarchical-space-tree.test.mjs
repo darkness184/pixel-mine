@@ -255,3 +255,18 @@ test('Hierarchy header counts include collapsed agents and replaces only the Cla
   const disabled = classic.find(el => el?.attrs?.id === 'hierarchy-mode-' + key);
   assert.match(disabled.attrs.tooltip, /^Enable Hierarchy/);
 });
+test('Hierarchy subtitles retain native identity and metadata, and only exact focus fills the row', () => {
+  const { v } = rig();
+  const t = { selected: '#543456', accent: '#b37beb' };
+  const group = { machine: null, availability: 'ready' };
+  const agent = { agentKey: 'child', terminalId: 't7', nativeIdentity: 'build-worker',
+    characterName: 'Miner', provider: 'Codex', model: 'gpt-5', effort: 'high',
+    status: 'working', paneId: 'p7', incarnation: 'current' };
+  const focused = v.agentRow({ ...agent, branch: { depth: 2, selected: true } }, t, null, group);
+  assert.equal(focused.attrs.bg, t.selected);
+  assert.equal(focused.attrs.pl, 32);
+  assert.match(focused.attrs.tooltip, /build-worker · Codex · gpt-5 · high/u);
+  const collapsed = v.agentRow({ ...agent, branch: { depth: 0, childCount: 1, hidesSelection: true } }, t, null, group);
+  assert.equal(collapsed.attrs.bg, undefined);
+  assert.match(nodes(collapsed).find(el => el?.attrs?.id === 'branch-child').attrs.tooltip, /contains focused terminal/);
+});

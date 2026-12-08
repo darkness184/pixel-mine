@@ -4,9 +4,21 @@ function nameFromFolder(folder) {
   return folder?.split(/[\\/]/).filter(Boolean).at(-1) ?? '';
 }
 
-export function spacesPanelHeight(rowCount, expanded = false, expandedHeight = 184) {
-  if (expanded) return Math.max(84, Math.min(360, expandedHeight));
-  return Math.max(84, Math.min(184, 31 + Math.max(1, rowCount) * 30 + 8));
+const MAX_SPACES_HEIGHT = 360;
+const DEFAULT_SPACES_WEIGHT = 100;
+
+export function spacesPanelHeight(rowCount) {
+  return Math.max(84, Math.min(156, 43 + Math.max(1, rowCount) * 30));
+}
+
+export function spacesExpandedSize(savedSize) {
+  if (savedSize?.startsWith('weight:')) {
+    const weight = Number(savedSize.slice(7));
+    if (Number.isFinite(weight) && weight > 0) return { weight };
+  }
+  const px = Number(savedSize);
+  if (Number.isFinite(px) && px >= 84 && px <= MAX_SPACES_HEIGHT) return { px: Math.round(px) };
+  return { weight: DEFAULT_SPACES_WEIGHT };
 }
 
 export function describeSpaces(spaces, repoNames = new Map()) {
