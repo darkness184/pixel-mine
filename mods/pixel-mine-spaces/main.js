@@ -11,7 +11,7 @@ import { focused, notify, agents, terminals, spaces, machines, panes, run, openO
 import { hierarchyAction, hierarchyRows, projectNativeAgentHierarchy, terminalIncarnation } from "./native-agent-hierarchy.js";
 import { projectAgentRegistry } from "./agent-registry.js";
 import { monitorCharacter, ROSTER } from "./character-lookup.js";
-import { describeSpaces, navigationTarget, sortedAgentRows, treePreferenceKey, treePreference, spacesPanelHeight, spacesExpandedSize } from "./presentation.js";
+import { describeSpaces, navigationTarget, sortedAgentRows, treePreferenceKey, treePreference, spacesPanelHeight, spacesExpandedSize, terminalDisplayLabels } from "./presentation.js";
 import {
   assignRandomSpaceMaterial,
   ensureSpaceMaterials,
@@ -987,8 +987,9 @@ export default class Spaces extends View {
     const config = enabled.map(key => [key, treePreference(shared(treePreferenceKey(key))).sort]);
     const actual = focused();
     const selected = actual?.terminal;
+    const annotations = new Map(snapshot.terminals.map(t => [t.address, terminalDisplayLabels(t.labels)]));
     const signature = JSON.stringify([config, [...registry].map(([key, group]) => [key, group.availability, group.rows]),
-      snapshot.terminals.map(t => [t.address, t.parent, t.state, t.status, t.reported, t.reason, t.pid, t.created_ms, t.name, t.report?.app]),
+      snapshot.terminals.map(t => [t.address, t.parent, t.state, t.status, t.reported, t.reason, t.pid, t.created_ms, t.name, t.report?.app, annotations.get(t.address)]),
       snapshot.panes.map(p => [p.pane,p.tab,p.terminal]), snapshot.agents.map(a => a.address),
       actual?.space, selected, [...this.branchExpansion].map(([key, entries]) => [key, [...entries]])]);
     if (signature === this.hierarchyInput) return;
@@ -1024,8 +1025,9 @@ export default class Spaces extends View {
         const display = terminal?.name || node.terminalId;
         return { ...nativeRow, agentKey: node.key, terminalId: node.terminalId, paneId: node.paneId,
           spaceKey: key, status: nativeRow?.status ?? node.reportedStatus,
-          characterName: nativeRow?.characterName ?? display,
-          nativeIdentity: terminal?.name || node.terminalId.split("/").at(-1),
+          characterName: nativeRow?.characterName,
+          ...annotations.get(node.terminalId),
+          terminalName: display, nativeIdentity: terminal?.name || node.terminalId.split("/").at(-1),
           provider: nativeRow?.provider ?? terminal?.report?.app,
           branch: { ...item, childCount: node.children.length },
           incarnation: terminalIncarnation(terminal) };
@@ -1094,7 +1096,7 @@ export default class Spaces extends View {
   agentRows(rows, t, group) {
     const byName = new Map();
     for (const row of rows) {
-      const name = (row.characterName || row.terminalId).trim().toLowerCase();
+      const name = (row.characterName || row.displayName || row.terminalName || row.terminalId).trim().toLowerCase();
       if (!byName.has(name)) byName.set(name, []);
       byName.get(name).push(row.agentKey);
     }
@@ -1106,7 +1108,7 @@ export default class Spaces extends View {
   }
 
   agentRow(agent, t, ordinal, group) {
-    const base = agent.characterName || agent.terminalId;
+    const base = agent.characterName || agent.displayName || agent.terminalName || agent.terminalId;
     const name = ordinal ? base + " #" + ordinal : base;
     const size = 26;
     const avatar = ROSTER.some(c => c.id === agent.characterId)
@@ -1116,12 +1118,13 @@ export default class Spaces extends View {
       : h_flex().size(size).flex_none().rounded(4).items_center().justify_center().bg(t.surface)
         .text_size(10).text_color(t.muted).child(Array.from(base)[0]);
     const status = agent.status[0].toUpperCase() + agent.status.slice(1);
-    const metadata = [agent.nativeIdentity !== base && agent.nativeIdentity, agent.provider, agent.model, agent.effort]
+    const metadata = [agent.displayName !== base && agent.displayName,
+      agent.nativeIdentity !== base && agent.nativeIdentity, agent.provider, agent.model, agent.effort]
       .filter(Boolean).join(" \u00b7 ");
     const branch = agent.branch;
     const actionHint = branch && (group.machine !== null ? "Remote navigation unavailable"
       : !agent.incarnation ? "Terminal binding unavailable" : agent.paneId ? "Focus pane" : "Peek terminal");
-    const label = [name, status, metadata, actionHint, branch?.hidesSelection && "Contains focused terminal", agent.terminalId].filter(Boolean).join(" \u00b7 ");
+    const label = [name, status, metadata, agent.role && "Role: " + agent.role, actionHint, branch?.hidesSelection && "Contains focused terminal", agent.terminalId].filter(Boolean).join(" \u00b7 ");
     const row = h_flex().id("member-" + agent.agentKey).h(32).flex_none().pl(branch ? 8 + branch.depth * 12 : 25).pr(8).gap(branch ? 4 : 7).items_center()
       .tooltip(label).accessibility_label(label)
       .when(Boolean(branch?.selected), el => el.bg(t.selected))

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { registerHooks } from 'node:module';
+import { terminalDisplayLabels } from '../mods/pixel-mine-spaces/presentation.js';
 
 function element() {
   const attrs = {}, children = [];
@@ -269,4 +270,38 @@ test('Hierarchy subtitles retain native identity and metadata, and only exact fo
   const collapsed = v.agentRow({ ...agent, branch: { depth: 0, childCount: 1, hidesSelection: true } }, t, null, group);
   assert.equal(collapsed.attrs.bg, undefined);
   assert.match(nodes(collapsed).find(el => el?.attrs?.id === 'branch-child').attrs.tooltip, /contains focused terminal/);
+});
+test('terminal labels validate optional literal text and ignore unrelated keys', () => {
+  const name = 'pixel-mine.v1.display-name';
+  const role = 'pixel-mine.v1.role';
+  assert.deepEqual(terminalDisplayLabels(), {});
+  assert.deepEqual(terminalDisplayLabels({ [name]: '  Café 👩‍💻  ', [role]: '任意の役割', 'codex.model': 'model' }),
+    { displayName: 'Café 👩‍💻', role: '任意の役割' });
+  assert.deepEqual(terminalDisplayLabels({ [name]: '<b>literal</b>' }), { displayName: '<b>literal</b>' });
+  assert.deepEqual(terminalDisplayLabels({ [name]: 'bad\u202e', [role]: ['admin'] }), {});
+  assert.deepEqual(terminalDisplayLabels({ [name]: 'x\n', [role]: 'x'.repeat(49) }), {});
+  assert.deepEqual(terminalDisplayLabels({ [name]: '😀'.repeat(96), [role]: ' ' }), { displayName: '😀'.repeat(96) });
+  assert.deepEqual(terminalDisplayLabels({ [name]: '😀'.repeat(97), [role]: 'pairing' }), { role: 'pairing' });
+  assert.deepEqual(terminalDisplayLabels({ 'pixel-mine.v2.role': 'ignored', [name]: 42 }), {});
+});
+
+test('optional aliases preserve character identity and role appears in the row tooltip', () => {
+  const { v } = rig();
+  const group = { machine: null, availability: 'ready' };
+  const row = { agentKey: 'agent', terminalId: 't1', characterName: 'Miner', nativeIdentity: 'worker',
+    displayName: 'Build helper', role: 'Pairing', provider: 'codex', status: 'idle', branch: {depth:0} };
+  let result = v.agentRow(row, {}, null, group);
+  assert.equal(result.attrs.tooltip, 'Miner · Idle · Build helper · worker · codex · Role: Pairing · Terminal binding unavailable · t1');
+  result = v.agentRow({ ...row, characterName: undefined }, {}, null, group);
+  assert.match(result.attrs.tooltip,/^Build helper · Idle · worker · codex/);
+});
+test('duplicate aliases stay distinct and retain their native terminal identities', () => {
+  const { v } = rig();
+  const group = { machine: null, availability: 'ready' };
+  const rows = ['t2', 't1'].map(id => ({ agentKey: id, terminalId: id, displayName: 'Same alias',
+    nativeIdentity: 'worker-' + id, status: 'idle', branch: {depth:0} }));
+  const rendered = v.agentRows(rows, {}, group);
+  assert.deepEqual(rendered.map(row => row.attrs.id), ['member-t2', 'member-t1']);
+  assert.match(rendered[0].attrs.tooltip, /^Same alias #2 .*worker-t2/u);
+  assert.match(rendered[1].attrs.tooltip, /^Same alias #1 .*worker-t1/u);
 });

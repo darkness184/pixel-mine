@@ -73,3 +73,16 @@ export function sortedAgentRows(rows, mode) {
   const rank = row => priority[row.status] ?? 4;
   return [...rows].sort((a, b) => rank(a) - rank(b) || a.nativeOrder - b.nativeOrder);
 }
+function labelText(value, limit) {
+  // At most two UTF-16 code units per scalar. Bound work before scanning.
+  if (typeof value !== 'string' || value.length > limit * 2 ||
+      /[\p{Cc}\p{Cs}\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/u.test(value)) return undefined;
+  const text = value.trim();
+  return text && [...text].length <= limit ? text : undefined;
+}
+
+export function terminalDisplayLabels(labels) {
+  const displayName = labelText(labels?.['pixel-mine.v1.display-name'], 96);
+  const role = labelText(labels?.['pixel-mine.v1.role'], 48);
+  return { ...(displayName && { displayName }), ...(role && { role }) };
+}
