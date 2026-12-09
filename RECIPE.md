@@ -115,41 +115,93 @@ Shipped Herdr mods reused by `layouts/pixel-mine.json`: `pane`, `files`, `change
 
 ### Installation & validation (non-destructive)
 
-For RC.6 use the official `pixel-mine-v0.1.0-rc.6.zip`, matching `.manifest.json` and `.sha256.txt`. Verify the archive with `Get-FileHash -Algorithm SHA256` before extraction. The public archive contains 204 files and excludes development SDK declarations, tests and native E2E runners.
+Verify the official `pixel-mine-v0.1.0-rc.7.zip` against its published
+`.sha256.txt` before extraction. Keep the matching `.manifest.json`. The
+installer is shipped at `scripts/install_pixel_mine.py`; run it from the
+verified extraction with Python 3. Windows validation uses the documented
+Herdr combination below.
 
-**Existing installation upgrade:** first back up each incoming file that would replace an installed file and record additions with SHA-256. Snapshot settings/shared/layout/theme/provider files privately. Review the diff rather than running the fresh-install copy commands blindly: preserve custom layouts/colors, unrelated themes/mods, active terminals and especially a personal `provider-scope.js` (`PUBLIC_RELEASE_BUILD = false`). Never replace it with the public version. Apply only reviewed runtime files with native hot reload; do not restart Desktop/core/terminals. Rollback restores only changed runtime files from the verified backup and removes recorded additions; do not restore stale settings/shared/session snapshots over live state.
+**Fresh install (PowerShell)**
 
-The commands below are for a fresh installation or an explicitly reviewed collision-free copy. Repository-only media and Character Creator tooling are available from the checkout; they are not runtime dependencies.
+```powershell
+$appHome = if ($env:HERDR_APP_HOME) { $env:HERDR_APP_HOME } else { Join-Path $HOME '.config/herdr-app' }
+$backup = Join-Path $HOME ('pixel-mine-backups/rc7-' + (Get-Date -Format yyyyMMdd-HHmmss))
+# Set this to the complete SHA-256 from the official checksum file.
+$sha = '<published RC.7 SHA-256>'
+python scripts/install_pixel_mine.py fresh --archive ./pixel-mine-v0.1.0-rc.7.zip --sha256 $sha --app-home $appHome --backup $backup
+```
 
-1. Locate the active Herdr Desktop app home (`$HERDR_APP_HOME` if set, otherwise `~/.config/herdr-app`). **Never** overwrite existing layouts (`layouts/main.json`, etc.), `shared.json`, `settings.json`, `keys.json`, running terminals, or unrelated mods.
-2. Check for name collisions before copying (`layouts/pixel-mine.json`, `themes/pixel-mine*.json`, `mods/pixel-mine/`, `mods/pixel-mine-spaces/`, `mods/pixel-mine-effects/`). If a user already has custom files under those names, rename the incoming layout/mods and update `content.mod` and `mods/<name>/` asset paths instead of overwriting.
-3. Copy `layouts/pixel-mine.json` → `<appHome>/layouts/`, **all 16 native theme variants** (`themes/pixel-mine*.json` across all 8 Light/Dark character theme families; never overwrite unrelated user themes) → `<appHome>/themes/`, and the three mod folders (`mods/pixel-mine/`, `mods/pixel-mine-spaces/`, `mods/pixel-mine-effects/`) → `<appHome>/mods/`. Leave `RECIPE.md` and `preview.png` out of `<appHome>`, and exclude generated `gpui-kit.d.ts` files when copying from a working checkout.
+Use the archive's actual path if it is outside the extraction. The installer
+checks the archive and refuses existing Pixel Mine mod directories or colliding
+layout/theme files before copying. It leaves unrelated files and user state
+alone. Use a new backup directory outside the app home for each attempt.
+The target filesystem must support same-directory hard links for atomic
+no-overwrite writes. Avoid linked runtime paths and simultaneous installers
+or edits to the target files. If a check fails, resolve the named collision
+or use an isolated app home. Do not retry with forced copies.
 
-   **Manual install (PowerShell — Windows):**
-   ```powershell
-   $appHome = if ($env:HERDR_APP_HOME) { $env:HERDR_APP_HOME } else { Join-Path $env:USERPROFILE '.config/herdr-app' }
-   foreach ($dir in 'layouts', 'themes', 'mods/pixel-mine', 'mods/pixel-mine-spaces', 'mods/pixel-mine-effects') {
-       New-Item -ItemType Directory -Force (Join-Path $appHome $dir) | Out-Null
-   }
-   Copy-Item layouts/pixel-mine.json (Join-Path $appHome 'layouts/pixel-mine.json') -Force
-   Copy-Item themes/pixel-mine*.json (Join-Path $appHome 'themes')                  -Force
-   Copy-Item mods/pixel-mine/*         (Join-Path $appHome 'mods/pixel-mine')         -Recurse -Force
-   Copy-Item mods/pixel-mine-spaces/*  (Join-Path $appHome 'mods/pixel-mine-spaces')  -Recurse -Force
-   Copy-Item mods/pixel-mine-effects/* (Join-Path $appHome 'mods/pixel-mine-effects') -Recurse -Force
-   ```
+**Upgrade an official RC.6 install**
 
-   Confirm all 16 theme variants (`pixel-mine.json`, `pixel-mine-sakura.json`, and `pixel-mine-{thunder,golden,amber,lavender,nao-star,luna-moon,prism-hanfu}{,-light}.json`) are present in `<appHome>/themes/`.
-4. Validate all three installed mods before switching:
-   ```sh
-   herdr-app check "<appHome>/mods/pixel-mine"
-   herdr-app check "<appHome>/mods/pixel-mine-spaces"
-   herdr-app check "<appHome>/mods/pixel-mine-effects"
-   ```
-5. Switch to Pixel Mine without closing terminals:
-   ```sh
-   herdr-app do layout.switch --name pixel-mine
-   ```
-   Press `Ctrl+Shift+L` anytime to switch back to your previous layout (`Ctrl+Alt+Shift+Escape` is Herdr's built-in unbindable escape hatch).
+```powershell
+python scripts/install_pixel_mine.py upgrade --archive ./pixel-mine-v0.1.0-rc.7.zip --sha256 $sha --rc6-archive ./pixel-mine-v0.1.0-rc.6.zip --app-home $appHome --backup $backup
+```
+
+The installer pins the RC.6 archive checksum and verifies the baseline of the
+three files it replaces before any runtime write. It adds the hierarchy
+module first. Existing layouts, themes, shared state, character assignments,
+terminal sessions and personal provider overrides stay intact. A modified
+target file, partial install or already-upgraded target stops the upgrade;
+review the files and recover the prior journal if appropriate. This path
+does not migrate custom forks or older releases automatically. To use the
+larger Spaces area on a preserved layout, use its existing divider or height
+toggle.
+
+**Validate and activate**
+
+```powershell
+herdr-app check "$appHome/mods/pixel-mine"
+herdr-app check "$appHome/mods/pixel-mine-spaces"
+herdr-app check "$appHome/mods/pixel-mine-effects"
+herdr-app do layout.switch --name pixel-mine
+herdr-app status
+```
+
+Run activation against the Desktop instance that owns that app home. Native
+file watching can reload reviewed replacements without restarting Desktop,
+Core or terminals. If checks or reload fail, keep the journal and recover
+instead of replacing the whole mod or configuration directory.
+Switching away from Pixel Mine is available through **Ctrl+Shift+L**.
+
+**Recover an interrupted installation, roll back, or uninstall a fresh copy**
+
+Switch to another layout and select an unaffected theme if removing the
+active Pixel Mine layout or theme. Then use the backup from the corresponding
+install:
+
+```powershell
+python scripts/install_pixel_mine.py recover --app-home $appHome --backup $backup
+```
+
+Recovery restores only recorded originals and removes only matching additions.
+An upgrade rollback restores RC.6 files. A fresh-install rollback removes
+its recorded runtime files and removes empty mod directories created by the
+installer. Shared preferences and directories with other files stay in place. Drift or mismatched hashes stop recovery before a restore pass.
+If no journal manifest was written, runtime writes did not begin; keep
+the incomplete backup for diagnosis and choose a new backup path. If the
+journal is missing for an older install, review a known archive inventory
+and remove only confirmed Pixel Mine files after switching away.
+Never delete the app home or restore an old shared-state snapshot over live data.
+
+### Classic and Hierarchy
+
+Expand a Space and use its tree button beside Sort to opt into Hierarchy.
+Expand branches independently. Click a pane-bound row to focus its live
+local pane. Select Peek on a pane-less row to open the native overlay
+without adding a pane. Classic remains the default. Cards and World
+continue to show the active Space's pane-bound agents, and Pomodoro
+remains below them. The hierarchy count includes discovered pane-less
+agents and collapsed descendants. The footer count is pane-bound.
+See [optional terminal labels](docs/TERMINAL-LABELS.md) for aliases and roles.
 
 ### Safe customization
 
@@ -161,7 +213,7 @@ The commands below are for a fresh installation or an explicitly reviewed collis
 
 ## Watch out
 
-- **Validated host:** RC.6 was validated on Windows with **Herdr Desktop 0.1.20 and herdr-core 0.1.23**. The minimum compatible version and other host combinations remain unverified for RC.6. This recipe requires no host update.
+- **Validated host:** RC.7 feature evidence is from Windows **Herdr Desktop 0.1.21 and herdr-core 0.1.23**. Minimum compatible versions and other host combinations remain unverified. This recipe does not update Herdr.
 - **`themes/pixel-mine.json` recommended with the layout:** Bundled **Sakura Night** (`pixel-mine`) pairs with the layout chrome by filename; Sakura Island 2.5D World also stays active if you switch to another Herdr theme or appearance (set `"pixel-mine.world-stage.v1": false` in `shared.json` to opt into Legacy Phase 2 World).
 - **Windows binary `readFile` sandbox:** On Windows, Herdr's QuickJS `readFile` may deny raw PNG reads inside `<appHome>`. `world-asset-digests.js` falls back to matching exact uppercase SHA-256 hashes via fixed-path PowerShell `Get-FileHash`. Any new or replaced `walk.png`, occlusion mask, or backdrop PNG **must** have its updated uppercase SHA-256 registered in `mods/pixel-mine/world-asset-digests.js` or World View will fall back to stationary portraits.
 - **Current static-registry architecture (before Phase 4 SDK):** Dynamic emblem strip width (`13 * cardThemeIds.length` in `card-view.js`) and arbitrary multi-color click VFX palettes (`character-click-vfx.js`) are supported out of the box; adding a new character still registers it across the static runtime tables documented in [docs/CHARACTER-CONTRIBUTION.md](docs/CHARACTER-CONTRIBUTION.md) and `.agents/skills/pixel-mine-character-creator/references/technical-contract.md`. World View preserves `7` verified grounded simultaneous spawns (`ISLAND_SPAWNS`) shared safely across selectable roster characters.

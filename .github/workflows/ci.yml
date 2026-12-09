@@ -30,6 +30,9 @@ jobs:
       - name: Run Node test suite
         run: node --test tests/*.test.mjs
 
+      - name: Test collision-safe installation and recovery
+        run: python3 -m unittest discover -s tests/install
+
       - name: Check production JavaScript syntax
         run: |
           find mods -name '*.js' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 node --check
