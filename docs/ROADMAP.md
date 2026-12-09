@@ -44,6 +44,17 @@
 
 - Preserved published history and release tags. Reconstructed the local Phase 24 series, corrected unpublished privacy findings, and published the verified series by fast-forward. The [commit and evidence policy](../CONTRIBUTING.md#5-commit-and-evidence-policy) remains in effect.
 
+## Phase 26: Native hierarchy discovery *(Complete)*
+
+- Verified Herdr runtime discovery, scoped terminal identity, native launch parents, pane-less Peek, and terminal label round trips. The approved design keeps Pixel Mine generic and runner-agnostic, independent of private workflows.
+
+## Phase 27: Native Agent Hierarchy and Optional Labels *(Closed)*
+
+- Opt-in Hierarchy shows native launch trees, supports exact local pane focus and pane-less Peek, and preserves Classic. Spaces now uses an adaptive default capped at 360 px and respects saved sizes.
+- Optional display-name and free-text role labels are installed and accepted at `85d5739`. The [label guide](TERMINAL-LABELS.md) is at `29535b8`.
+- Declared relationships remain deferred until reliable native execution identity is available. No external orchestration integration is planned for this scope.
+- **Recommended next direction:** prepare the accepted branch for release review. See the [roadmap assessment and release gates](phase-27/HANDOFF.md#project-roadmap-review).
+
 ## Longer-term considerations
 
 - Cross-platform native verification on macOS and Linux.

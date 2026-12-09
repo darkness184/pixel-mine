@@ -2,6 +2,16 @@
 
 This is the canonical engineering status document for **Pixel Mine for Herdr** (`https://github.com/darkness184/pixel-mine`). Future agents and contributors should read this file alongside [AGENTS.md](../AGENTS.md) and [ASSET_LICENSES.md](../ASSET_LICENSES.md) before starting work.
 
+## Phase 27 closed: Native Agent Hierarchy and Optional Labels
+
+Tasks 27A through 27C.4 are complete on `feat/native-agent-hierarchy`. The owner
+accepted personal installation of `85d5739` and the [terminal label guide](TERMINAL-LABELS.md)
+at `29535b8`. RC.6 remains the published prerelease. Pixel Mine retains Classic
+as the default and uses native Herdr launch-parent links. Declared parents are
+deferred until reliable native execution identity is available. See the
+[Phase 27 handoff and roadmap review](phase-27/HANDOFF.md) for validation,
+installation, rollback and the recommendation to begin release preparation.
+
 ## Phase 24H.2 — RC.6 published, Phases 24 and 25 closed
 
 [RC.6](https://github.com/darkness184/pixel-mine/releases/tag/v0.1.0-rc.6)
