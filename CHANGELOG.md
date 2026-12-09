@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.0-rc.7: Native Agent Hierarchy
+
+- Per-Space Hierarchy opt-in, exact local pane focus, and pane-less Peek.
+- Adaptive Spaces height, clearer focus and nesting, and optional native terminal aliases and roles.
+- Collision-safe archive installation and file-scoped RC.6 upgrade and recovery.
+
+See the [RC.7 release notes](docs/RELEASE-NOTES-v0.1.0-rc.7.md) for compatibility and limitations.
+
 ## v0.1.0-rc.6 ? Performance Refinement & Stability
 
 - Reduced measured World label collision time by 81.3?85.6% and workplace planning time by about 4% in deterministic replay.

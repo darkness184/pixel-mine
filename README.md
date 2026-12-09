@@ -24,12 +24,17 @@ Switch layouts anytime with **`Ctrl+Shift+L`**.
 
 For manual installation, rollback steps, and full setup details, see [RECIPE.md](RECIPE.md) or download a release archive from [GitHub Releases](https://github.com/darkness184/pixel-mine/releases).
 
-## RC.5 — World Experience
+## v0.1.0-rc.7 prerelease
 
-See the [RC.6 release notes](docs/RELEASE-NOTES-v0.1.0-rc.6.md) and [changelog](CHANGELOG.md) for performance refinements, compatibility and coverage. Use an official published prerelease archive for installation.
+See the [RC.7 release notes](docs/RELEASE-NOTES-v0.1.0-rc.7.md) and [changelog](CHANGELOG.md).
+Use an official published archive for installation and the verified upgrade path
+in the recipe for an existing RC.6 installation.
 
 ## Features
 
+- Classic is the default. Expand a Space and use the tree button beside Sort to opt into native launch Hierarchy. Local rows support exact pane focus and explicit Peek for live pane-less workers.
+- Spaces uses the available vertical space up to 360 logical pixels on a fresh layout. The height toggle and divider leave room for Cards, World and Pomodoro.
+- Optional [native terminal aliases and role labels](docs/TERMINAL-LABELS.md) are shown in Hierarchy while character assignments stay intact.
 - Expandable Spaces with cross-Space agent visibility, static character portraits, live reported statuses, direct local terminal navigation, Attention First sorting, and remembered Space preferences.
 - Live AI agent status, terminal navigation, and optional reported model metadata where available.
 - 8 animated characters with custom names.
@@ -101,7 +106,7 @@ The built-in skill at [.agents/skills/pixel-mine-character-creator/SKILL.md](.ag
 
 ## Compatibility
 
-- RC.6 was validated on Windows with **Herdr Desktop 0.1.20 and herdr-core 0.1.23**. The minimum compatible version is unestablished. Earlier host validation applies to the releases tested.
+- RC.7 feature evidence is from Windows with **Herdr Desktop 0.1.21 and herdr-core 0.1.23**. Minimum compatible versions and other platforms remain unverified.
 - Windows desktop transparency/blur and Ctrl + wheel over native terminal panes are upstream limitations. Keyboard zoom remains available.
 - Owner zoom/gesture acceptance passed; the automated 150% Windows DPI zoom matrix remains outstanding. See release notes for swimmer-edge and legacy E2E limitations.
 - macOS and Linux are not yet verified.
