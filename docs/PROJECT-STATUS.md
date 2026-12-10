@@ -2,11 +2,28 @@
 
 This is the canonical engineering status document for **Pixel Mine for Herdr** (`https://github.com/darkness184/pixel-mine`). Future agents and contributors should read this file alongside [AGENTS.md](../AGENTS.md) and [ASSET_LICENSES.md](../ASSET_LICENSES.md) before starting work.
 
+## Phase 29A ? RC.7 performance measurements
+
+The [Phase 29A report](phase-29/BASELINE-29A.md) records reproducible
+OS-background, host-active measurements and an isolated native hierarchy
+comparison. Herdr reported a startup interruption in all three 32-agent
+Cards-to-World trials. The foreground repeat and endurance gates remain
+blocked by foreground access. Phase 29B remains a proposal for owner review.
+
+## Phase 28 closed ? RC.7 published and verified
+
+[RC.7](https://github.com/darkness184/pixel-mine/releases/tag/v0.1.0-rc.7)
+is the current public prerelease at `72b189d1e5d93e9d4825fa5461fe8f80cc969d60`.
+Exact-commit main CI passed and all three published assets matched the
+approved originals. The [release closeout](phase-28/HANDOFF.md) records the
+tag, archive hashes, install and rollback guarantees, and the proposed
+performance follow-up for owner review.
+
 ## Phase 27 closed: Native Agent Hierarchy and Optional Labels
 
 Tasks 27A through 27C.4 are complete on `feat/native-agent-hierarchy`. The owner
 accepted personal installation of `85d5739` and the [terminal label guide](TERMINAL-LABELS.md)
-at `29535b8`. RC.6 remains the published prerelease. Pixel Mine retains Classic
+at `29535b8`. Pixel Mine retains Classic
 as the default and uses native Herdr launch-parent links. Declared parents are
 deferred until reliable native execution identity is available. See the
 [Phase 27 handoff and roadmap review](phase-27/HANDOFF.md) for validation,

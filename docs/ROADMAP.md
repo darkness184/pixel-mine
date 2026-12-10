@@ -53,7 +53,14 @@
 - Opt-in Hierarchy shows native launch trees, supports exact local pane focus and pane-less Peek, and preserves Classic. Spaces now uses an adaptive default capped at 360 px and respects saved sizes.
 - Optional display-name and free-text role labels are installed and accepted at `85d5739`. The [label guide](TERMINAL-LABELS.md) is at `29535b8`.
 - Declared relationships remain deferred until reliable native execution identity is available. No external orchestration integration is planned for this scope.
-- **Recommended next direction:** prepare the accepted branch for release review. See the [roadmap assessment and release gates](phase-27/HANDOFF.md#project-roadmap-review).
+## Phase 28: RC.7 release engineering *(Closed)*
+
+- Published and verified RC.7 with per-Space native Hierarchy, local pane focus and Peek, descriptive labels, adaptive Spaces sizing, and collision-safe installation and recovery. See the [release closeout](phase-28/HANDOFF.md).
+
+## Proposed next direction: performance and scalability review
+
+- Establish a matched RC.7 baseline first. Use healthy foreground Cards and World workloads to measure resource costs, then reproduce dense World startup separately.
+- Proceed with one measured optimization only when the baseline identifies material user impact and a safe implementation path. Visibility-aware rendering and Card virtualization remain conditional on reliable host capabilities. See the [proposed sequence and acceptance criteria](phase-28/HANDOFF.md#proposed-performance-follow-up).
 
 ## Longer-term considerations
 
