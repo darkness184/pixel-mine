@@ -1070,6 +1070,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
   onCharacterHover = null,
   previousLabels = null,
   onLabelLayout = null,
+  labelCache = null,
   labelMode = DEFAULT_WORLD_LABEL_MODE,
   workingAuraEnabled = true,
   workingAuraIntensity = DEFAULT_WORKING_AURA_INTENSITY,
@@ -1217,7 +1218,7 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
         occupiedRects.push({ x: cue.x, y: cue.y, w: cue.width, h: cue.height + (cue.tailH ?? 5) });
       }
     }
-    const placedLabels = layoutStageLabels(visibleProjected, workers, {
+    const labelOptions = {
       stageWidth: stage.width,
       stageHeight: stage.height,
       spriteSize,
@@ -1227,7 +1228,10 @@ export function worldStageScene(projected, stage, workers, animation, t, ambient
       hudBounds,
       previousLabels,
       labelMode,
-    });
+    };
+    const placedLabels = labelCache
+      ? labelCache.resolve(visibleProjected, workers, labelOptions)
+      : layoutStageLabels(visibleProjected, workers, labelOptions);
     onLabelLayout?.(placedLabels);
     // Render low-priority labels first so higher-priority focused/busy labels paint on top if dense.
     const orderedForPaint = [...visibleProjected].sort((a, b) =>

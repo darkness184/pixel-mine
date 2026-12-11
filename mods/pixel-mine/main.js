@@ -39,6 +39,7 @@ import { MapPointerController, WORLD_STAGE_VIEWPORT_KEY, WORLD_STAGE_ZOOM_KEY, Z
 import { STAGE_SPRITE_SIZE, WORLD_STAGE_CAMERA_KEY, WorldStageController, isExperimentalStageEnabled, isStageDebugEnabled, resolveExplicitStageCameraMode } from './world-stage.js';
 import {
   DEFAULT_WORLD_LABEL_MODE,
+  StageLabelLayoutCache,
   WORLD_LABEL_MODE_KEY,
   WORLD_SHELF_COMPACT_KEY,
   computeHeaderLayout,
@@ -214,6 +215,7 @@ export default class Mine extends View {
         },
       });
       this.worldStage = new WorldStageController();
+      this.worldLabelCache = new StageLabelLayoutCache();
       this.skillVFX = new SkillVFXController();
       this.characterClicks = new CharacterClickVFX();
       this.characterClickPress = new CharacterClickPress();
@@ -449,6 +451,8 @@ export default class Mine extends View {
     if (this.worldSocial) this.worldSocial.visible = false;
     this.worldMotion2D?.suspend(now);
     this.worldStage?.setVisible?.(false);
+    this.worldLabelCache?.clear();
+    this.worldLabelLayout = null;
     this.mapPointer?.cancel?.();
     this._stageCameraInitialized = false;
     this._restoredCameraSpace = undefined;
@@ -616,6 +620,8 @@ export default class Mine extends View {
   async close() {
     this._closed = true;
     this.worldStartup?.retire();
+    this.worldLabelCache?.clear();
+    this.worldLabelLayout = null;
     this.nameInput?.release();
     for (const handle of this.personalityFocus?.values() ?? []) handle.release();
     for (const handle of Object.values(this.nameEditorFocus ?? {})) handle.release();
@@ -1630,6 +1636,8 @@ export default class Mine extends View {
     }
     else {
       this.worldStartup?.retire();
+      this.worldLabelCache?.clear();
+      this.worldLabelLayout = null;
       this.refreshSelectedModels(cx);
       this.pauseWorldMovement();
       this.skillVFX.clear();
@@ -2106,6 +2114,7 @@ export default class Mine extends View {
           compactShelf,
           previousLabels: this.worldLabelLayout,
           onLabelLayout: labels => { this.worldLabelLayout = labels; },
+          labelCache: this.worldLabelCache,
           onCharacterHover: (key, hovered, ctx) => {
             const next = hovered ? key : (this.hoveredWorldWorker === key ? null : this.hoveredWorldWorker);
             if (next === this.hoveredWorldWorker) return;

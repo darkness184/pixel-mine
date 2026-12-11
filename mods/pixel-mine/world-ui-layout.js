@@ -497,8 +497,32 @@ export function layoutStageLabels(projected, workers, {
   const hudGeometry = hudBounds.filter(() => true).map(padded);
   const placedGeometry = placedRects.map(padded);
 
-
   const byLeft = (a, b) => a[0] - b[0];
+  // Maintain a single incrementally sorted obstacle list across the pass (A1) so radial
+  // searches avoid repeated concat/filter/sort allocations while preserving exact order.
+  const sortedGeometry = [];
+  for (let i = 0; i < hudGeometry.length; i++) {
+    const b = hudGeometry[i];
+    if (b[1] > b[0] && b[3] > b[2]) sortedGeometry.push(b);
+  }
+  for (let i = 0; i < placedGeometry.length; i++) {
+    const b = placedGeometry[i];
+    if (b[1] > b[0] && b[3] > b[2]) sortedGeometry.push(b);
+  }
+  sortedGeometry.sort(byLeft);
+  const insertSortedGeometry = b => {
+    if (!(b[1] > b[0] && b[3] > b[2])) return;
+    let lo = 0;
+    let hi = sortedGeometry.length;
+    const left = b[0];
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (sortedGeometry[mid][0] <= left) lo = mid + 1;
+      else hi = mid;
+    }
+    sortedGeometry.splice(lo, 0, b);
+  };
+  const radialRow = [];
   const results = new Map();
 
   const tryPlace = (item, mode, w, h, avoidRects) => {
@@ -602,15 +626,14 @@ export function layoutStageLabels(projected, workers, {
       // Exact row projection: include every padded rectangle intersecting this
       // candidate row, then sweep its horizontal intervals in candidate order.
       // No quantization, cross-frame state or change to weighted candidate scoring.
-      const geometry = hudGeometry.concat(placedGeometry).filter(b => b[1] > b[0] && b[3] > b[2]).sort(byLeft);
-      const row = [];
+      const geometry = sortedGeometry;
+      const row = radialRow;
       for (let y = minY; y <= endY; y += stepY) {
         const top = y - 2, bottom = y + h + 2;
         row.length = 0;
         for (let i = 0; i < geometry.length; i++) {
           const bounds = geometry[i];
-          if (bounds[1] > bounds[0] && bounds[3] > bounds[2] &&
-              bottom > bounds[2] && bounds[3] > top) row.push(bounds);
+          if (bottom > bounds[2] && bounds[3] > top) row.push(bounds);
         }
         let first = 0;
         for (let x = minX; x <= endX; x += stepX) {
@@ -710,7 +733,9 @@ export function layoutStageLabels(projected, workers, {
       previous.width === chosen.w && previous.height === chosen.h && previous.mode === chosenMode;
 
     placedRects.push({ x: chosen.x, y: chosen.y, w: chosen.w, h: chosen.h, prio });
-    placedGeometry.push(padded(placedRects[placedRects.length - 1]));
+    const placedGeom = padded(placedRects[placedRects.length - 1]);
+    placedGeometry.push(placedGeom);
+    insertSortedGeometry(placedGeom);
     results.set(pos.key, {
       key: pos.key,
       mode: chosenMode,
@@ -732,4 +757,119 @@ export function layoutStageLabels(projected, workers, {
   }
 
   return results;
+}
+
+function cloneLabelMap(map) {
+  const out = new Map();
+  for (const [key, entry] of map.entries()) {
+    out.set(key, { ...entry });
+  }
+  return out;
+}
+
+function captureLabelLayoutInput(projected, workers, {
+  stageWidth = 377,
+  stageHeight = 400,
+  spriteSize = 62,
+  tileW = 96,
+  zoom = 1.0,
+  occupiedRects = [],
+  hudBounds = [],
+  previousLabels = null,
+  labelMode = 'full',
+} = {}) {
+  const effectiveLabelMode = normalizeWorldLabelMode(labelMode, 'full');
+  const hud = [];
+  for (let i = 0; i < hudBounds.length; i++) {
+    const b = hudBounds[i];
+    hud.push(b.x, b.y, b.w, b.h);
+  }
+  const occ = [];
+  for (let i = 0; i < occupiedRects.length; i++) {
+    const r = occupiedRects[i];
+    if (r && Number.isFinite(r.x) && Number.isFinite(r.y) && r.w > 0 && r.h > 0) {
+      occ.push(r.x, r.y, r.w, r.h);
+    }
+  }
+  const actors = [];
+  const prev = [];
+  for (const pos of projected) {
+    if (!pos?.visible) continue;
+    if (!Number.isFinite(pos.screenX) || !Number.isFinite(pos.screenY)) continue;
+    if (pos.screenX < -spriteSize * 0.5 || pos.screenX > stageWidth + spriteSize * 0.5 ||
+        pos.screenY < -4 || pos.screenY > stageHeight + spriteSize * 0.6) {
+      continue;
+    }
+    const worker = workers.get(pos.key);
+    if (!worker) continue;
+    const statusKind = statusKindOf(worker);
+    const statusLabel = worker.status?.label ?? '';
+    const displayName = (worker.displayName ?? worker.character?.name ?? 'Miner').trim() || 'Miner';
+    const compactContext = !!(pos.aboard || pos.swimming);
+    actors.push(
+      pos.key,
+      pos.screenX,
+      pos.screenY,
+      compactContext,
+      statusKind,
+      statusLabel,
+      displayName,
+      !!worker.active,
+      !!worker.hovered,
+    );
+    const p = previousLabels?.get(pos.key);
+    if (p) {
+      prev.push(true, p.left, p.top, p.width, p.height, p.mode, p.anchorX, p.anchorY);
+    } else {
+      prev.push(false, 0, 0, 0, 0, '', 0, 0);
+    }
+  }
+  return { stageWidth, stageHeight, spriteSize, tileW, zoom, effectiveLabelMode, hud, occ, actors, prev };
+}
+
+function flatArraysEqual(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (!Object.is(a[i], b[i])) return false;
+  }
+  return true;
+}
+
+function labelInputsEqual(a, b) {
+  return Object.is(a.stageWidth, b.stageWidth) &&
+    Object.is(a.stageHeight, b.stageHeight) &&
+    Object.is(a.spriteSize, b.spriteSize) &&
+    Object.is(a.tileW, b.tileW) &&
+    Object.is(a.zoom, b.zoom) &&
+    a.effectiveLabelMode === b.effectiveLabelMode &&
+    flatArraysEqual(a.hud, b.hud) &&
+    flatArraysEqual(a.occ, b.occ) &&
+    flatArraysEqual(a.actors, b.actors) &&
+    flatArraysEqual(a.prev, b.prev);
+}
+
+// Single-slot bounded exact-input cache for plain-JS layoutStageLabels results (A2).
+// Never retains GPUI elements, never relies on a collision-prone hash alone, and clones
+// returned Maps/entries so caller mutations cannot corrupt cached state.
+export class StageLabelLayoutCache {
+  constructor() {
+    this._entry = null;
+    this.stats = { hits: 0, misses: 0 };
+  }
+
+  clear() {
+    this._entry = null;
+  }
+
+  resolve(projected, workers, options = {}, compute = layoutStageLabels) {
+    const snap = captureLabelLayoutInput(projected, workers, options);
+    if (this._entry && labelInputsEqual(this._entry.snap, snap)) {
+      this.stats.hits++;
+      return cloneLabelMap(this._entry.result);
+    }
+    this.stats.misses++;
+    const computed = compute(projected, workers, options);
+    this._entry = { snap, result: cloneLabelMap(computed) };
+    return computed;
+  }
 }
