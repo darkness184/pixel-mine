@@ -145,6 +145,118 @@ function sampleRoute(route, dist) {
   return { x: last.x, y: last.y, segmentIndex: Math.max(0, route.segments.length - 1), dx: 0, dy: 0 };
 }
 
+export const DEFAULT_POST_COMMIT_ROUTE_BUDGET_MS = 6;
+export const DEFAULT_POST_COMMIT_ROUTE_MAX_OPS = 2;
+export const DEFAULT_POST_COMMIT_DEFERRED_WAKE_MS = 16;
+
+// Bounded per-Render post-commit route budget shared across Idle, Social, and Activity
+// planning (Phase 29I.4 Step B). Never attaches to cold WorldStartup drafts and adds
+// zero recurring timers; deferred opportunities keep their live due timestamps so
+// oldest-due fairness, cancellation, and live revalidation happen naturally.
+export class PostCommitRouteBudget {
+  constructor({
+    softBudgetMs = DEFAULT_POST_COMMIT_ROUTE_BUDGET_MS,
+    maxOpsPerFrame = DEFAULT_POST_COMMIT_ROUTE_MAX_OPS,
+    deferredWakeMs = DEFAULT_POST_COMMIT_DEFERRED_WAKE_MS,
+    now = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now()),
+  } = {}) {
+    this.softBudgetMs = Math.max(0.5, Number(softBudgetMs) || DEFAULT_POST_COMMIT_ROUTE_BUDGET_MS);
+    this.maxOpsPerFrame = Math.max(1, Math.floor(Number(maxOpsPerFrame) || DEFAULT_POST_COMMIT_ROUTE_MAX_OPS));
+    this.deferredWakeMs = Math.max(1, Math.floor(Number(deferredWakeMs) || DEFAULT_POST_COMMIT_DEFERRED_WAKE_MS));
+    this.now = now;
+    this.active = false;
+    this.opsInFrame = 0;
+    this.msInFrame = 0;
+    this.deferredInFrame = new Map();
+    this.lastDeferredKinds = new Set();
+    this.subsystemTurn = 0;
+    this.stats = {
+      frames: 0,
+      totalOps: 0,
+      maxOpsInFrame: 0,
+      maxOpMs: 0,
+      opDurationsMs: [],
+      deferredEvents: 0,
+      maxPendingCount: 0,
+      maxDelayMs: 0,
+      delaysMs: [],
+      byKind: { idle: 0, social: 0, activity: 0, coop: 0 },
+      deferredByKind: { idle: 0, social: 0, activity: 0, coop: 0 },
+    };
+  }
+
+  beginFrame() {
+    this.active = true;
+    this.opsInFrame = 0;
+    this.msInFrame = 0;
+    this.deferredInFrame.clear();
+    this.stats.frames++;
+  }
+
+  endFrame() {
+    this.active = false;
+    if (this.opsInFrame > this.stats.maxOpsInFrame) this.stats.maxOpsInFrame = this.opsInFrame;
+    if (this.deferredInFrame.size > this.stats.maxPendingCount) {
+      this.stats.maxPendingCount = this.deferredInFrame.size;
+    }
+    this.lastDeferredKinds = new Set();
+    for (const item of this.deferredInFrame.values()) {
+      this.lastDeferredKinds.add(item.kind);
+    }
+    if (this.lastDeferredKinds.size > 0) this.subsystemTurn = (this.subsystemTurn + 1) % 3;
+  }
+
+  clearDeferred() {
+    this.active = false;
+    this.opsInFrame = 0;
+    this.msInFrame = 0;
+    this.deferredInFrame.clear();
+    this.lastDeferredKinds.clear();
+  }
+
+  isOverSoftBudget() {
+    return this.active && (this.opsInFrame >= this.maxOpsPerFrame || this.msInFrame >= this.softBudgetMs);
+  }
+
+  canStart() {
+    if (!this.active) return true;
+    return this.opsInFrame < this.maxOpsPerFrame && this.msInFrame < this.softBudgetMs;
+  }
+
+  run(kind, fn) {
+    if (!this.active) return fn();
+    const t0 = this.now();
+    try {
+      return fn();
+    } finally {
+      const dt = Math.max(0, this.now() - t0);
+      this.opsInFrame++;
+      this.msInFrame += dt;
+      this.stats.totalOps++;
+      if (dt > this.stats.maxOpMs) this.stats.maxOpMs = dt;
+      if (this.stats.opDurationsMs.length < 512) this.stats.opDurationsMs.push(dt);
+      if (Object.hasOwn(this.stats.byKind, kind)) this.stats.byKind[kind]++;
+    }
+  }
+
+  recordDefer(kind, id, delayMs = 0) {
+    if (!this.active) return;
+    const dedupKey = `${kind}:${id}`;
+    const safeDelay = Number.isFinite(delayMs) ? Math.max(0, delayMs) : 0;
+    if (!this.deferredInFrame.has(dedupKey)) {
+      this.deferredInFrame.set(dedupKey, { kind, id, delayMs: safeDelay });
+      this.stats.deferredEvents++;
+      if (Object.hasOwn(this.stats.deferredByKind, kind)) this.stats.deferredByKind[kind]++;
+      if (safeDelay > this.stats.maxDelayMs) this.stats.maxDelayMs = safeDelay;
+      if (this.stats.delaysMs.length < 512) this.stats.delaysMs.push(safeDelay);
+    }
+  }
+
+  hasDeferred() {
+    return this.lastDeferredKinds.size > 0 || this.deferredInFrame.size > 0;
+  }
+}
+
 export class WorldMotion2D {
   constructor({
     speed = ISLAND_WALK_SPEED,
@@ -222,6 +334,40 @@ export class WorldMotion2D {
     }
     this.reservations.clear();
     this.corridors.clear();
+    this._routeBudget?.clearDeferred();
+  }
+
+  ensureRouteBudget(options) {
+    if (!this._routeBudget) this._routeBudget = new PostCommitRouteBudget(options);
+    return this._routeBudget;
+  }
+
+  beginRenderRouteBudget(options) {
+    return this.ensureRouteBudget(options).beginFrame();
+  }
+
+  endRenderRouteBudget() {
+    this._routeBudget?.endFrame();
+  }
+
+  canPlanPostCommitRoute() {
+    return !this._routeBudget || this._routeBudget.canStart();
+  }
+
+  measurePostCommitRoute(kind, fn) {
+    return this._routeBudget ? this._routeBudget.run(kind, fn) : fn();
+  }
+
+  recordDeferredRoute(kind, id, delayMs = 0) {
+    this._routeBudget?.recordDefer(kind, id, delayMs);
+  }
+
+  hadDeferredSubsystem(kind) {
+    return !!this._routeBudget?.lastDeferredKinds?.has(kind);
+  }
+
+  routeBudgetStats() {
+    return this._routeBudget?.stats ?? null;
   }
 
   activeMoverCount() {
@@ -502,13 +648,14 @@ export class WorldMotion2D {
       if (!this.routeHasStationaryBlocker(route.points, actor.key)) return cand;
     }
     // Also check same-region scenic spots if all cross-region routes are currently plugged by stationary workers.
-    if (otherRegion.length > 0 && basePool.length > otherRegion.length) {
+    if (otherRegion.length > 0 && basePool.length > otherRegion.length && !this._routeBudget?.isOverSoftBudget()) {
       for (const cand of basePool) {
         if (cand.region === actor.region) {
           const route = findExpandedRoute({ x: actor.x, y: actor.y }, { x: cand.x, y: cand.y });
           if (route.valid && route.points?.length >= 2 && !this.routeHasStationaryBlocker(route.points, actor.key)) {
             return cand;
           }
+          if (this._routeBudget?.isOverSoftBudget()) break;
         }
       }
     }
@@ -647,21 +794,55 @@ export class WorldMotion2D {
   planEligible(now) {
     if (!this.visible) return;
     const roamCap = Math.max(1, this.maxConcurrent - this.socialSlotReserve);
-    const ordered = [...this.actors.values()].sort((a, b) => a.key.localeCompare(b.key));
-    for (const actor of ordered) {
+    const budget = this._routeBudget?.active ? this._routeBudget : null;
+    if (!budget) {
+      const ordered = [...this.actors.values()].sort((a, b) => a.key.localeCompare(b.key));
+      for (const actor of ordered) {
+        if (!actor.eligible || actor.state !== 'rest' || actor.socialHold || actor.activityHold) continue;
+        if (actor.nextOpportunityAt === undefined || now < actor.nextOpportunityAt) continue;
+        if (this.activeMoverCount() >= roamCap) {
+          actor.nextOpportunityAt = now + this.randRange(RETRY_MIN_MS, RETRY_MAX_MS);
+          continue;
+        }
+        const dest = this.chooseDestination(actor);
+        if (!dest) {
+          this.stats.routeFailures++;
+          actor.nextOpportunityAt = now + this.randRange(RETRY_MIN_MS, RETRY_MAX_MS);
+          continue;
+        }
+        this.planRouteTo(actor.key, dest, now);
+      }
+      return;
+    }
+
+    // Oldest-due fairness (deterministic tie-break by key): deferred actors keep their live
+    // nextOpportunityAt untouched (zero RNG draws, zero duplicate queue entries, bounded by
+    // live actors) so they run first on the next animation wake without starvation.
+    const due = [];
+    for (const actor of this.actors.values()) {
       if (!actor.eligible || actor.state !== 'rest' || actor.socialHold || actor.activityHold) continue;
       if (actor.nextOpportunityAt === undefined || now < actor.nextOpportunityAt) continue;
+      due.push(actor);
+    }
+    due.sort((a, b) => (a.nextOpportunityAt - b.nextOpportunityAt) || a.key.localeCompare(b.key));
+    for (const actor of due) {
       if (this.activeMoverCount() >= roamCap) {
         actor.nextOpportunityAt = now + this.randRange(RETRY_MIN_MS, RETRY_MAX_MS);
         continue;
       }
-      const dest = this.chooseDestination(actor);
-      if (!dest) {
-        this.stats.routeFailures++;
-        actor.nextOpportunityAt = now + this.randRange(RETRY_MIN_MS, RETRY_MAX_MS);
+      if (!budget.canStart()) {
+        budget.recordDefer('idle', actor.key, now - actor.nextOpportunityAt);
         continue;
       }
-      this.planRouteTo(actor.key, dest, now);
+      budget.run('idle', () => {
+        const dest = this.chooseDestination(actor);
+        if (!dest) {
+          this.stats.routeFailures++;
+          actor.nextOpportunityAt = now + this.randRange(RETRY_MIN_MS, RETRY_MAX_MS);
+          return;
+        }
+        this.planRouteTo(actor.key, dest, now);
+      });
     }
   }
 
@@ -1128,6 +1309,9 @@ export class WorldMotion2D {
       } else if (actor.eligible && actor.nextOpportunityAt !== undefined) {
         delay = Math.min(delay, Math.max(STEP_MS, actor.nextOpportunityAt - now));
       }
+    }
+    if (this._routeBudget?.hasDeferred()) {
+      delay = Math.min(delay, this._routeBudget.deferredWakeMs);
     }
     return delay === Infinity ? null : delay;
   }
