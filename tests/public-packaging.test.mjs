@@ -45,11 +45,11 @@ test('strict --profile public packaging succeeds on cleared repository with publ
     assert.equal(man.profile, 'public');
     assert.equal(man.archiveName, path.basename(zipPath));
     assert.equal(man.publishablePublicRelease, true);
-    assert.equal(man.fileCount, 208);
+    assert.equal(man.fileCount, 209);
     for (const document of ['README.md', 'RECIPE.md', 'CHANGELOG.md', 'docs/RELEASE-NOTES-v0.1.0-rc.5.md', 'docs/RELEASE-NOTES-v0.1.0-rc.6.md', 'docs/RELEASE-NOTES-v0.1.0-rc.7.md', 'docs/TERMINAL-LABELS.md', 'scripts/install_pixel_mine.py']) {
       assert.ok(man.entries.some(entry => entry.path === document), `bundle public release guidance: ${document}`);
     }
-    for (const module of ['desktop-controls', 'tabs-bar', 'world-ferry', 'world-interact-art', 'world-personality', 'world-pickup', 'world-proximity', 'world-reactions', 'world-swim', 'world-terrain', 'world-work-art']) {
+    for (const module of ['desktop-controls', 'tabs-bar', 'world-ferry', 'world-interact-art', 'world-personality', 'world-pickup', 'world-proximity', 'world-reactions', 'world-startup', 'world-swim', 'world-terrain', 'world-work-art']) {
       assert.ok(man.entries.some(entry => entry.path === 'mods/pixel-mine/' + module + '.js'));
     }
     for (const artFile of ['ferry-boat.png', 'main-dock-water-patch.png', 'quiet-hideout-island.png', 'sakura-island-v3-panorama.png']) {

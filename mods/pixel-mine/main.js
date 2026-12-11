@@ -10,6 +10,7 @@ import { EnvironmentVisit } from './environment-visit.js';
 import { environmentObject } from './environment-view.js';
 import { WORLD_VIEW_KEY, resolveWorldView, worldRows, worldSlots } from './world.js';
 import { WalkController, worldLaneBounds } from './world-movement.js';
+import { WorldStartup } from './world-startup.js';
 import { WorldMotion2D } from './world-motion-2d.js';
 import { WorldSocialController } from './world-social.js';
 import { WorldActivityController } from './world-activities.js';
@@ -204,6 +205,14 @@ export default class Mine extends View {
       this.worldPositions = new Map();
       this.worldMovement = new WalkController({ wander: true, repeat: true });
       this.worldMotion2D = new WorldMotion2D();
+      this.worldStartup = new WorldStartup({
+        observe: () => this.worldStartupInputs(),
+        publish: (draft, scope) => {
+          this.worldMotion2D = draft.complete(Date.now());
+          this.worldMotionScope = scope;
+          this.worldMotionTime = undefined;
+        },
+      });
       this.worldStage = new WorldStageController();
       this.skillVFX = new SkillVFXController();
       this.characterClicks = new CharacterClickVFX();
@@ -606,6 +615,7 @@ export default class Mine extends View {
 
   async close() {
     this._closed = true;
+    this.worldStartup?.retire();
     this.nameInput?.release();
     for (const handle of this.personalityFocus?.values() ?? []) handle.release();
     for (const handle of Object.values(this.nameEditorFocus ?? {})) handle.release();
@@ -808,7 +818,11 @@ export default class Mine extends View {
       const assets = await loadInstalledWalkAssets(path => readFile(home + '/' + path), verifyWindows);
       if (!this.walkAssets) return;
       this.walkAssets = assets;
-      if (this.viewMode === 'world') cx.notify();
+      this.walkAssetsSettled = true;
+      if (this.viewMode === 'world') {
+        this.worldStartup?.reconcile(cx);
+        cx.notify();
+      }
     });
   }
 
@@ -1041,6 +1055,7 @@ export default class Mine extends View {
     const windowActive = this.windowIsActive();
     const appearanceChanged = this.syncAmbientAppearance(theme(), windowActive, Date.now());
     const interactionsChanged = this.refreshInteractions(crew, agentList, outcomes, spaceChanged);
+    if (this.viewMode === 'world') this.worldStartup?.reconcile(cx);
     if (appearanceChanged || changed || interactionsChanged || windowActive && advanced) cx.notify();
     this.scheduleAnimation(cx);
 
@@ -1602,6 +1617,98 @@ export default class Mine extends View {
         .when(!!this.editPersonality && !!editor, el => el.child(editor)));
   }
 
+  setMineView(mode, cx) {
+    if (this.viewMode === mode) return;
+    this.cameraMenuOpen = false;
+    this.interactions.onSpaceSwitch(Date.now());
+    this.viewMode = mode;
+    try { setShared(WORLD_VIEW_KEY, mode); } catch {}
+    if (mode === 'world') {
+      this.prepareWalkAssets(cx);
+      this.prepareInteractAssets(cx);
+      this.prepareWorkAssets(cx);
+    }
+    else {
+      this.worldStartup?.retire();
+      this.refreshSelectedModels(cx);
+      this.pauseWorldMovement();
+      this.skillVFX.clear();
+      this.environment.cancelBlossom();
+      this.environmentVisit.suspend(Date.now());
+    }
+    this.pressedWorldWorker = null;
+    this.cardPress = null;
+    try { localStorage.setItem(WORLD_VIEW_KEY, mode); } catch {}
+    if (mode === 'world') this.worldStartup?.reconcile(cx);
+    cx.notify();
+  }
+
+  worldStartupScope(space, crew) {
+    if (!space?.id || !crew.length || checking()) return null;
+    const scope = JSON.stringify([space.machine ?? null, space.id]);
+    return this.worldMotionScope !== scope || this.worldMotion2D.space !== space.id ||
+      !this.worldMotion2D.actors.size ? scope : null;
+  }
+
+  worldStartupInputs() {
+    if (this._closed || this.viewMode !== 'world') return {};
+    const space = spaces().find(space => space.active);
+    const crew = liveCrew(agents(), space);
+    if (!this.isExperimentalStage()) return {};
+    const scope = this.worldStartupScope(space, crew);
+    if (!scope) return {};
+    const reducedMotion = this.animation.reducedMotion;
+    if (!reducedMotion && !this.walkAssetsSettled) {
+      return { scope };
+    }
+
+    const visible = this.worldIsVisible();
+    const pomodoroActive = this.clock.state === 'running';
+    const terminalByAddress = new Map(terminals().map(terminal => [terminal.address, terminal]));
+    const now = Date.now();
+    const presentation = crew.map(worker => {
+      const terminal = terminalByAddress.get(worker.address);
+      const key = animationKey(worker);
+      const status = terminal?.status === 'error' ? 'error' : worker.status;
+      const animation = this.animation.stateFor(key);
+      const character = pickChibi(worker.space, worker.address);
+      const walk = this.walkAssets.get(character.id);
+      const decoration = visible && !pomodoroActive &&
+        this.interactions.active?.kind === 'celebration' &&
+        this.interactions.worldDecoration(key, now, this.animation.durations.happy, this.animation.isIdle(key));
+      return {
+        worker: { key, status, animation, walk, decoration },
+        signature: [key, terminal?.created_at, terminal?.pid, character.id, status,
+          status === 'idle' && animation === 'idle', status === 'working' && animation === 'skill',
+          status === 'idle' && !!decoration, !!walk, walk?.frameDurationMs],
+      };
+    });
+    return {
+      scope, motion: this.worldMotion2D,
+      input: { space: space.id, workers: presentation.map(item => item.worker),
+        visible, reducedMotion, workplaces: true, pomodoroActive },
+      key: JSON.stringify([visible, reducedMotion, pomodoroActive, presentation.map(item => item.signature)]),
+    };
+  }
+
+  worldStartupBody(scope, t) {
+    const failed = this.worldStartup.activation?.scope === scope && this.worldStartup.activation.failed;
+    const message = failed ? 'Could not prepare World.' : 'Preparing World\u2026';
+    const body = v_flex().flex_1().min_h(0).p(6).gap(4).text_size(11).text_color(t.foreground)
+      .child(div().child(message));
+    if (!failed) return body;
+    const button = (label, id, action) => div().id(id).rounded(4).px(4).py(2)
+      .cursor_pointer().bg(t.surface).hover(style => style.bg(t.hover))
+      .accessibility_label(label).on_click((_event, cx) => action(cx)).child(label);
+    return body.child(h_flex().flex_wrap().gap(4)
+      .child(button('Retry', 'world-prepare-retry', cx => {
+        this.worldStartup.retire();
+        this.worldStartup.reconcile(cx);
+        cx.notify();
+      }))
+      .child(button('Return to Cards', 'world-prepare-cards', cx => this.setMineView('cards', cx))));
+  }
+
   mineHeading(name, t, width, spaceWorkerCount = 0) {
     const toggle = mode => {
       const selected = this.viewMode === mode;
@@ -1614,27 +1721,7 @@ export default class Mine extends View {
           : label + ' view')
         .accessibility_label(selected ? `${label} view, selected` : `${label} view`)
         .on_click((_event, cx) => {
-          if (this.viewMode === mode) return;
-          this.cameraMenuOpen = false;
-          this.interactions.onSpaceSwitch(Date.now());
-          this.viewMode = mode;
-          try { setShared(WORLD_VIEW_KEY, mode); } catch {}
-          if (mode === 'world') {
-            this.prepareWalkAssets(cx);
-            this.prepareInteractAssets(cx);
-            this.prepareWorkAssets(cx);
-          }
-          else {
-            this.refreshSelectedModels(cx);
-            this.pauseWorldMovement();
-            this.skillVFX.clear();
-            this.environment.cancelBlossom();
-            this.environmentVisit.suspend(Date.now());
-          }
-          this.pressedWorldWorker = null;
-          this.cardPress = null;
-          try { localStorage.setItem(WORLD_VIEW_KEY, mode); } catch {}
-          cx.notify();
+          this.setMineView(mode, cx);
         }).child(width < 140 ? label[0] : label);
     };
     return h_flex().flex_none().justify_between().gap(4).px(4).py(3).rounded(5).bg(t.surface)
@@ -2310,6 +2397,8 @@ export default class Mine extends View {
       .when(legacyWorld, el => el.child(sakuraBackdrop()))
       .when(!!moonAndPetals, el => el.child(moonAndPetals));
     if (world) {
+      const scope = !legacyWorld && this.worldStartupScope(space, crew);
+      if (scope) return root.child(content.child(this.worldStartupBody(scope, t)));
       return root.child(content.child(this.mineWorld(cx, crew, space?.id, knownSpaces, focusedPanes, outcomes, t, width)));
     }
 
