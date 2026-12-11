@@ -617,6 +617,11 @@ export class WorldSocialController {
       .filter(key => now >= (this.cooldowns.get(key) ?? 0))
       .sort((a, b) => a.localeCompare(b));
 
+    if (motion.canPlanPostCommitRoute && !motion.canPlanPostCommitRoute('social', now, this.nextOpportunityAt)) {
+      motion.recordDeferredRoute?.('social', 'meetup', Math.max(0, now - (this.nextOpportunityAt ?? now)));
+      return false;
+    }
+
     this.state = 'plan_pair';
     let best = null;
     let sawMoverCap = false;
@@ -666,11 +671,20 @@ export class WorldSocialController {
       candidates.sort((u, v) => u.score - v.score);
       const maxRouteChecks = Math.min(candidates.length, 3);
       for (let idx = 0; idx < maxRouteChecks; idx++) {
+        if (idx > 0 && motion.canPlanPostCommitRoute && !motion.canPlanPostCommitRoute('social', now, this.nextOpportunityAt)) {
+          motion.recordDeferredRoute?.('social', 'meetup-next', Math.max(0, now - (this.nextOpportunityAt ?? now)));
+          break;
+        }
         const cand = candidates[idx];
-        const plan = motion.evaluateMeetupPlan?.(cand.kA, cand.kB, cand.spot, {
-          maxRouteDist: this.maxRouteDist,
-          allowOpenWalkRetask,
-        });
+        const plan = motion.measurePostCommitRoute
+          ? motion.measurePostCommitRoute('social', () => motion.evaluateMeetupPlan?.(cand.kA, cand.kB, cand.spot, {
+              maxRouteDist: this.maxRouteDist,
+              allowOpenWalkRetask,
+            }))
+          : motion.evaluateMeetupPlan?.(cand.kA, cand.kB, cand.spot, {
+              maxRouteDist: this.maxRouteDist,
+              allowOpenWalkRetask,
+            });
         if (!plan || !plan.ok) {
           if (plan?.reason === 'mover-cap') sawMoverCap = true;
           else if (plan?.reason === 'endpoint-occupied') sawNoSpot = true;

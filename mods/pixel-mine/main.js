@@ -1868,59 +1868,84 @@ export default class Mine extends View {
         (acc, v) => (v === null ? acc : (acc === null ? v : Math.min(acc, v))),
         null,
       );
-      this.worldMotion2D.sync({
-        space: spaceId,
-        workers: motionWorkers,
-        visible,
-        reducedMotion: this.animation.reducedMotion,
-        workplaces: true,
-        pomodoroActive: this.clock.state === 'running',
-        now,
-      });
       const socialEnabled = readEffectPreference(interactionPreferenceKey, this.interactions.enabled) && !checking();
-      this.characterClicks.sync({ space: spaceId, visible, enabled: socialEnabled,
-        reducedMotion: this.animation.reducedMotion, workers });
-      this.worldSocial?.sync({
-        space: spaceId,
-        workers: motionWorkers,
-        motion: this.worldMotion2D,
-        activities: this.worldActivities,
-        visible,
-        enabled: socialEnabled,
-        reducedMotion: this.animation.reducedMotion,
-        pomodoroActive: this.clock.state === 'running',
-        now,
-      });
-      this.worldActivities?.sync({
-        space: spaceId,
-        workers: motionWorkers,
-        motion: this.worldMotion2D,
-        social: this.worldSocial,
-        visible,
-        enabled: socialEnabled,
-        reducedMotion: this.animation.reducedMotion,
-        pomodoroActive: this.clock.state === 'running',
-        now,
-      });
-      const nextMotionDelay = this.worldMotion2D.nextFrameDelay(now);
-      const nextSocialDelay = this.worldSocial?.nextFrameDelay(now) ?? null;
-      const nextActivityDelay = this.worldActivities?.nextFrameDelay(now) ?? null;
-      const simDelay = [nextMotionDelay, nextSocialDelay, nextActivityDelay].reduce(
-        (acc, v) => (v === null ? acc : (acc === null ? v : Math.min(acc, v))),
-        null,
-      );
       let tickElapsed = 0;
-      if (simDelay !== null && priorDelay !== null && this.worldMotionTime !== undefined && now - this.worldMotionTime >= simDelay) {
-        // Bound per-render simulation catch-up (e.g. after display sleep or host stall) and advance
-        // the cursor immediately so a single QuickJS render never executes unbounded substeps.
-        tickElapsed = Math.min(now - this.worldMotionTime, maxLiveWorldTickMs);
-        this.worldMotionTime = now;
-        this.worldMotion2D.tick(tickElapsed, now);
-        this.worldSocial?.tick(now, this.worldMotion2D, this.worldActivities);
-        this.worldActivities?.tick(now, this.worldMotion2D, this.worldSocial);
-      } else {
-        if (nextSocialDelay === 0) this.worldSocial?.tick(now, this.worldMotion2D, this.worldActivities);
-        if (nextActivityDelay === 0) this.worldActivities?.tick(now, this.worldMotion2D, this.worldSocial);
+      this.worldMotion2D.beginRenderRouteBudget();
+      try {
+        const priorSocialDeferred = this.worldMotion2D.hadDeferredSubsystem('social');
+        const priorActivityDeferred = this.worldMotion2D.hadDeferredSubsystem('activity') || this.worldMotion2D.hadDeferredSubsystem('coop');
+        this.worldMotion2D.sync({
+          space: spaceId,
+          workers: motionWorkers,
+          visible,
+          reducedMotion: this.animation.reducedMotion,
+          workplaces: true,
+          pomodoroActive: this.clock.state === 'running',
+          now,
+        });
+        this.characterClicks.sync({ space: spaceId, visible, enabled: socialEnabled,
+          reducedMotion: this.animation.reducedMotion, workers });
+        this.worldSocial?.sync({
+          space: spaceId,
+          workers: motionWorkers,
+          motion: this.worldMotion2D,
+          activities: this.worldActivities,
+          visible,
+          enabled: socialEnabled,
+          reducedMotion: this.animation.reducedMotion,
+          pomodoroActive: this.clock.state === 'running',
+          now,
+        });
+        this.worldActivities?.sync({
+          space: spaceId,
+          workers: motionWorkers,
+          motion: this.worldMotion2D,
+          social: this.worldSocial,
+          visible,
+          enabled: socialEnabled,
+          reducedMotion: this.animation.reducedMotion,
+          pomodoroActive: this.clock.state === 'running',
+          now,
+        });
+        const nextMotionDelay = this.worldMotion2D.nextFrameDelay(now);
+        const nextSocialDelay = this.worldSocial?.nextFrameDelay(now) ?? null;
+        const nextActivityDelay = this.worldActivities?.nextFrameDelay(now) ?? null;
+        const simDelay = [nextMotionDelay, nextSocialDelay, nextActivityDelay].reduce(
+          (acc, v) => (v === null ? acc : (acc === null ? v : Math.min(acc, v))),
+          null,
+        );
+        const runSubsystems = () => {
+          if (priorActivityDeferred && !priorSocialDeferred) {
+            this.worldActivities?.tick(now, this.worldMotion2D, this.worldSocial);
+            this.worldSocial?.tick(now, this.worldMotion2D, this.worldActivities);
+          } else {
+            this.worldSocial?.tick(now, this.worldMotion2D, this.worldActivities);
+            this.worldActivities?.tick(now, this.worldMotion2D, this.worldSocial);
+          }
+        };
+        if (simDelay !== null && priorDelay !== null && this.worldMotionTime !== undefined && now - this.worldMotionTime >= simDelay) {
+          // Bound per-render simulation catch-up (e.g. after display sleep or host stall) and advance
+          // the cursor immediately so a single QuickJS render never executes unbounded substeps.
+          tickElapsed = Math.min(now - this.worldMotionTime, maxLiveWorldTickMs);
+          this.worldMotionTime = now;
+          if (priorSocialDeferred || priorActivityDeferred) {
+            runSubsystems();
+            this.worldMotion2D.tick(tickElapsed, now);
+          } else {
+            this.worldMotion2D.tick(tickElapsed, now);
+            runSubsystems();
+          }
+        } else {
+          if (priorActivityDeferred && !priorSocialDeferred) {
+            if (nextActivityDelay === 0) this.worldActivities?.tick(now, this.worldMotion2D, this.worldSocial);
+            if (nextSocialDelay === 0) this.worldSocial?.tick(now, this.worldMotion2D, this.worldActivities);
+          } else {
+            if (nextSocialDelay === 0) this.worldSocial?.tick(now, this.worldMotion2D, this.worldActivities);
+            if (nextActivityDelay === 0) this.worldActivities?.tick(now, this.worldMotion2D, this.worldSocial);
+          }
+        }
+      } finally {
+        this.worldMotion2D.endRenderRouteBudget();
       }
       const rootLayout = layout();
       const localReader = key => (typeof localStorage !== 'undefined' ? localStorage.getItem(key) : undefined);

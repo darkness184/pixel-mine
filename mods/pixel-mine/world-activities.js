@@ -1053,6 +1053,11 @@ export class WorldActivityController {
 
     const reserveOrdinarySlot = eligibleAny >= 2;
 
+    if (motion.canPlanPostCommitRoute && !motion.canPlanPostCommitRoute('activity', now, this.nextOpportunityAt)) {
+      motion.recordDeferredRoute?.('activity', 'solo', Math.max(0, now - (this.nextOpportunityAt ?? now)));
+      return false;
+    }
+
     this.state = 'plan';
     let best = null;
     let sawMoverCap = false;
@@ -1095,12 +1100,22 @@ export class WorldActivityController {
       candidates.sort((a, b) => a.score - b.score);
       const maxChecks = Math.min(candidates.length, 3);
       for (let i = 0; i < maxChecks; i++) {
+        if (i > 0 && motion.canPlanPostCommitRoute && !motion.canPlanPostCommitRoute('activity', now, this.nextOpportunityAt)) {
+          motion.recordDeferredRoute?.('activity', 'solo-next', Math.max(0, now - (this.nextOpportunityAt ?? now)));
+          break;
+        }
         const cand = candidates[i];
-        const plan = motion.evaluateActivityPlan?.(cand.key, cand.site, {
-          maxRouteDist: this.maxRouteDist,
-          allowOpenWalkRetask,
-          reserveOrdinarySlot,
-        });
+        const plan = motion.measurePostCommitRoute
+          ? motion.measurePostCommitRoute('activity', () => motion.evaluateActivityPlan?.(cand.key, cand.site, {
+              maxRouteDist: this.maxRouteDist,
+              allowOpenWalkRetask,
+              reserveOrdinarySlot,
+            }))
+          : motion.evaluateActivityPlan?.(cand.key, cand.site, {
+              maxRouteDist: this.maxRouteDist,
+              allowOpenWalkRetask,
+              reserveOrdinarySlot,
+            });
         if (!plan || !plan.ok) {
           if (plan?.reason === 'mover-cap') sawMoverCap = true;
           else if (plan?.reason === 'site-occupied') sawOccupied = true;
@@ -1245,6 +1260,10 @@ export class WorldActivityController {
 
     // In small (<= 3 worker) spaces, prefer resting actors so cooperative activities do not hijack
     // in-progress ordinary walks mid-route.
+    if (motion.canPlanPostCommitRoute && !motion.canPlanPostCommitRoute('coop', now, this.nextCoopOpportunityAt)) {
+      motion.recordDeferredRoute?.('coop', 'coop', Math.max(0, now - (this.nextCoopOpportunityAt ?? now)));
+      return false;
+    }
     const retaskPasses = eligibleKeys.length <= 3 ? [false] : [false, true];
     try {
       for (const allowOpenWalkRetask of retaskPasses) {
@@ -1297,13 +1316,22 @@ export class WorldActivityController {
         // Bound route searches per opportunity (O(1) mover-cap/occupied rejections do not consume route budget)
         const passLimit = Math.min(candidates.length, 3);
         for (let idx = 0; idx < passLimit && routeEvaluations < maxRouteEvaluations; idx++) {
+          if (idx > 0 && motion.canPlanPostCommitRoute && !motion.canPlanPostCommitRoute('coop', now, this.nextCoopOpportunityAt)) {
+            motion.recordDeferredRoute?.('coop', 'coop-next', Math.max(0, now - (this.nextCoopOpportunityAt ?? now)));
+            break;
+          }
           const cand = candidates[idx];
           if (checkedKeys.has(cand.candKey)) continue;
           checkedKeys.add(cand.candKey);
-          const plan = motion.evaluateCoopActivityPlan?.(cand.kA, cand.kB, cand.site, {
-            maxRouteDist: this.coopMaxRouteDist,
-            allowOpenWalkRetask,
-          });
+          const plan = motion.measurePostCommitRoute
+            ? motion.measurePostCommitRoute('coop', () => motion.evaluateCoopActivityPlan?.(cand.kA, cand.kB, cand.site, {
+                maxRouteDist: this.coopMaxRouteDist,
+                allowOpenWalkRetask,
+              }))
+            : motion.evaluateCoopActivityPlan?.(cand.kA, cand.kB, cand.site, {
+                maxRouteDist: this.coopMaxRouteDist,
+                allowOpenWalkRetask,
+              });
           if (!plan || !plan.ok) {
             if (plan?.reason === 'mover-cap') sawMoverCap = true;
             else if (plan?.reason === 'site-occupied') sawOccupied = true;
