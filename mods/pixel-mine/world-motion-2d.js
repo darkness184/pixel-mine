@@ -271,7 +271,54 @@ export class WorldMotion2D {
     actor.nextOpportunityAt = now + this.randRange(this.restMinMs, this.restMaxMs);
   }
 
-  sync({ space, workers = [], visible = false, reducedMotion = false, pomodoroActive = false, workplaces = false, now = 0 }) {
+  scheduleOpportunity(actor, now, min, max) {
+    if (this.coldDeadlines) {
+      const entry = { actor, min, max };
+      this.coldDeadlines.push(entry);
+      actor.nextOpportunityAt = Infinity;
+    } else {
+      actor.nextOpportunityAt = now + this.randRange(min, max);
+    }
+  }
+
+  coldDraft(input) {
+    const motion = new WorldMotion2D({
+      speed: this.speed, maxConcurrent: this.maxConcurrent,
+      separationRadius: this.separationRadius, restMinMs: this.restMinMs,
+      restMaxMs: this.restMaxMs, rng: this.rng,
+    });
+    motion.stats = { ...this.stats, regionsVisited: new Set(this.stats.regionsVisited) };
+    motion.coldDeadlines = [];
+    let ready = false;
+    const steps = (function* () {
+      motion.sync({ ...input, now: 0, deferPlanning: true });
+      if (motion.visible) {
+        yield* motion.workplaceSteps(0);
+        motion.planEligible(0);
+      }
+      ready = true;
+    })();
+    return {
+      steps,
+      complete(now) {
+        if (!ready || !motion.coldDeadlines) throw new Error('World draft is unavailable');
+        const deadlines = motion.coldDeadlines;
+        delete motion.coldDeadlines;
+        const latest = new Map();
+        // Consume every original draw in order, even when a later assignment
+        // overwrote it or cleared the actor's deadline.
+        for (const { actor, min, max } of deadlines) {
+          latest.set(actor, now + motion.randRange(min, max));
+        }
+        for (const [actor, deadline] of latest) {
+          if (actor.nextOpportunityAt === Infinity) actor.nextOpportunityAt = deadline;
+        }
+        return motion;
+      },
+    };
+  }
+
+  sync({ space, workers = [], visible = false, reducedMotion = false, pomodoroActive = false, workplaces = false, now = 0, deferPlanning = false }) {
     if (this.space !== space) {
       this.slots.clear();
       this.actors.clear();
@@ -324,7 +371,7 @@ export class WorldMotion2D {
           stationaryWait: false,
           detouredSeg: -1,
           replans: 0,
-          nextOpportunityAt: now + this.randRange(INITIAL_STAGGER_MIN_MS, INITIAL_STAGGER_MAX_MS),
+          nextOpportunityAt: undefined,
           retries: 0,
           eligible: false,
           workplace: null,
@@ -336,6 +383,7 @@ export class WorldMotion2D {
           activityEventId: null,
           activityFailed: null,
         };
+        this.scheduleOpportunity(actor, now, INITIAL_STAGGER_MIN_MS, INITIAL_STAGGER_MAX_MS);
         this.actors.set(worker.key, actor);
         this.stats.regionsVisited.add(actor.region);
       }
@@ -377,12 +425,12 @@ export class WorldMotion2D {
         actor.workplace = null;
         if (!isEligible) actor.nextOpportunityAt = undefined;
         else if (!actor.socialHold && !actor.activityHold && (!wasEligible || actor.nextOpportunityAt === undefined)) {
-          actor.nextOpportunityAt = now + this.randRange(this.restMinMs, this.restMaxMs);
+          this.scheduleOpportunity(actor, now, this.restMinMs, this.restMaxMs);
         }
       }
     }
 
-    if (this.visible) {
+    if (this.visible && !deferPlanning) {
       this.planWorkplaces(now);
       this.planEligible(now);
     }
@@ -468,6 +516,10 @@ export class WorldMotion2D {
   }
 
   planWorkplaces(now) {
+    for (const _ of this.workplaceSteps(now)) {}
+  }
+
+  *workplaceSteps(now) {
     if (this.activeMoverCount() >= this.maxConcurrent) return;
     // Actor insertion order is stable for the lifetime of a Space.
     for (const actor of this.actors.values()) {
@@ -484,7 +536,9 @@ export class WorldMotion2D {
       // place for the rest of the episode if every candidate is blocked.
       let assigned = false;
       for (let i = 0; i < Math.min(4, candidates.length); i++) {
-        if (this.planRouteTo(actor.key, candidates[i].anchor, now, { purpose: 'workplace' })) {
+        const assignedRoute = this.planRouteTo(actor.key, candidates[i].anchor, now, { purpose: 'workplace' });
+        yield;
+        if (assignedRoute) {
           assigned = true;
           break;
         }
@@ -523,7 +577,7 @@ export class WorldMotion2D {
     if (!result.valid || !result.points || result.points.length < 2) {
       this.stats.routeFailures++;
       actor.retries = Math.min(actor.retries + 1, 5);
-      actor.nextOpportunityAt = now + this.randRange(RETRY_MIN_MS, RETRY_MAX_MS);
+      this.scheduleOpportunity(actor, now, RETRY_MIN_MS, RETRY_MAX_MS);
       return false;
     }
     if (workplace && this.routeHasStationaryBlocker(result.points, key)) return false;
@@ -538,7 +592,7 @@ export class WorldMotion2D {
       if (!mainIslandClear && !isExpandedSegmentWalkable(a.x, a.y, b.x, b.y, { step: workplace ? 2 : 4 })) {
         this.stats.routeFailures++;
         actor.retries = Math.min(actor.retries + 1, 5);
-        actor.nextOpportunityAt = now + this.randRange(RETRY_MIN_MS, RETRY_MAX_MS);
+        this.scheduleOpportunity(actor, now, RETRY_MIN_MS, RETRY_MAX_MS);
         return false;
       }
     }
@@ -546,7 +600,7 @@ export class WorldMotion2D {
     const metrics = buildRouteMetrics(result.points);
     if (metrics.totalLength <= 1) {
       this.stats.routeFailures++;
-      actor.nextOpportunityAt = now + this.randRange(this.restMinMs, this.restMaxMs);
+      this.scheduleOpportunity(actor, now, this.restMinMs, this.restMaxMs);
       return false;
     }
 

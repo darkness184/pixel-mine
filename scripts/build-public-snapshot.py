@@ -102,6 +102,7 @@ PUBLIC_SNAPSHOT_ALLOWLIST = (
     "mods/pixel-mine/world-navigation.js",
     "mods/pixel-mine/world-social.js",
     "mods/pixel-mine/world-stage.js",
+    "mods/pixel-mine/world-startup.js",
     "mods/pixel-mine/world-traffic.js",
     "mods/pixel-mine/world-ui-layout.js",
     "mods/pixel-mine/world-walk.js",
