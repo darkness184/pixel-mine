@@ -2,6 +2,23 @@
 
 This is the canonical engineering status document for **Pixel Mine for Herdr** (`https://github.com/darkness184/pixel-mine`). Future agents and contributors should read this file alongside [AGENTS.md](../AGENTS.md) and [ASSET_LICENSES.md](../ASSET_LICENSES.md) before starting work.
 
+## Phase 30B — Personal RC.8 installed, awaiting owner smoke test (2026-12-13)
+
+Installed the exact verified `v0.1.0-rc.8` archive (`D90659D1...`) into the
+personal Herdr runtime via scoped 7-file hot-reload upgrade (`UPGRADE_ORDER`,
+zero Desktop/Core/terminal restarts).
+
+- **Verified post-install:** `7/7` installed SHA-256 digests match RC.8, `3/3`
+  installed `herdr-app check` PASS, `herdr-app status` reports `errors: []`,
+  and personal `provider-scope.js`, `layouts/pixel-mine.json`, `settings.json`,
+  `shared.json`, `16` themes, `114` PNGs, Spaces, and terminal sessions remain
+  intact.
+- **Backup & rollback:** Incremental backup journal (`6` verified RC.7
+  originals) and executable rollback script ready. See
+  [INSTALL-30B.md](phase-30/INSTALL-30B.md).
+- **Pending:** Physical owner smoke-test acceptance before remote CI or
+  publication.
+
 ## Phase 30A — RC.8 release artifact verified, ready for personal installation approval (2026-12-13)
 
 Prepared `v0.1.0-rc.8` (*World Performance & Stability Update*) locally without
