@@ -2,6 +2,26 @@
 
 This is the canonical engineering status document for **Pixel Mine for Herdr** (`https://github.com/darkness184/pixel-mine`). Future agents and contributors should read this file alongside [AGENTS.md](../AGENTS.md) and [ASSET_LICENSES.md](../ASSET_LICENSES.md) before starting work.
 
+## Phase 30A — RC.8 release artifact verified, ready for personal installation approval (2026-12-13)
+
+Prepared `v0.1.0-rc.8` (*World Performance & Stability Update*) locally without
+modifying any runtime file (`e0067cfc03940586629f8937b95ecd84da35d860`
+preserved byte-for-byte).
+
+- **Official RC.8 archive:** `scratch/phase30a/dist/pixel-mine-v0.1.0-rc.8.zip`
+  (`210` files, `17,609,234` bytes, SHA-256
+  `D90659D1071E8AF62382E1BEE33F5B4B271E69598F6BB05229995B00309E67ED`,
+  deterministic double-build and extracted verification `true`).
+- **Equivalence vs `package-H3` (`6CA60B54...`):** `0` runtime diffs across
+  all `mods/`, `layouts/`, `themes/`, and `114` PNGs; `5` periodic timers
+  preserved; only `5` intentional non-runtime doc/installer files differ.
+- **Validation:** `574/574` Node tests, `8/8` Python installer tests, isolated
+  end-to-end RC.7 → RC.8 upgrade/rollback/drift/interruption CLI tests, `57/57`
+  syntax checks, `8/8` strict characters, and `6/6` `herdr-app check` PASS.
+- See [PREP-30A.md](phase-30/PREP-30A.md) and
+  [RELEASE-NOTES-v0.1.0-rc.8.md](RELEASE-NOTES-v0.1.0-rc.8.md). Awaiting
+  explicit owner approval for personal Herdr installation and smoke testing.
+
 ## Phase 29 closed (Qualified Acceptance) — RC.8 release plan ready (2026-12-13)
 
 Phase 29 (29A–29K) is **closed** with owner-approved **qualified acceptance** on

@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
-from install_pixel_mine import apply, recover
+from install_pixel_mine import RC7_DIGEST, UPGRADE_ORDER, apply, recover
 
 
 class InstallTests(unittest.TestCase):
@@ -83,3 +83,32 @@ class InstallTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Backup hash mismatch'):
             recover(self.home, self.journal)
         self.assertEqual(self.target.read_bytes(), b'new')
+
+    def test_rc7_to_rc8_upgrade_order_and_rollback(self):
+        self.assertEqual(len(RC7_DIGEST), 64)
+        self.assertEqual(UPGRADE_ORDER[0], 'mods/pixel-mine/world-startup.js')
+        self.assertEqual(UPGRADE_ORDER[-1], 'mods/pixel-mine/main.js')
+        self.assertEqual(len(UPGRADE_ORDER), 7)
+        (self.home / 'layouts').mkdir(parents=True)
+        (self.home / 'layouts/pixel-mine.json').write_bytes(b'custom-layout')
+        baseline = {}
+        payload = {}
+        for rel in UPGRADE_ORDER:
+            payload[rel] = f'rc8:{rel}'.encode()
+            if rel != 'mods/pixel-mine/world-startup.js':
+                target = self.home / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                old_bytes = f'rc7:{rel}'.encode()
+                target.write_bytes(old_bytes)
+                baseline[rel] = old_bytes
+        apply(self.home, self.journal, payload, baseline)
+        for rel in UPGRADE_ORDER:
+            self.assertEqual((self.home / rel).read_bytes(), payload[rel])
+        self.assertEqual((self.home / 'layouts/pixel-mine.json').read_bytes(), b'custom-layout')
+        self.assertEqual((self.home / 'shared.json').read_bytes(), b'preferences')
+        recover(self.home, self.journal)
+        self.assertFalse((self.home / 'mods/pixel-mine/world-startup.js').exists())
+        for rel, old_bytes in baseline.items():
+            self.assertEqual((self.home / rel).read_bytes(), old_bytes)
+        self.assertEqual((self.home / 'layouts/pixel-mine.json').read_bytes(), b'custom-layout')
+        self.assertEqual((self.home / 'shared.json').read_bytes(), b'preferences')

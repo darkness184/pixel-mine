@@ -115,7 +115,7 @@ Shipped Herdr mods reused by `layouts/pixel-mine.json`: `pane`, `files`, `change
 
 ### Installation & validation (non-destructive)
 
-Verify the official `pixel-mine-v0.1.0-rc.7.zip` against its published
+Verify the official `pixel-mine-v0.1.0-rc.8.zip` against its published
 `.sha256.txt` before extraction. Keep the matching `.manifest.json`. The
 installer is shipped at `scripts/install_pixel_mine.py`; run it from the
 verified extraction with Python 3. Windows validation uses the documented
@@ -125,10 +125,10 @@ Herdr combination below.
 
 ```powershell
 $appHome = if ($env:HERDR_APP_HOME) { $env:HERDR_APP_HOME } else { Join-Path $HOME '.config/herdr-app' }
-$backup = Join-Path $HOME ('pixel-mine-backups/rc7-' + (Get-Date -Format yyyyMMdd-HHmmss))
+$backup = Join-Path $HOME ('pixel-mine-backups/rc8-' + (Get-Date -Format yyyyMMdd-HHmmss))
 # Set this to the complete SHA-256 from the official checksum file.
-$sha = '<published RC.7 SHA-256>'
-python scripts/install_pixel_mine.py fresh --archive ./pixel-mine-v0.1.0-rc.7.zip --sha256 $sha --app-home $appHome --backup $backup
+$sha = '<published RC.8 SHA-256>'
+python scripts/install_pixel_mine.py fresh --archive ./pixel-mine-v0.1.0-rc.8.zip --sha256 $sha --app-home $appHome --backup $backup
 ```
 
 Use the archive's actual path if it is outside the extraction. The installer
@@ -140,21 +140,20 @@ no-overwrite writes. Avoid linked runtime paths and simultaneous installers
 or edits to the target files. If a check fails, resolve the named collision
 or use an isolated app home. Do not retry with forced copies.
 
-**Upgrade an official RC.6 install**
+**Upgrade an official RC.7 install**
 
 ```powershell
-python scripts/install_pixel_mine.py upgrade --archive ./pixel-mine-v0.1.0-rc.7.zip --sha256 $sha --rc6-archive ./pixel-mine-v0.1.0-rc.6.zip --app-home $appHome --backup $backup
+python scripts/install_pixel_mine.py upgrade --archive ./pixel-mine-v0.1.0-rc.8.zip --sha256 $sha --rc7-archive ./pixel-mine-v0.1.0-rc.7.zip --app-home $appHome --backup $backup
 ```
 
-The installer pins the RC.6 archive checksum and verifies the baseline of the
-three files it replaces before any runtime write. It adds the hierarchy
-module first. Existing layouts, themes, shared state, character assignments,
-terminal sessions and personal provider overrides stay intact. A modified
-target file, partial install or already-upgraded target stops the upgrade;
-review the files and recover the prior journal if appropriate. This path
-does not migrate custom forks or older releases automatically. To use the
-larger Spaces area on a preserved layout, use its existing divider or height
-toggle.
+The installer pins the RC.7 archive checksum and verifies the baseline of the
+six files it replaces before any runtime write. It adds `world-startup.js`
+first and updates `mods/pixel-mine/main.js` last. Existing layouts, themes,
+artwork, shared state, character assignments, terminal sessions and personal
+provider overrides stay intact. A modified target file, partial install or
+already-upgraded target stops the upgrade; review the files and recover the
+prior journal if appropriate. This path does not migrate custom forks or older
+releases automatically.
 
 **Validate and activate**
 
@@ -183,7 +182,7 @@ python scripts/install_pixel_mine.py recover --app-home $appHome --backup $backu
 ```
 
 Recovery restores only recorded originals and removes only matching additions.
-An upgrade rollback restores RC.6 files. A fresh-install rollback removes
+An upgrade rollback restores RC.7 files and removes `mods/pixel-mine/world-startup.js`. A fresh-install rollback removes
 its recorded runtime files and removes empty mod directories created by the
 installer. Shared preferences and directories with other files stay in place. Drift or mismatched hashes stop recovery before a restore pass.
 If no journal manifest was written, runtime writes did not begin; keep
@@ -213,7 +212,7 @@ See [optional terminal labels](docs/TERMINAL-LABELS.md) for aliases and roles.
 
 ## Watch out
 
-- **Validated host:** RC.7 feature evidence is from Windows **Herdr Desktop 0.1.21 and herdr-core 0.1.23**. Minimum compatible versions and other host combinations remain unverified. This recipe does not update Herdr.
+- **Validated host:** RC.8 feature and performance evidence is from Windows **Herdr Desktop 0.1.21 and herdr-core 0.1.23**. Minimum compatible versions and other host combinations remain unverified. This recipe does not update Herdr.
 - **`themes/pixel-mine.json` recommended with the layout:** Bundled **Sakura Night** (`pixel-mine`) pairs with the layout chrome by filename; Sakura Island 2.5D World also stays active if you switch to another Herdr theme or appearance (set `"pixel-mine.world-stage.v1": false` in `shared.json` to opt into Legacy Phase 2 World).
 - **Windows binary `readFile` sandbox:** On Windows, Herdr's QuickJS `readFile` may deny raw PNG reads inside `<appHome>`. `world-asset-digests.js` falls back to matching exact uppercase SHA-256 hashes via fixed-path PowerShell `Get-FileHash`. Any new or replaced `walk.png`, occlusion mask, or backdrop PNG **must** have its updated uppercase SHA-256 registered in `mods/pixel-mine/world-asset-digests.js` or World View will fall back to stationary portraits.
 - **Current static-registry architecture (before Phase 4 SDK):** Dynamic emblem strip width (`13 * cardThemeIds.length` in `card-view.js`) and arbitrary multi-color click VFX palettes (`character-click-vfx.js`) are supported out of the box; adding a new character still registers it across the static runtime tables documented in [docs/CHARACTER-CONTRIBUTION.md](docs/CHARACTER-CONTRIBUTION.md) and `.agents/skills/pixel-mine-character-creator/references/technical-contract.md`. World View preserves `7` verified grounded simultaneous spawns (`ISLAND_SPAWNS`) shared safely across selectable roster characters.
