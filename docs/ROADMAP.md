@@ -57,10 +57,16 @@
 
 - Published and verified RC.7 with per-Space native Hierarchy, local pane focus and Peek, descriptive labels, adaptive Spaces sizing, and collision-safe installation and recovery. See the [release closeout](phase-28/HANDOFF.md).
 
-## Proposed next direction: performance and scalability review
+## Phase 29: World performance & stability *(Closed — Qualified Acceptance; `v0.1.0-rc.8` release plan ready)*
 
-- Establish a matched RC.7 baseline first. Use healthy foreground Cards and World workloads to measure resource costs, then reproduce dense World startup separately.
-- Proceed with one measured optimization only when the baseline identifies material user impact and a safe implementation path. Visibility-aware rendering and Card virtualization remain conditional on reliable host capabilities. See the [proposed sequence and acceptance criteria](phase-28/HANDOFF.md#proposed-performance-follow-up).
+- Closed on frozen implementation `e0067cfc03940586629f8937b95ecd84da35d860` (`package-H3`, SHA-256 `6CA60B54C01C3CCA20DD596D87F5AEEF63CD5D5E994BF038DC98DEFBDBE0C9F4`).
+- Shipped staged World initialization with `Preparing World` / `Retry` / `Return to Cards` recovery, incremental obstacle sorting + exact-input label layout reuse, and bounded post-commit route scheduling across Idle, Social, Activity, and Co-op opportunities (7 files under `mods/pixel-mine/`; 0 new timers, artwork, themes, or layouts).
+- Verified `574/574` Node tests, `20/20` 32-agent native startup trials, `5/5` 60-second dense endurance trials, `3/3` OS-foreground Cards, `3/3` OS-foreground World, and qualified 30-minute endurance (`25/30` valid OS-foreground minutes, `30/30` runtime-healthy, `34,722/34,722` Renders, `0` errors).
+- Performance optimization is closed. Visibility-aware rendering and Card virtualization remain deferred on upstream host capabilities. See [CLOSURE-29K.md](phase-29/CLOSURE-29K.md) and the [RC.8 release notes draft](RELEASE-NOTES-v0.1.0-rc.8.md).
+
+## Next: `v0.1.0-rc.8` Release Execution *(Pending Owner Approval)*
+
+- Prepare RC.8 packaging/installer updates (`RC.7 → RC.8` 7-file upgrade & rollback), prove byte-for-byte runtime equivalence with `package-H3`, run personal smoke test, and publish upon explicit owner authorization.
 
 ## Longer-term considerations
 

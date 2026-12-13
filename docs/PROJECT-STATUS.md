@@ -2,6 +2,31 @@
 
 This is the canonical engineering status document for **Pixel Mine for Herdr** (`https://github.com/darkness184/pixel-mine`). Future agents and contributors should read this file alongside [AGENTS.md](../AGENTS.md) and [ASSET_LICENSES.md](../ASSET_LICENSES.md) before starting work.
 
+## Phase 29 closed (Qualified Acceptance) — RC.8 release plan ready (2026-12-13)
+
+Phase 29 (29A–29K) is **closed** with owner-approved **qualified acceptance** on
+frozen implementation `e0067cfc03940586629f8937b95ecd84da35d860` (`package-H3`,
+SHA-256 `6CA60B54C01C3CCA20DD596D87F5AEEF63CD5D5E994BF038DC98DEFBDBE0C9F4`,
+foreground docs `b67813b`). Performance optimization is stopped.
+
+- **Runtime delta vs RC.7 (`72b189d`):** 7 files under `mods/pixel-mine/`
+  (staged World startup & recovery, exact-input label layout reuse + incremental
+  obstacle sorting, bounded post-commit route scheduling). Zero new timers (`5`),
+  zero artwork (`114` PNGs), theme (`16`), or layout changes.
+- **Verified gates:** `574/574` Node tests, `20/20` 32-agent native startup,
+  `5/5` 60 s dense endurance (Working + Mixed), `3/3` OS-foreground Cards
+  (`8.33%` CPU, `186.52 MiB`), `3/3` OS-foreground World (`21.09%` CPU vs RC.7
+  `23.44%`, `228.53 MiB` vs `232.60 MiB`), and qualified 30-minute endurance
+  (`25/30` valid OS-foreground minutes, `30/30` runtime-healthy, `34,722/34,722`
+  Renders, `5` excluded for external OS focus loss, `96.57%` foreground
+  ownership, `0` errors).
+- **Next step (pending owner approval):** Build the official `v0.1.0-rc.8`
+  (*World Performance & Stability Update*) package with RC.7 → RC.8 installer
+  support, prove byte-for-byte runtime equivalence with `package-H3`, and run
+  personal smoke testing before any push, merge, tag, or publication. See
+  [CLOSURE-29K.md](phase-29/CLOSURE-29K.md) and
+  [RELEASE-NOTES-v0.1.0-rc.8.md](RELEASE-NOTES-v0.1.0-rc.8.md).
+
 ## Phase 29A ? RC.7 performance measurements
 
 The [Phase 29A report](phase-29/BASELINE-29A.md) records reproducible
