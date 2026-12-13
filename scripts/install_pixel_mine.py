@@ -1,4 +1,4 @@
-"""Collision-safe fresh install and scoped RC.6-to-RC.7 upgrade."""
+"""Collision-safe fresh install and scoped RC.7-to-RC.8 upgrade."""
 import argparse
 import hashlib
 import json
@@ -9,13 +9,16 @@ import stat
 import tempfile
 import zipfile
 
-RC6_DIGEST = "92290790081D18FEA85ED6964691D647F01F88628BF296DCF9273BE1C7F53A34"
+RC7_DIGEST = "4006047D159CDB71461B82CCFE56B192154F83C73ED38769C77281D929FDDD0E"
 MODS = ("pixel-mine", "pixel-mine-spaces", "pixel-mine-effects")
 LAYOUT = "layouts/pixel-mine.json"
 UPGRADE_ORDER = (
-    "mods/pixel-mine-spaces/native-agent-hierarchy.js",
-    "mods/pixel-mine-spaces/presentation.js",
-    "mods/pixel-mine-spaces/main.js",
+    "mods/pixel-mine/world-startup.js",
+    "mods/pixel-mine/world-ui-layout.js",
+    "mods/pixel-mine/scene.js",
+    "mods/pixel-mine/world-motion-2d.js",
+    "mods/pixel-mine/world-social.js",
+    "mods/pixel-mine/world-activities.js",
     "mods/pixel-mine/main.js",
 )
 
@@ -182,7 +185,7 @@ def main():
     parser.add_argument("--backup", required=True, type=Path)
     parser.add_argument("--archive", type=Path)
     parser.add_argument("--sha256")
-    parser.add_argument("--rc6-archive", type=Path)
+    parser.add_argument("--rc7-archive", type=Path)
     args = parser.parse_args()
     try:
         if args.mode == "recover":
@@ -193,12 +196,12 @@ def main():
             payload = read_runtime(args.archive, args.sha256)
             baseline = {}
             if args.mode == "upgrade":
-                if not args.rc6_archive:
-                    parser.error("upgrade requires the official --rc6-archive.")
-                old = read_runtime(args.rc6_archive, RC6_DIGEST)
+                if not args.rc7_archive:
+                    parser.error("upgrade requires the official --rc7-archive.")
+                old = read_runtime(args.rc7_archive, RC7_DIGEST)
                 changed = {p for p, data in payload.items() if old.get(p) != data}
-                if old.keys() - payload.keys() or changed != {*UPGRADE_ORDER, LAYOUT}:
-                    raise ValueError("Unsupported archive delta. Only an official RC.6-to-RC.7 runtime upgrade is supported.")
+                if old.keys() - payload.keys() or changed != {*UPGRADE_ORDER}:
+                    raise ValueError("Unsupported archive delta. Only an official RC.7-to-RC.8 runtime upgrade is supported.")
                 payload = {p: payload[p] for p in UPGRADE_ORDER}
                 baseline = {p: old[p] for p in payload if p in old}
             apply(args.app_home, args.backup, payload, baseline)

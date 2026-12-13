@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.0-rc.8: World Performance & Stability Update
+
+- Staged World initialization in bounded slices with private draft state, atomic commit, `Preparing World` status, and `Retry` / `Return to Cards` recovery.
+- Incremental obstacle sorting and exact-input label layout reuse in World view, preserving exact label placement and warning badges without retaining host UI elements.
+- Bounded post-commit route scheduling across Idle, Social, Activity, and Co-op opportunities with oldest-due fairness and zero new periodic timers.
+- Collision-safe archive installation and scoped 7-file RC.7-to-RC.8 upgrade and rollback.
+
+See the [RC.8 release notes](docs/RELEASE-NOTES-v0.1.0-rc.8.md) for verified performance evidence, qualified foreground endurance acceptance, compatibility, and limitations.
+
 ## v0.1.0-rc.7: Native Agent Hierarchy
 
 - Per-Space Hierarchy opt-in, exact local pane focus, and pane-less Peek.

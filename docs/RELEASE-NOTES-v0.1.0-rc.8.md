@@ -1,7 +1,5 @@
 # Pixel Mine v0.1.0-rc.8: World Performance & Stability Update
 
-*(Draft for owner review — not yet tagged or published.)*
-
 Release candidate. This release closes the Phase 29 performance and stability
 series on top of RC.7, improving dense World startup reliability and smoothing
 post-commit World rendering while preserving all existing artwork, animations,

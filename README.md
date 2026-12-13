@@ -24,11 +24,11 @@ Switch layouts anytime with **`Ctrl+Shift+L`**.
 
 For manual installation, rollback steps, and full setup details, see [RECIPE.md](RECIPE.md) or download a release archive from [GitHub Releases](https://github.com/darkness184/pixel-mine/releases).
 
-## v0.1.0-rc.7 prerelease
+## v0.1.0-rc.8 prerelease
 
-See the [RC.7 release notes](docs/RELEASE-NOTES-v0.1.0-rc.7.md) and [changelog](CHANGELOG.md).
+See the [RC.8 release notes](docs/RELEASE-NOTES-v0.1.0-rc.8.md) and [changelog](CHANGELOG.md).
 Use an official published archive for installation and the verified upgrade path
-in the recipe for an existing RC.6 installation.
+in the recipe for an existing RC.7 installation.
 
 ## Features
 
@@ -106,7 +106,7 @@ The built-in skill at [.agents/skills/pixel-mine-character-creator/SKILL.md](.ag
 
 ## Compatibility
 
-- RC.7 feature evidence is from Windows with **Herdr Desktop 0.1.21 and herdr-core 0.1.23**. Minimum compatible versions and other platforms remain unverified.
+- RC.8 feature and performance evidence is from Windows with **Herdr Desktop 0.1.21 and herdr-core 0.1.23**. Minimum compatible versions and other platforms remain unverified.
 - Windows desktop transparency/blur and Ctrl + wheel over native terminal panes are upstream limitations. Keyboard zoom remains available.
 - Owner zoom/gesture acceptance passed; the automated 150% Windows DPI zoom matrix remains outstanding. See release notes for swimmer-edge and legacy E2E limitations.
 - macOS and Linux are not yet verified.
